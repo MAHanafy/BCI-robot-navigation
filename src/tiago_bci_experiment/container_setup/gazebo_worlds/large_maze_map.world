@@ -1,0 +1,190 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="default">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+
+    <model name="large_maze_wall_north">
+      <static>true</static>
+      <pose>9 14.85 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>24.0 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>24.0 0.2 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="large_maze_wall_south">
+      <static>true</static>
+      <pose>9 -14.85 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>24.0 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>24.0 0.2 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="large_maze_wall_east">
+      <static>true</static>
+      <pose>20.85 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 30.0 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 30.0 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="large_maze_wall_west">
+      <static>true</static>
+      <pose>-2.85 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 30.0 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 30.0 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+
+    <model name="landmark_pillar_0">
+      <static>true</static>
+      <pose>3.00 2.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_1">
+      <static>true</static>
+      <pose>3.00 -2.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_2">
+      <static>true</static>
+      <pose>8.10 -3.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_3">
+      <static>true</static>
+      <pose>3.90 -3.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_4">
+      <static>true</static>
+      <pose>9.00 -3.90 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_5">
+      <static>true</static>
+      <pose>9.00 -8.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_6">
+      <static>true</static>
+      <pose>14.10 -9.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_7">
+      <static>true</static>
+      <pose>9.90 -9.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_8">
+      <static>true</static>
+      <pose>15.00 -9.90 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_9">
+      <static>true</static>
+      <pose>15.00 -14.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_10">
+      <static>true</static>
+      <pose>3.90 3.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_11">
+      <static>true</static>
+      <pose>8.10 3.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_12">
+      <static>true</static>
+      <pose>9.00 8.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_13">
+      <static>true</static>
+      <pose>9.00 3.90 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_14">
+      <static>true</static>
+      <pose>9.90 9.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_15">
+      <static>true</static>
+      <pose>14.10 9.00 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_16">
+      <static>true</static>
+      <pose>15.00 14.10 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="landmark_pillar_17">
+      <static>true</static>
+      <pose>15.00 9.90 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.3 0.3 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,22 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-07T01:46:29
+==================================================================
+[INFO] REHEARSAL: checking a stand-in on this machine (domain 1); robot-connection checks skipped
+[PASS] Discovery: 1 nodes, 8 topics visible
+[INFO] Robot's own navigation is not running
+[FAIL] Topic /scan_raw (LaserScan)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /mobile_base_controller/odom (Odometry)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /tf (TFMessage)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /tf_static (TFMessage)
+         Missing -- the sim-validated nav config reads this exact topic.
+[INFO] All LaserScan topics: /scan_raw
+[WARN] /cmd_vel subscribers: tiago_preflight_readonly (no twist_mux)
+         Nav2 output would bypass the mux -- confirm the joystick can still override.
+[PASS] /cmd_vel is quiet (0 messages in 6 s)
+[INFO] No map -> odom on the robot /tf
+[FAIL] TF odom -> base MISSING
+------------------------------------------------------------------
+ RESULT: FAIL -- fix the FAIL items before launching navigation.

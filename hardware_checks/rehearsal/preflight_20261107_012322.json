@@ -1,0 +1,922 @@
+{
+  "items": [
+    {
+      "level": "INFO",
+      "title": "REHEARSAL: checking a stand-in on this machine (domain 1); robot-connection checks skipped",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Discovery: 60 nodes, 200 topics visible",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Robot's own navigation is running (expected, left untouched): amcl, behavior_server, bt_navigator, controller_server, global_costmap, lifecycle_manager_localization, lifecycle_manager_navigation, local_costmap, map_server, planner_server, smoother_server, velocity_smoother, waypoint_follower",
+      "detail": "Ours runs isolated under /lab. Nobody may send goals to the robot's own\nnavigation (WebGUI / robot RViz) while ours runs: both feed /cmd_vel."
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /scan_raw (LaserScan)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /mobile_base_controller/odom (Odometry)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf_static (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "All LaserScan topics: /scan, /scan_raw",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "/cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "/cmd_vel publishers (normally idle): behavior_server, velocity_smoother",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Safety-related topics: /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /mobile_base/sensors/bumper_pointcloud, /power/is_charging",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "/cmd_vel is quiet (0 messages in 6 s)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Laser /scan_raw: 9.43 Hz, frame 'base_laser_link', 0.05-10.0 m, 220 deg, 666 beams, 100.0% valid returns",
+      "detail": "Matches the sim laser."
+    },
+    {
+      "level": "PASS",
+      "title": "Odometry: 47.2 Hz, odom -> base_footprint, speed 0.000 m/s",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "The robot's own localization publishes map -> odom on /tf",
+      "detail": "Expected. lab_bridge drops it from our private /lab/tf; ours never sees it."
+    },
+    {
+      "level": "PASS",
+      "title": "TF odom -> base present",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "TF laser frame 'base_laser_link' -> base present",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "/clock is being published (simulation) -- clock-offset check skipped",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "mobile_base_controller: active",
+      "detail": "All controllers: hand_controller(active), head_controller(active), arm_controller(active), ft_sensor_controller(active), joint_state_broadcaster(active), torso_controller(active), mobile_base_controller(active)"
+    },
+    {
+      "level": "INFO",
+      "title": "/global_costmap/global_costmap: plugins=['static_layer', 'obstacle_layer', 'inflation_layer'] filters=['keepout_filter']",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "/local_costmap/local_costmap: plugins=['voxel_layer', 'inflation_layer'] filters=['keepout_filter']",
+      "detail": ""
+    }
+  ],
+  "facts": {
+    "time": "2026-11-07T01:23:10",
+    "env": {
+      "ROS_DOMAIN_ID": "1",
+      "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
+      "TIAGO_HARDWARE_ENV": "",
+      "PAL_ROBOT_CONNECTED": "0",
+      "TIAGO_ROBOT_IP": ""
+    },
+    "node_count": 60,
+    "nodes": [
+      "/_ros2cli_daemon_1_d909aae0d2b24e01845185ddb1e78a2f",
+      "/amcl",
+      "/arm_controller",
+      "/arm_tucker",
+      "/base_imu",
+      "/base_laser",
+      "/base_sonar_01_gazebo_ros_range",
+      "/base_sonar_02_gazebo_ros_range",
+      "/base_sonar_03_gazebo_ros_range",
+      "/behavior_server",
+      "/bt_navigator",
+      "/bt_navigator_navigate_through_poses_rclcpp_node",
+      "/bt_navigator_navigate_to_pose_rclcpp_node",
+      "/controller_manager",
+      "/controller_server",
+      "/ft_sensor_controller",
+      "/gazebo",
+      "/gazebo_hand_index",
+      "/gazebo_hand_little",
+      "/gazebo_hand_middle",
+      "/gazebo_hand_ring",
+      "/gazebo_hand_thumb",
+      "/gazebo_ros2_control",
+      "/gazebo_ros_odometry",
+      "/global_costmap/global_costmap",
+      "/hand_controller",
+      "/head_controller",
+      "/head_front_camera_frame_controller",
+      "/joint_state_broadcaster",
+      "/joystick_relay",
+      "/lifecycle_manager_localization",
+      "/lifecycle_manager_navigation",
+      "/local_costmap/local_costmap",
+      "/map_server",
+      "/mobile_base_controller",
+      "/move_group",
+      "/move_group_private_109041526445216",
+      "/moveit_simple_controller_manager",
+      "/planner_server",
+      "/play_motion2_executor",
+      "/play_motion2_executor/_move_group_node",
+      "/play_motion2_mgr",
+      "/robot_state_publisher",
+      "/rviz",
+      "/rviz_navigation_dialog_action_client",
+      "/smoother_server",
+      "/torso_controller",
+      "/transform_listener_impl_5587e74b8cc0",
+      "/transform_listener_impl_570c07a6de00",
+      "/transform_listener_impl_572fb0675240",
+      "/transform_listener_impl_610834f39e00",
+      "/transform_listener_impl_632c35c974c0",
+      "/transform_listener_impl_632c362e3fc0",
+      "/transform_listener_impl_7407d8002a40",
+      "/transform_listener_impl_78667c01a130",
+      "/twist_marker",
+      "/twist_mux",
+      "/twist_mux/add_analyzer_node",
+      "/velocity_smoother",
+      "/waypoint_follower"
+    ],
+    "topics": {
+      "/amcl/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/amcl_pose": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "/arm_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/arm_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/arm_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/arm_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/arm_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/assisted_teleop_priority": [
+        "std_msgs/msg/Bool"
+      ],
+      "/assisted_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/attached_collision_object": [
+        "moveit_msgs/msg/AttachedCollisionObject"
+      ],
+      "/backup/_action/feedback": [
+        "nav2_msgs/action/BackUp_FeedbackMessage"
+      ],
+      "/backup/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/base_imu": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "/behavior_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/behavior_tree_log": [
+        "nav2_msgs/msg/BehaviorTreeLog"
+      ],
+      "/bond": [
+        "bond/msg/Status"
+      ],
+      "/bt_navigator/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/clicked_point": [
+        "geometry_msgs/msg/PointStamped"
+      ],
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/cmd_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/cmd_vel_nav": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/collision_object": [
+        "moveit_msgs/msg/CollisionObject"
+      ],
+      "/compute_path_through_poses/_action/feedback": [
+        "nav2_msgs/action/ComputePathThroughPoses_FeedbackMessage"
+      ],
+      "/compute_path_through_poses/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/compute_path_to_pose/_action/feedback": [
+        "nav2_msgs/action/ComputePathToPose_FeedbackMessage"
+      ],
+      "/compute_path_to_pose/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/controller_manager/activity": [
+        "controller_manager_msgs/msg/ControllerManagerActivity"
+      ],
+      "/controller_manager/introspection_data/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/controller_manager/introspection_data/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/controller_manager/introspection_data/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/controller_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/cost_cloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/costmap_filter_info": [
+        "nav2_msgs/msg/CostmapFilterInfo"
+      ],
+      "/diagnostics": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "/display_contacts": [
+        "visualization_msgs/msg/MarkerArray"
+      ],
+      "/display_planned_path": [
+        "moveit_msgs/msg/DisplayTrajectory"
+      ],
+      "/docking_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/downsampled_costmap": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/downsampled_costmap_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/drive_on_heading/_action/feedback": [
+        "nav2_msgs/action/DriveOnHeading_FeedbackMessage"
+      ],
+      "/drive_on_heading/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/dynamic_joint_states": [
+        "control_msgs/msg/DynamicJointState"
+      ],
+      "/evaluation": [
+        "dwb_msgs/msg/LocalPlanEvaluation"
+      ],
+      "/execute_trajectory/_action/feedback": [
+        "moveit_msgs/action/ExecuteTrajectory_FeedbackMessage"
+      ],
+      "/execute_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/filtered_cloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/follow_path/_action/feedback": [
+        "nav2_msgs/action/FollowPath_FeedbackMessage"
+      ],
+      "/follow_path/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/follow_waypoints/_action/feedback": [
+        "nav2_msgs/action/FollowWaypoints_FeedbackMessage"
+      ],
+      "/follow_waypoints/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/ft_sensor_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/ft_sensor_controller/wrench": [
+        "geometry_msgs/msg/WrenchStamped"
+      ],
+      "/gazebo_hand_index/hand_index_abd_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_index/hand_index_flex_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_index/hand_index_flex_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_index/hand_index_flex_3_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_index/hand_index_virtual_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_index/hand_index_virtual_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_little/hand_little_flex_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_little/hand_little_flex_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_little/hand_little_flex_3_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_little/hand_little_virtual_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_little/hand_little_virtual_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_middle/hand_middle_flex_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_middle/hand_middle_flex_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_middle/hand_middle_flex_3_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_middle/hand_middle_virtual_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_middle/hand_middle_virtual_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_ring/hand_ring_flex_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_ring/hand_ring_flex_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_ring/hand_ring_flex_3_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_ring/hand_ring_virtual_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_ring/hand_ring_virtual_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_thumb/hand_thumb_abd_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_thumb/hand_thumb_flex_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_thumb/hand_thumb_flex_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_thumb/hand_thumb_virtual_1_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/gazebo_hand_thumb/hand_thumb_virtual_2_joint/pid_state": [
+        "control_msgs/msg/PidState"
+      ],
+      "/global_costmap/costmap": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/global_costmap/costmap_raw": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "/global_costmap/costmap_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/global_costmap/footprint": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "/global_costmap/global_costmap/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/global_costmap/published_footprint": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "/global_costmap/voxel_marked_cloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/goal_pose": [
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      "/ground_truth_odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/hand_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/hand_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/hand_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/hand_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/hand_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/head_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/head_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/head_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/head_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/head_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/head_front_camera/depth/camera_info": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "/head_front_camera/depth/image_raw": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/head_front_camera/depth/image_raw/compressed": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "/head_front_camera/depth/image_raw/compressedDepth": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "/head_front_camera/depth/image_raw/theora": [
+        "theora_image_transport/msg/Packet"
+      ],
+      "/head_front_camera/depth/points": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/head_front_camera/image_raw/compressed": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "/head_front_camera/image_raw/compressedDepth": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "/head_front_camera/image_raw/theora": [
+        "theora_image_transport/msg/Packet"
+      ],
+      "/head_front_camera/rgb/camera_info": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "/head_front_camera/rgb/image_raw": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/initialpose": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "/input_joy/cmd_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/joint_state_broadcaster/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/joint_states": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "/joy_priority": [
+        "std_msgs/msg/Bool"
+      ],
+      "/joy_priority_action/_action/feedback": [
+        "twist_mux_msgs/action/JoyPriority_FeedbackMessage"
+      ],
+      "/joy_priority_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_angular_decrease/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_angular_decrease/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_angular_increase/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_angular_increase/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_decrease/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_decrease/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_increase/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_increase/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_reset/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_reset/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/key_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/local_costmap/clearing_endpoints": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/local_costmap/costmap": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/local_costmap/costmap_raw": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "/local_costmap/costmap_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/local_costmap/footprint": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "/local_costmap/local_costmap/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/local_costmap/published_footprint": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "/local_costmap/voxel_grid": [
+        "nav2_msgs/msg/VoxelGrid"
+      ],
+      "/local_costmap/voxel_marked_cloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/local_plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/map": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/map_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/map_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/marker": [
+        "visualization_msgs/msg/Marker",
+        "visualization_msgs/msg/MarkerArray"
+      ],
+      "/mobile_base/sensors/bumper_pointcloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/mobile_base_controller/cmd_vel": [
+        "geometry_msgs/msg/TwistStamped"
+      ],
+      "/mobile_base_controller/cmd_vel_out": [
+        "geometry_msgs/msg/TwistStamped"
+      ],
+      "/mobile_base_controller/odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/mobile_base_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/monitored_planning_scene": [
+        "moveit_msgs/msg/PlanningScene"
+      ],
+      "/motion_plan_request": [
+        "moveit_msgs/msg/MotionPlanRequest"
+      ],
+      "/move_action/_action/feedback": [
+        "moveit_msgs/action/MoveGroup_FeedbackMessage"
+      ],
+      "/move_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/navigate_through_poses/_action/feedback": [
+        "nav2_msgs/action/NavigateThroughPoses_FeedbackMessage"
+      ],
+      "/navigate_through_poses/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/navigate_to_pose/_action/feedback": [
+        "nav2_msgs/action/NavigateToPose_FeedbackMessage"
+      ],
+      "/navigate_to_pose/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/particle_cloud": [
+        "nav2_msgs/msg/ParticleCloud"
+      ],
+      "/performance_metrics": [
+        "gazebo_msgs/msg/PerformanceMetrics"
+      ],
+      "/plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/plan_smoothed": [
+        "nav_msgs/msg/Path"
+      ],
+      "/planner_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/planning_scene": [
+        "moveit_msgs/msg/PlanningScene"
+      ],
+      "/planning_scene_world": [
+        "moveit_msgs/msg/PlanningSceneWorld"
+      ],
+      "/play_motion2/_action/feedback": [
+        "play_motion2_msgs/action/PlayMotion2_FeedbackMessage"
+      ],
+      "/play_motion2/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/play_motion2/raw/_action/feedback": [
+        "play_motion2_msgs/action/PlayMotion2Raw_FeedbackMessage"
+      ],
+      "/play_motion2/raw/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/play_motion2_executor/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/play_motion2_mgr/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/power/is_charging": [
+        "std_msgs/msg/Bool"
+      ],
+      "/received_global_plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/robot_description": [
+        "std_msgs/msg/String"
+      ],
+      "/robot_description_semantic": [
+        "std_msgs/msg/String"
+      ],
+      "/rosout": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "/rviz_joy_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/scan": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/scan_raw": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/smooth_path/_action/feedback": [
+        "nav2_msgs/action/SmoothPath_FeedbackMessage"
+      ],
+      "/smooth_path/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/smoother_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/sonar_base": [
+        "sensor_msgs/msg/Range"
+      ],
+      "/speed_limit": [
+        "nav2_msgs/msg/SpeedLimit"
+      ],
+      "/spin/_action/feedback": [
+        "nav2_msgs/action/Spin_FeedbackMessage"
+      ],
+      "/spin/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/tab_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/text_marker": [
+        "visualization_msgs/msg/Marker"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/throttle_filtering_points/filtered_points": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/torso_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/torso_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/torso_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/torso_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/torso_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/trajectory_execution_event": [
+        "std_msgs/msg/String"
+      ],
+      "/transformed_global_plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/velocity_smoother/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/wait/_action/feedback": [
+        "nav2_msgs/action/Wait_FeedbackMessage"
+      ],
+      "/wait/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/waypoint_follower/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/waypoints": [
+        "visualization_msgs/msg/MarkerArray"
+      ]
+    },
+    "robot_nav_nodes": [
+      "amcl",
+      "behavior_server",
+      "bt_navigator",
+      "controller_server",
+      "global_costmap",
+      "lifecycle_manager_localization",
+      "lifecycle_manager_navigation",
+      "local_costmap",
+      "map_server",
+      "planner_server",
+      "smoother_server",
+      "velocity_smoother",
+      "waypoint_follower"
+    ],
+    "lab_nodes": [],
+    "laser_topics": [
+      "/scan",
+      "/scan_raw"
+    ],
+    "cmd_vel": {
+      "subscribers": [
+        "tiago_preflight_readonly",
+        "twist_mux"
+      ],
+      "publishers": [
+        "behavior_server",
+        "velocity_smoother"
+      ]
+    },
+    "safety_topics": [
+      "/mobile_base/sensors/bumper_pointcloud",
+      "/power/is_charging",
+      "/joy_priority",
+      "/joy_priority_action/_action/feedback",
+      "/joy_priority_action/_action/status"
+    ],
+    "sim_clock_detected": true,
+    "cmd_vel_msgs_during_listen": 0,
+    "laser": {
+      "frame_id": "base_laser_link",
+      "hz": 9.43,
+      "range_min": 0.05000000074505806,
+      "range_max": 10.0,
+      "fov_deg": 220.0,
+      "beams": 666,
+      "valid_pct": 100.0
+    },
+    "odom": {
+      "hz": 47.2,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "speed": 0.0
+    },
+    "tf_dynamic": [
+      "arm_1_link->arm_2_link",
+      "arm_2_link->arm_3_link",
+      "arm_3_link->arm_4_link",
+      "arm_4_link->arm_5_link",
+      "arm_5_link->arm_6_link",
+      "arm_6_link->arm_7_link",
+      "hand_palm_link->hand_index_link",
+      "hand_palm_link->hand_mrl_link",
+      "hand_palm_link->hand_thumb_link",
+      "head_1_link->head_2_link",
+      "map->odom",
+      "odom->base_footprint",
+      "suspension_left_link->wheel_left_link",
+      "suspension_right_link->wheel_right_link",
+      "torso_fixed_link->torso_lift_link",
+      "torso_lift_link->arm_1_link",
+      "torso_lift_link->head_1_link"
+    ],
+    "tf_static_count": 40,
+    "twist_mux": {
+      "topics.navigation.topic": "cmd_vel",
+      "topics.navigation.timeout": 0.5,
+      "topics.navigation.priority": 10,
+      "topics.joystick.priority": 100,
+      "locks.joystick.topic": "joy_priority"
+    },
+    "controllers": [
+      [
+        "hand_controller",
+        "active"
+      ],
+      [
+        "head_controller",
+        "active"
+      ],
+      [
+        "arm_controller",
+        "active"
+      ],
+      [
+        "ft_sensor_controller",
+        "active"
+      ],
+      [
+        "joint_state_broadcaster",
+        "active"
+      ],
+      [
+        "torso_controller",
+        "active"
+      ],
+      [
+        "mobile_base_controller",
+        "active"
+      ]
+    ],
+    "robot_costmaps": {
+      "/global_costmap/global_costmap": {
+        "filters": [
+          "keepout_filter"
+        ],
+        "plugins": [
+          "static_layer",
+          "obstacle_layer",
+          "inflation_layer"
+        ]
+      },
+      "/local_costmap/local_costmap": {
+        "filters": [
+          "keepout_filter"
+        ],
+        "plugins": [
+          "voxel_layer",
+          "inflation_layer"
+        ]
+      }
+    }
+  }
+}

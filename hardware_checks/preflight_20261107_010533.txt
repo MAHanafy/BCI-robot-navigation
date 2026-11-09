@@ -1,0 +1,37 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-07T01:05:05
+==================================================================
+[PASS] Connected DDS config: robot 10.68.0.1 via wlp130s0f0, ROS_DOMAIN_ID=42
+[PASS] Wi-Fi link to robot (10.68.0.1 via wlp130s0f0)
+         10 packets transmitted, 10 received, 0% packet loss, time 1806ms
+         rtt min/avg/max/mdev = 1.207/3.432/6.699/1.553 ms
+[PASS] Discovery: 133 nodes, 293 topics visible
+[FAIL] Navigation/localization nodes already running: amcl, behavior_server, bt_navigator, controller_server, global_costmap, lifecycle_manager_localization, lifecycle_manager_navigation, local_costmap, map_saver, map_server, planner_server, waypoint_follower
+         Stop the robot's own navigation + localization (at runtime, e.g. from the
+         robot's WebGUI / module manager -- no file changes) before launching
+         hardware_nav.launch.py, or there will be duplicate nodes and two map->odom.
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan, /scan_raw
+[PASS] /cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)
+[WARN] Something is ALREADY publishing /cmd_vel: behavior_server, controller_server
+[INFO] Safety-related topics: /emergency_stop_controller/transition_event, /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/battery_level, /power/is_charging, /power/is_emergency
+[PASS] Laser /scan_raw: 14.95 Hz, frame 'base_laser_link', 0.05-10.0 m, 190 deg, 572 beams, 79.4% valid returns
+         Differs from sim: FOV 190 deg vs sim 220; 572 beams vs sim 666
+[PASS] Odometry: 49.87 Hz, odom -> base_footprint, speed 0.000 m/s
+[FAIL] Something is already publishing map -> odom
+         That is a localization node (AMCL / slam). Ours would fight it.
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[FAIL] Robot clock BEHIND / link slow by > 0.3 s
+         (local receive time - message stamp; includes Wi-Fi latency)
+         median 180494308 ms, min 180494304 ms
+[INFO] twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority
+[PASS] mobile_base_controller: active
+         All controllers: head_controller(active), arm_controller(active), torso_controller(active), mobile_base_controller(active), arm_gravity_compensation_controller(inactive), hand_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), emergency_stop_controller(active)
+[INFO] /global_costmap/global_costmap: plugins=['static_layer', 'obstacle_laser_layer', 'inflation_layer'] filters=[] (NO keepout)
+[INFO] /local_costmap/local_costmap: plugins=['obstacle_laser_layer', 'inflation_layer'] filters=[] (NO keepout)
+------------------------------------------------------------------
+ RESULT: FAIL -- fix the FAIL items before launching navigation.

@@ -1,0 +1,28 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-09-23T21:20:41
+==================================================================
+[PASS] Connected DDS config: robot 172.17.0.1 via docker0, ROS_DOMAIN_ID=1
+[PASS] Wi-Fi link to robot (172.17.0.1 via docker0)
+         10 packets transmitted, 10 received, 0% packet loss, time 1865ms
+         rtt min/avg/max/mdev = 0.026/0.046/0.186/0.046 ms
+[PASS] Discovery: 35 nodes, 129 topics visible
+[PASS] No navigation/localization nodes running (safe to start ours)
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan_raw
+[PASS] /cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)
+[INFO] Safety-related topics: /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/is_charging
+[PASS] Laser /scan_raw: 9.52 Hz, frame 'base_laser_link', 0.05-10.0 m, 220 deg, 666 beams, 100.0% valid returns
+         Matches the sim laser.
+[PASS] Odometry: 47.63 Hz, odom -> base_footprint, speed 0.000 m/s
+[PASS] No map -> odom publisher (AMCL on this machine will own it)
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[INFO] /clock is being published (simulation) -- clock-offset check skipped
+[INFO] twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority
+[PASS] mobile_base_controller: active
+         All controllers: mobile_base_controller(active), head_controller(active), torso_controller(active), hand_controller(active), arm_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active)
+------------------------------------------------------------------
+ RESULT: no FAIL items.

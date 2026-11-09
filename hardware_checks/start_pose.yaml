@@ -1,0 +1,14 @@
+# Robot pose on the taped START cross, in the frame of the saved map
+# src/config/maps/hardware_room.yaml (2026-11-07 mapping session).
+#
+# slam_toolbox aligns its map with wheel odometry (zero = where the robot
+# was powered on), not with where mapping started, so START is not (0,0).
+# The maze mask/waypoints are placed relative to this pose.
+#
+# Recorded at the END of the drive (loop closed), robot parked on the cross
+# facing the tape arrow; 3 reads agreed to 3 mm / 0.05 deg. (Start-of-session
+# read was -0.673, 12.901, -79.3: 8 cm / 4.5 deg off, superseded.)
+frame: map
+x: -0.593
+y: 12.882
+yaw_deg: -83.8

@@ -1,0 +1,22 @@
+# Standard Nav2 Costmap Filter Configuration for Virtual Corridors / Keepout Zones
+# This file attaches the KeepoutFilter plugin to both global and local costmaps.
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      filters: ["keepout_filter"]
+      keepout_filter:
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: true
+        filter_info_topic: "/costmap_filter_info"
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      filters: ["keepout_filter"]
+      keepout_filter:
+        plugin: "nav2_costmap_2d::KeepoutFilter"
+        enabled: true
+        filter_info_topic: "/costmap_filter_info"

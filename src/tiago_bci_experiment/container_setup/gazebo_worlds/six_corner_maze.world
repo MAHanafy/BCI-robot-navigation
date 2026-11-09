@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="default">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+
+    <model name="six_corner_wall_south">
+      <static>true</static>
+      <pose>1.413 -1.762 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.35 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.35 0.2 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="six_corner_wall_north">
+      <static>true</static>
+      <pose>1.413 7.138 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.35 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.35 0.2 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="six_corner_wall_west">
+      <static>true</static>
+      <pose>-1.762 2.688 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 8.9 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 8.9 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+    <model name="six_corner_wall_east">
+      <static>true</static>
+      <pose>4.588 2.688 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 8.9 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 8.9 1.5</size></box></geometry></visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

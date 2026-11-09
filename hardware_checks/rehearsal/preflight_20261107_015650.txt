@@ -1,0 +1,32 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-07T01:56:37
+==================================================================
+[INFO] REHEARSAL: checking a stand-in on this machine (domain 1); robot-connection checks skipped
+[PASS] Discovery: 56 nodes, 191 topics visible
+[INFO] Robot's own navigation is running (expected, left untouched): amcl, behavior_server, bt_navigator, controller_server, global_costmap, lifecycle_manager_localization, lifecycle_manager_navigation, local_costmap, map_server, planner_server, smoother_server, velocity_smoother, waypoint_follower
+         Ours runs isolated under /lab. Nobody may send goals to the robot's own
+         navigation (WebGUI / robot RViz) while ours runs: both feed /cmd_vel.
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan_raw
+[PASS] /cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)
+[INFO] /cmd_vel publishers (normally idle): behavior_server, velocity_smoother
+[INFO] Safety-related topics: /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/is_charging
+[PASS] /cmd_vel is quiet (0 messages in 6 s)
+[PASS] Laser /scan_raw: 9.97 Hz, frame 'base_laser_link', 0.05-10.0 m, 220 deg, 666 beams, 100.0% valid returns
+         Matches the sim laser.
+[PASS] Odometry: 49.79 Hz, odom -> base_footprint, speed 0.000 m/s
+[INFO] The robot's own localization publishes map -> odom on /tf
+         Expected. lab_bridge drops it from our private /lab/tf; ours never sees it.
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[INFO] /clock is being published (simulation) -- clock-offset check skipped
+[INFO] twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority
+[PASS] mobile_base_controller: active
+         All controllers: arm_controller(active), mobile_base_controller(active), head_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), hand_controller(active), torso_controller(active)
+[INFO] /global_costmap/global_costmap: plugins=['static_layer', 'obstacle_layer', 'inflation_layer'] filters=['keepout_filter']
+[INFO] /local_costmap/local_costmap: plugins=['voxel_layer', 'inflation_layer'] filters=['keepout_filter']
+------------------------------------------------------------------
+ RESULT: no FAIL items.

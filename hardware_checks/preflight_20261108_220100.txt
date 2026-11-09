@@ -1,0 +1,33 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-08T22:00:43
+==================================================================
+[PASS] Connected DDS config: robot 10.68.0.1 via wlp130s0f0, ROS_DOMAIN_ID=42
+[PASS] Wi-Fi link to robot (10.68.0.1 via wlp130s0f0)
+         10 packets transmitted, 10 received, 0% packet loss, time 1804ms
+         rtt min/avg/max/mdev = 3.071/4.354/5.273/0.695 ms
+[PASS] Discovery: 1 nodes, 294 topics visible
+[INFO] Robot's own navigation is not running
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan, /scan_raw
+[WARN] /cmd_vel subscribers: _NODE_NAME_UNKNOWN_, tiago_preflight_readonly (no twist_mux)
+         Nav2 output would bypass the mux -- confirm the joystick can still override.
+[INFO] /cmd_vel publishers (normally idle): _NODE_NAME_UNKNOWN_
+[INFO] Safety-related topics: /emergency_stop_controller/transition_event, /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/battery_level, /power/is_charging, /power/is_emergency
+[PASS] /cmd_vel is quiet (0 messages in 6 s)
+[PASS] Laser /scan_raw: 15.0 Hz, frame 'base_laser_link', 0.05-10.0 m, 190 deg, 572 beams, 71.4% valid returns
+         Differs from sim: FOV 190 deg vs sim 220; 572 beams vs sim 666
+[PASS] Odometry: 50.04 Hz, odom -> base_footprint, speed 0.000 m/s
+[INFO] The robot's own localization publishes map -> odom on /tf
+         Expected. lab_bridge drops it from our private /lab/tf; ours never sees it.
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[INFO] Robot clock is 50.14 h behind this machine
+         Handled: our stack runs on robot time via lab_bridge (/lab/clock).
+[PASS] Link latency spread 4 ms
+[PASS] mobile_base_controller: active
+         All controllers: mobile_base_controller(active), arm_controller(active), hand_controller(active), torso_controller(active), head_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), arm_gravity_compensation_controller(inactive), emergency_stop_controller(active)
+------------------------------------------------------------------
+ RESULT: no FAIL items.

@@ -1,0 +1,119 @@
+{
+  "items": [
+    {
+      "level": "INFO",
+      "title": "REHEARSAL: checking a stand-in on this machine (domain 1); robot-connection checks skipped",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Discovery: 1 nodes, 8 topics visible",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Robot's own navigation is not running",
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "title": "Topic /scan_raw (LaserScan)",
+      "detail": "Missing -- the sim-validated nav config reads this exact topic."
+    },
+    {
+      "level": "FAIL",
+      "title": "Topic /mobile_base_controller/odom (Odometry)",
+      "detail": "Missing -- the sim-validated nav config reads this exact topic."
+    },
+    {
+      "level": "FAIL",
+      "title": "Topic /tf (TFMessage)",
+      "detail": "Missing -- the sim-validated nav config reads this exact topic."
+    },
+    {
+      "level": "FAIL",
+      "title": "Topic /tf_static (TFMessage)",
+      "detail": "Missing -- the sim-validated nav config reads this exact topic."
+    },
+    {
+      "level": "INFO",
+      "title": "All LaserScan topics: /scan_raw",
+      "detail": ""
+    },
+    {
+      "level": "WARN",
+      "title": "/cmd_vel subscribers: tiago_preflight_readonly (no twist_mux)",
+      "detail": "Nav2 output would bypass the mux -- confirm the joystick can still override."
+    },
+    {
+      "level": "PASS",
+      "title": "/cmd_vel is quiet (0 messages in 6 s)",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "No map -> odom on the robot /tf",
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "title": "TF odom -> base MISSING",
+      "detail": ""
+    }
+  ],
+  "facts": {
+    "time": "2026-11-07T01:46:29",
+    "env": {
+      "ROS_DOMAIN_ID": "1",
+      "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
+      "TIAGO_HARDWARE_ENV": "",
+      "PAL_ROBOT_CONNECTED": "0",
+      "TIAGO_ROBOT_IP": ""
+    },
+    "node_count": 1,
+    "nodes": [
+      "/_ros2cli_daemon_1_e1f6276d971e4169aebfea6588d09a2a"
+    ],
+    "topics": {
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/cmd_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/mobile_base_controller/odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/rosout": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "/scan_raw": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    },
+    "robot_nav_nodes": [],
+    "lab_nodes": [],
+    "laser_topics": [
+      "/scan_raw"
+    ],
+    "cmd_vel": {
+      "subscribers": [
+        "tiago_preflight_readonly"
+      ],
+      "publishers": []
+    },
+    "sim_clock_detected": false,
+    "cmd_vel_msgs_during_listen": 0,
+    "tf_dynamic": [],
+    "tf_static_count": 0
+  }
+}

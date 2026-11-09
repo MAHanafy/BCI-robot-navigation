@@ -1,0 +1,21 @@
+waypoints:
+  GOAL_LEFT:
+    x: 18.0
+    y: 12.0
+    yaw: 1.5708
+    z: 0.0
+  GOAL_RIGHT:
+    x: 18.0
+    y: -12.0
+    yaw: -1.5708
+    z: 0.0
+  P1:
+    x: 6.0
+    y: 0.0
+    yaw: 0.0
+    z: 0.0
+  START:
+    x: 0.0
+    y: 0.0
+    yaw: 0.0
+    z: 0.0

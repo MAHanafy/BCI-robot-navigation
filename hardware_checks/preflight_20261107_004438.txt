@@ -1,0 +1,27 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-07T00:44:13
+==================================================================
+[PASS] Connected DDS config: robot 10.42.0.1 via wlp130s0f0, ROS_DOMAIN_ID=42
+[PASS] Wi-Fi link to robot (10.42.0.1 via wlp130s0f0)
+         10 packets transmitted, 10 received, 0% packet loss, time 1807ms
+         rtt min/avg/max/mdev = 1.009/3.161/6.036/1.936 ms
+[FAIL] Discovery: no other ROS nodes visible
+         Robot on and booted? Wi-Fi joined? ROS_DOMAIN_ID really the robot's?
+         (wrong domain = silence, no error; see hardware_env.sh to re-detect)
+         Also: host firewall (ufw) blocking UDP 7400+?
+[PASS] No navigation/localization nodes running (safe to start ours)
+[FAIL] Topic /scan_raw (LaserScan)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /mobile_base_controller/odom (Odometry)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /tf (TFMessage)
+         Missing -- the sim-validated nav config reads this exact topic.
+[FAIL] Topic /tf_static (TFMessage)
+         Missing -- the sim-validated nav config reads this exact topic.
+[INFO] All LaserScan topics: /scan_raw
+[FAIL] Nothing subscribes to /cmd_vel
+         Nav2 publishes here; with no subscriber the robot would never move.
+[PASS] No map -> odom publisher (AMCL on this machine will own it)
+[FAIL] TF odom -> base MISSING
+------------------------------------------------------------------
+ RESULT: FAIL -- fix the FAIL items before launching navigation.

@@ -1,0 +1,16 @@
+# rc file for hardware_shell.sh -- an interactive container shell for
+# working with the real robot. Not meant to be sourced by hand.
+#
+# Since 2026-11-07 this shell is on the PRIVATE lab network (lab_env.sh),
+# not the robot's: everything you start here reaches the robot only through
+# lab_bridge.py. For the read-only robot check, run preflight.sh.
+[ -f ~/.bashrc ] && source ~/.bashrc
+source /opt/pal/alum/setup.bash
+source /home/user/exchange/tiago_ws/install/setup.bash
+source /home/user/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/lab_env.sh
+if [ -n "${TIAGO_LAB_ENV:-}" ]; then
+  PS1="\[\e[1;32m\](TIAGO-LAB d${ROS_DOMAIN_ID})\[\e[0m\] ${PS1}"
+else
+  PS1="\[\e[1;31m\](NOT READY -- fix the message above, then: source \$TIAGO_LAB_ENV_FILE)\[\e[0m\] ${PS1}"
+  export TIAGO_LAB_ENV_FILE=/home/user/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/lab_env.sh
+fi

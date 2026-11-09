@@ -1,0 +1,324 @@
+<title>TIAGo Virtual-Corridor Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+  :root {
+    --ground:#F1F2EF; --sheet:#FAFBF8; --ink:#1C201C; --muted:#6B716A;
+    --rule:#D4D7D0; --rule-soft:#E3E5E0;
+    --accent:#A8760C; --accent-dim:#EFE4CB;
+    --critical:#9B2C1E; --critical-dim:#F3E0DC;
+    --verified:#3E6B4F; --verified-dim:#DFE9E1;
+    --pending:#5B6470; --pending-dim:#E4E7EA;
+    --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+    --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground:#151814; --sheet:#1D211C; --ink:#E8EAE5; --muted:#9AA096;
+      --rule:#333930; --rule-soft:#262B24;
+      --accent:#D9A02A; --accent-dim:#33290F;
+      --critical:#D9614C; --critical-dim:#331A15;
+      --verified:#6FA37E; --verified-dim:#1B2A20;
+      --pending:#A3ADB8; --pending-dim:#262B31;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground:#151814; --sheet:#1D211C; --ink:#E8EAE5; --muted:#9AA096;
+    --rule:#333930; --rule-soft:#262B24;
+    --accent:#D9A02A; --accent-dim:#33290F;
+    --critical:#D9614C; --critical-dim:#331A15;
+    --verified:#6FA37E; --verified-dim:#1B2A20;
+    --pending:#A3ADB8; --pending-dim:#262B31;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground); color: var(--ink);
+    font: 400 16px/1.6 var(--body);
+    padding-inline: 20px; padding-block: 40px 72px;
+  }
+  .page {
+    max-width: 960px; margin: 0 auto; background: var(--sheet);
+    border: 1px solid var(--rule); padding: clamp(22px, 5vw, 56px);
+  }
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(1.9rem, 4.4vw, 2.7rem); font-weight: 700; line-height: 1.1; }
+  h2 { font-size: 1.45rem; font-weight: 600; margin-top: 0.2rem; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0; max-width: 68ch; }
+  .eyebrow {
+    font: 500 0.74rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
+  }
+  .muted { color: var(--muted); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  code { background: var(--rule-soft); padding: 0.05em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+
+  header.top { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 28px; font: 400 0.84rem/1.4 var(--mono); color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 500; }
+
+  section { padding-block: 40px 4px; display: grid; gap: 16px; }
+  section + section { border-top: 1px solid var(--rule); margin-top: 36px; }
+
+  .bottomline {
+    margin-top: 28px; border-left: 4px solid var(--verified); background: var(--verified-dim);
+    padding: 18px 22px; display: grid; gap: 10px;
+  }
+  .bottomline p { max-width: none; }
+
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--rule); }
+  .fig { padding: 18px 18px 16px; display: grid; gap: 4px; align-content: start; }
+  .fig + .fig { border-left: 1px solid var(--rule); }
+  .fig .n { font: 700 2.1rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .fig .l { font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+  @media (max-width: 720px) {
+    .figures { grid-template-columns: 1fr 1fr; }
+    .fig:nth-child(3) { border-left: 0; }
+    .fig:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--rule); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 680px; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--rule-soft); }
+  th { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--ground); border-bottom: 1px solid var(--rule); }
+  tr:last-child td { border-bottom: 0; }
+  td.gate { font: 500 0.86rem/1.4 var(--mono); white-space: nowrap; }
+  td .sub { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 3px; }
+
+  .pill {
+    display: inline-block; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 8px 4px; border-radius: 3px; white-space: nowrap;
+  }
+  .pass { color: var(--verified); background: var(--verified-dim); }
+  .ready { color: var(--accent); background: var(--accent-dim); }
+  .todo { color: var(--pending); background: var(--pending-dim); }
+  .fixed { color: var(--critical); background: var(--critical-dim); }
+
+  .maze { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .maze figure { margin: 0; border: 1px solid var(--rule); background: #FAFBF8; }
+  .maze img { display: block; width: 100%; height: auto; }
+  .maze figcaption { font-size: 0.8rem; color: #6B716A; padding: 8px 12px 10px; border-top: 1px solid #D4D7D0; }
+  .maze .facts { display: grid; gap: 14px; }
+  dl.spec { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 0.9rem; }
+  dl.spec dt { font: 500 0.78rem/1.6 var(--mono); color: var(--muted); }
+  dl.spec dd { margin: 0; }
+  @media (max-width: 760px) { .maze { grid-template-columns: 1fr; } }
+
+  .issues { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .issue { display: grid; grid-template-columns: 11rem 1fr; gap: 6px 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .issue h3 { font-size: 0.98rem; }
+  .issue .when { font: 400 0.78rem/1.4 var(--mono); color: var(--muted); margin-top: 4px; }
+  .issue .body { display: grid; gap: 6px; font-size: 0.93rem; }
+  .issue .body p { max-width: none; }
+  .issue .k { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  @media (max-width: 640px) { .issue { grid-template-columns: 1fr; } }
+
+  .arch {
+    font: 400 0.8rem/1.5 var(--mono); background: var(--ground); border: 1px solid var(--rule);
+    padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0;
+  }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 4px 14px; padding: 13px 0; border-bottom: 1px solid var(--rule-soft); align-items: baseline; }
+  ol.steps li::before { content: counter(s); font: 600 1rem/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+  ol.steps .t { font-weight: 500; }
+  ol.steps .d { grid-column: 2; color: var(--muted); font-size: 0.88rem; }
+  ol.steps .pill { grid-column: 3; grid-row: 1; }
+
+  ul.plain { margin: 0; padding-left: 1.15rem; display: grid; gap: 8px; max-width: 72ch; }
+  ul.plain li::marker { color: var(--accent); }
+
+  .note {
+    border: 1px solid var(--accent); background: var(--accent-dim); padding: 14px 18px; font-size: 0.92rem; display: grid; gap: 6px;
+  }
+  .note p { max-width: none; }
+
+  .paths { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; font-size: 0.88rem; }
+  .paths div:nth-child(odd) { color: var(--muted); }
+  @media (max-width: 640px) { .paths { grid-template-columns: 1fr; gap: 2px; } .paths div:nth-child(even) { margin-bottom: 10px; } }
+
+  footer { margin-top: 44px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 0.82rem; color: var(--muted); }
+  footer p { max-width: none; }
+</style>
+
+<div class="page">
+
+<header class="top">
+  <div class="eyebrow">Project status report · simulation complete, hardware next</div>
+  <h1>TIAGo virtual-corridor maze: where the project stands</h1>
+  <p class="muted">Can a Nav2 keepout mask (floor tape in the real room, with no physical walls) safely keep a keyboard- or BCI-driven TIAGo-128c inside a six-corner decision maze?</p>
+  <div class="meta">
+    <span><b>Prepared by</b> Hunter Grieser</span>
+    <span><b>As of</b> 25 Sep 2026</span>
+    <span><b>Stack</b> ROS 2 Humble · Nav2 · PAL alum 25.01</span>
+  </div>
+</header>
+
+<div class="bottomline">
+  <div class="eyebrow" style="color:var(--verified)">Bottom line</div>
+  <p><strong>The full experiment pipeline works reliably in simulation.</strong> The maze matches the real room's dimensions. The robot navigated it cleanly in <strong>15 of 15</strong> independent trials. It recovered from a wrong turn at <strong>every one</strong> of the six corners, and it ran back-to-back trials with an automatic return to START. Every sim test uses the gate criteria from the original test plan.</p>
+  <p><strong>Hardware preparation is done, and it requires no changes to the robot.</strong> Navigation will run on the lab workstation. The robot keeps its shipped software; its own navigation is only paused for each session. This setup has been rehearsed end to end in simulation. The next step is the first session with the physical robot: a connection check, then mapping the room.</p>
+</div>
+
+<section aria-labelledby="h-results">
+  <div class="eyebrow">Headline results</div>
+  <h2 id="h-results">Six-corner maze, simulation</h2>
+  <div class="figures">
+    <div class="fig"><span class="n">15/15</span><span class="l">independent full trials, all six corners correct, zero recoveries (107–135 s each)</span></div>
+    <div class="fig"><span class="n">6/6</span><span class="l">corners where a wrong turn drove into the dead end and was then corrected</span></div>
+    <div class="fig"><span class="n">3/3</span><span class="l">back-to-back trials in one session, with automatic return to START between them</span></div>
+    <div class="fig"><span class="n">0.35 m</span><span class="l">closest approach to the corridor boundary across the 15-trial sweep (range 0.35–0.80 m)</span></div>
+  </div>
+  <p class="muted" style="font-size:0.88rem">Trials were driven by a scripted mock BCI (0.88–0.92 confidence) and also run by hand with the keyboard interface. A screen recording of a keyboard trial exists.</p>
+</section>
+
+<section aria-labelledby="h-gates">
+  <div class="eyebrow">Progress against the test plan</div>
+  <h2 id="h-gates">Go/no-go gates G0–G8</h2>
+  <p>The gates come from the original test plan. Sim results are logged in <code>protocols/phase_test_protocols.md</code>. The hardware column shows what still has to be repeated on the physical robot.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Gate</th><th>Requirement</th><th>Simulation</th><th>Physical robot</th></tr></thead>
+      <tbody>
+        <tr><td class="gate">G0</td><td>Communications<span class="sub">Stable ROS 2 discovery, RViz display</span></td><td><span class="pill pass">Pass</span></td><td><span class="pill ready">Tooling ready</span><span class="sub">Earlier connection check recorded in the plan. Repeat it with the new preflight script.</span></td></tr>
+        <tr><td class="gate">G1</td><td>Localization<span class="sub">Correct pose, laser aligned, no jumps</span></td><td><span class="pill pass">Pass</span></td><td><span class="pill todo">Needs room map</span></td></tr>
+        <tr><td class="gate">G2</td><td>Ordinary Nav2<span class="sub">Short goals and an obstacle test</span></td><td><span class="pill pass">Pass</span><span class="sub">0.5 m and 1.3 m goals. The robot detoured about 0.9 m around a placed box.</span></td><td><span class="pill todo">Pending</span></td></tr>
+        <tr><td class="gate">G3</td><td>Manual route<span class="sub">3 repetitions of a waypoint route</span></td><td><span class="pill pass">Pass</span><span class="sub">15/15 goals after an AMCL fix (see below)</span></td><td><span class="pill todo">Pending</span></td></tr>
+        <tr><td class="gate">G4</td><td>Static keepout<span class="sub">Mask aligned, both costmaps verified, no motion</span></td><td><span class="pill pass">Pass</span><span class="sub">A goal placed inside the keepout was rejected, and the robot never moved.</span></td><td><span class="pill todo">Needs hardware mask</span></td></tr>
+        <tr><td class="gate">G5</td><td>Physical keepout<span class="sub">10 supervised trials, zero boundary entry</span></td><td><span class="pill pass">Sim analogue passes</span><span class="sub">0/10 footprint violations on the T-maze, and 15/15 clean on the six-corner maze</span></td><td><span class="pill todo">Core hardware test</span></td></tr>
+        <tr><td class="gate">G6</td><td>Keyboard coordinator<span class="sub">Pause, select, navigate, cancel, log</span></td><td><span class="pill pass">Pass</span><span class="sub">Includes hand-run keyboard trials</span></td><td><span class="pill todo">Pending</span></td></tr>
+        <tr><td class="gate">G7</td><td>EEG dry run<span class="sub">Offline decisions, including no-decision</span></td><td><span class="pill pass">Mock BCI passes</span><span class="sub">Valid decisions accepted, low confidence rejected, timeout gives NO_DECISION with no motion</span></td><td><span class="pill todo">Classifier bridge not built</span></td></tr>
+        <tr><td class="gate">G8</td><td>Physical EEG<span class="sub">Authorized, supervised full trial</span></td><td><span class="muted">n/a</span></td><td><span class="pill todo">Needs IRB + G0–G7</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-maze">
+  <div class="eyebrow">The test environment</div>
+  <h2 id="h-maze">The maze the planner sees</h2>
+  <div class="maze">
+    <figure>
+      <img src="six_corner_keepout_figure.png" alt="Keepout mask of the six-corner maze: a white serpentine corridor through dark lethal regions, with START, corners C1 to C6 and GOAL marked along the true path, and short red dead-end stubs at each corner." width="1508" height="1794">
+      <figcaption>The keepout mask as loaded into both costmaps. Dark = lethal, white = drivable, amber = cost ramp. The red stubs are the wrong-turn dead ends.</figcaption>
+    </figure>
+    <div class="facts">
+      <dl class="spec">
+        <dt>Room</dt><dd>250 × 350 in (6.35 × 8.89 m), a dedicated taped area inside a larger open room</dd>
+        <dt>Corridor</dt><dd>60 in (1.524 m) clear width; robot footprint 0.55 m diameter</dd>
+        <dt>Route</dt><dd>START → C1…C6 → GOAL. Correct turns: L, L, R, R, L, L</dd>
+        <dt>Decisions</dt><dd>Every corner is a real fork. A wrong answer drives into a dead end and reopens the same decision.</dd>
+        <dt>Mask</dt><dd>126 × 178 cells at 0.05 m, with a baked cost ramp near the edges</dd>
+      </dl>
+      <p>The corridor's walls exist only in software. That is the premise of the study: the tape is a visual cue for the subject, and the keepout mask is what actually constrains the robot.</p>
+      <p class="muted" style="font-size:0.9rem">The mask is a navigation constraint, not a certified safety barrier. On hardware it sits on top of the laser obstacle layers, a supervisor, cancellation and the e-stop, as the plan requires.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-built">
+  <div class="eyebrow">What was built</div>
+  <h2 id="h-built">System components</h2>
+  <ul class="plain">
+    <li><strong>Experiment coordinator</strong> (ROS 2 node): the trial state machine. It handles six sequential decisions, wrong-turn dead ends and corrections, decision windows, cancel/HOME, a stall timeout, and per-decision CSV logging (timing, latency, confidence, boundary clearance, localization warnings).</li>
+    <li><strong>Decision input</strong>: an interactive keyboard terminal that shows live "decision window open / closed" status. There is also a scripted mock BCI for automated sweeps, with valid, low-confidence and timeout cases.</li>
+    <li><strong>Maze generators</strong>: these produce the map, the keepout mask, the waypoints (including dead-end nodes) and a matching Gazebo world from the room drawing.</li>
+    <li><strong>Navigation configuration</strong>: PAL's navigation settings with documented fixes. These cover AMCL recovery, laser self-occlusion filtering, goal tolerances, the progress checker, and the keepout filter on both costmaps.</li>
+    <li><strong>Diagnostics</strong>: a laser-visibility check for open rooms, a keepout-bypass test, a coverage sweep, and a presentation-quality renderer for the mask figure.</li>
+    <li><strong>Run scripts</strong>: one command each for an automated demo, a multi-trial sweep, and a keyboard session.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-issues">
+  <div class="eyebrow">Rigor</div>
+  <h2 id="h-issues">Problems found and fixed along the way</h2>
+  <p>Several results only became trustworthy after a failure was traced to its real cause. Each fix below was verified with a rerun, not just a code change.</p>
+  <div class="issues">
+    <div class="issue">
+      <div><h3>AMCL recovery disabled</h3><div class="when">G3 · 1 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>PAL's shipped config set AMCL's recovery rates to 0. Once localization drifted, it could never recover.</p><p><span class="k">Fix</span>Restored the standard Nav2 values. The route test went to 15/15 goals.</p></div>
+    </div>
+    <div class="issue">
+      <div><h3>No margin at keepout edges</h3><div class="when">Phase 7 · 1 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>Nav2 does not inflate keepout cells. The corridor edge went from free straight to lethal, and the robot clipped it on turns (up to 5/10 footprint violations).</p><p><span class="k">Fix</span>Widened the corridor and baked a cost ramp into the mask. Result: 0/10 violations, 0.45 m minimum clearance.</p></div>
+    </div>
+    <div class="issue">
+      <div><h3>Simulator loaded an empty world</h3><div class="when">Six-corner · 15 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>A one-word filename mismatch made Gazebo silently load no walls at all. 626 of 666 laser beams saw nothing, and localization collapsed.</p><p><span class="k">Fix</span>Corrected the filename, discarded every result from that period, and re-ran from scratch. The re-run gave 15/15 clean trials. A laser-visibility check now guards against this.</p></div>
+    </div>
+    <div class="issue">
+      <div><h3>Correction at the last corner failed</h3><div class="when">Wrong turns · 21 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>After a wrong turn at C6, the robot had to turn 180° from an off-center pose, and the corridor had no room for it. The failure was reproducible (21 recoveries, then abort).</p><p><span class="k">Fix</span>Added a re-centering step before the final leg. That trial now completes cleanly with 0.55 m clearance.</p></div>
+    </div>
+    <div class="issue">
+      <div><h3>Return-to-START stalled silently</h3><div class="when">Reset · 21 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>A single long navigation goal back through the maze could freeze with no error logged.</p><p><span class="k">Fix</span>HOME now returns corner by corner, pausing to settle at each (about 3.8 min). A 300 s stall timeout backs it up. Result: a 3/3 back-to-back session.</p></div>
+    </div>
+    <div class="issue">
+      <div><h3>Launch could skip the keepout</h3><div class="when">HW rehearsal · 23 Sep</div></div>
+      <div class="body"><p><span class="k">Cause</span>With default settings, the mask server failed to load, and Nav2 drove on with no corridor at all and no error. Recorded results were unaffected, because every script passed explicit file paths.</p><p><span class="k">Fix</span>The launch now refuses to start if a file is missing, and the coordinator refuses START until the mask has actually been received and matches. Both refusals were tested.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-hw">
+  <div class="eyebrow">Next phase</div>
+  <h2 id="h-hw">Moving to the physical robot, with no changes to it</h2>
+  <p><strong>Constraint:</strong> no files or code on the TIAGo are modified. The plan's safety control #10 (no changes to the production navigation config without backup and rollback) is met by never changing it at all.</p>
+  <pre class="arch" aria-label="System layout: robot on the left, workstation on the right">ROBOT (as shipped)                       LAB WORKSTATION (Docker, same PAL software)
+drivers, laser  ── scan ───────────────▶ localization (AMCL) + saved room map
+base controller ── odometry ───────────▶ Nav2 planner/controller + keepout mask
+robot model     ── transforms ─────────▶ experiment coordinator + keyboard / BCI
+twist_mux      ◀── velocity (priority 10) ─ Nav2 output
+  joystick (priority 100) always overrides · base stops if Wi-Fi stalls > 0.5 s</pre>
+  <ul class="plain">
+    <li>The robot's own navigation is paused per session with PAL's <code>pal module stop</code>. PAL's source confirms this writes nothing on the robot, and a reboot restores it. The persistent <code>disable</code> command is explicitly avoided.</li>
+    <li>The workstation connects with PAL's own connection method (<code>pal_connection_cli</code>), over the robot's Wi-Fi hotspot. Ethernet stays on the internet.</li>
+    <li>The navigation stack is the exact configuration validated in simulation, launched without the simulator.</li>
+  </ul>
+  <h3 style="margin-top:8px">Remaining steps, in order</h3>
+  <ol class="steps">
+    <li><span class="t">Workstation tooling</span><span class="pill pass">Done</span><span class="d">Connection shell, read-only preflight check, hardware navigation launch, runbook. Rehearsed in sim: full trial, 128 s.</span></li>
+    <li><span class="t">Connect and run the read-only preflight</span><span class="pill todo">Next</span><span class="d">Confirms the domain ID, topics, laser specs, twist_mux settings and clock offset. Then pause the robot's own navigation.</span></li>
+    <li><span class="t">Map the room once (SLAM)</span><span class="pill todo">Pending</span><span class="d">Joystick-driven from the START mark, so the map origin is START. Redo only if the room changes.</span></li>
+    <li><span class="t">Measure the tape; generate the hardware mask and waypoints</span><span class="pill todo">Pending</span><span class="d">Same generator as sim, aligned to the real map. Check laser visibility at START, mid-legs and GOAL.</span></li>
+    <li><span class="t">G1–G4 on hardware</span><span class="pill todo">Pending</span><span class="d">Localization, short goals, route, then static keepout checks with no motion.</span></li>
+    <li><span class="t">G5: ten supervised keepout trials</span><span class="pill todo">Pending</span><span class="d">Low speed, two people, e-stop observer, zero boundary entries required.</span></li>
+    <li><span class="t">G6 keyboard trials on hardware, then G7 EEG dry run</span><span class="pill todo">Pending</span><span class="d">Requires building the live classifier bridge.</span></li>
+    <li><span class="t">G8 physical EEG trial</span><span class="pill todo">Blocked</span><span class="d">Only after IRB/institutional approval and all earlier gates.</span></li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-risks">
+  <div class="eyebrow">Honest limits</div>
+  <h2 id="h-risks">Open risks and known gaps</h2>
+  <ul class="plain">
+    <li><strong>Simulation is not the room.</strong> In sim, walls were always within laser range. The real maze is open floor inside a larger room, so localization may have less to lock onto. The laser-visibility check is designed to measure exactly this.</li>
+    <li><strong>Wi-Fi is now in the control loop.</strong> Velocity commands travel over the hotspot. twist_mux's 0.5 s timeout fails safe (the robot stops), but dropouts could interrupt trials. Robot/workstation clock offset is also measured by the preflight.</li>
+    <li><strong>E-stop criteria are not yet written down.</strong> They should be defined before G5: when the observer intervenes, and how that is logged.</li>
+    <li><strong>One intermittent Nav2 failure is unexplained</strong> (a silent 27–56 s failure seen only during earlier reset legs). It has not recurred since the fixes, but it was never root-caused.</li>
+    <li><strong>Not yet built:</strong> the live EEG classifier bridge, and an analysis script over the trial CSVs (the log schema already supports it).</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-where">
+  <div class="eyebrow">Where everything lives</div>
+  <h2 id="h-where">Records and code</h2>
+  <div class="paths">
+    <div>Test log (every result above)</div><div><code>tiago_ws/src/protocols/phase_test_protocols.md</code></div>
+    <div>Original plan and gates</div><div><code>Tiago Reference Material/TIAGo_Nav2_BCI_Keepout_Test_Plan.md</code></div>
+    <div>Hardware runbook</div><div><code>tiago_bci_experiment/container_setup/hardware/README.md</code></div>
+    <div>Coordinator</div><div><code>tiago_bci_experiment/experiment_coordinator.py</code></div>
+    <div>Trial CSV logs</div><div><code>install/tiago_bci_experiment/share/tiago_bci_experiment/logs/</code></div>
+  </div>
+</section>
+
+<footer>
+  <p>All results are from Gazebo simulation of the TIAGo-128c using the same PAL software as the robot. No physical-robot navigation trials have been run yet.</p>
+</footer>
+
+</div>

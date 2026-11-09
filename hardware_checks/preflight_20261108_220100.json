@@ -1,0 +1,1120 @@
+{
+  "items": [
+    {
+      "level": "PASS",
+      "title": "Connected DDS config: robot 10.68.0.1 via wlp130s0f0, ROS_DOMAIN_ID=42",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Wi-Fi link to robot (10.68.0.1 via wlp130s0f0)",
+      "detail": "10 packets transmitted, 10 received, 0% packet loss, time 1804ms\nrtt min/avg/max/mdev = 3.071/4.354/5.273/0.695 ms"
+    },
+    {
+      "level": "PASS",
+      "title": "Discovery: 1 nodes, 294 topics visible",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Robot's own navigation is not running",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /scan_raw (LaserScan)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /mobile_base_controller/odom (Odometry)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf_static (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "All LaserScan topics: /scan, /scan_raw",
+      "detail": ""
+    },
+    {
+      "level": "WARN",
+      "title": "/cmd_vel subscribers: _NODE_NAME_UNKNOWN_, tiago_preflight_readonly (no twist_mux)",
+      "detail": "Nav2 output would bypass the mux -- confirm the joystick can still override."
+    },
+    {
+      "level": "INFO",
+      "title": "/cmd_vel publishers (normally idle): _NODE_NAME_UNKNOWN_",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Safety-related topics: /emergency_stop_controller/transition_event, /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/battery_level, /power/is_charging, /power/is_emergency",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "/cmd_vel is quiet (0 messages in 6 s)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Laser /scan_raw: 15.0 Hz, frame 'base_laser_link', 0.05-10.0 m, 190 deg, 572 beams, 71.4% valid returns",
+      "detail": "Differs from sim: FOV 190 deg vs sim 220; 572 beams vs sim 666"
+    },
+    {
+      "level": "PASS",
+      "title": "Odometry: 50.04 Hz, odom -> base_footprint, speed 0.000 m/s",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "The robot's own localization publishes map -> odom on /tf",
+      "detail": "Expected. lab_bridge drops it from our private /lab/tf; ours never sees it."
+    },
+    {
+      "level": "PASS",
+      "title": "TF odom -> base present",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "TF laser frame 'base_laser_link' -> base present",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "Robot clock is 50.14 h behind this machine",
+      "detail": "Handled: our stack runs on robot time via lab_bridge (/lab/clock)."
+    },
+    {
+      "level": "PASS",
+      "title": "Link latency spread 4 ms",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "mobile_base_controller: active",
+      "detail": "All controllers: mobile_base_controller(active), arm_controller(active), hand_controller(active), torso_controller(active), head_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), arm_gravity_compensation_controller(inactive), emergency_stop_controller(active)"
+    }
+  ],
+  "facts": {
+    "time": "2026-11-08T22:00:43",
+    "env": {
+      "ROS_DOMAIN_ID": "42",
+      "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
+      "TIAGO_HARDWARE_ENV": "1",
+      "PAL_ROBOT_CONNECTED": "1",
+      "TIAGO_ROBOT_IP": "10.68.0.1"
+    },
+    "robot_ip": "10.68.0.1",
+    "ping": {
+      "loss": "10 packets transmitted, 10 received, 0% packet loss, time 1804ms",
+      "rtt": "rtt min/avg/max/mdev = 3.071/4.354/5.273/0.695 ms"
+    },
+    "node_count": 1,
+    "nodes": [
+      "/change_controllers"
+    ],
+    "topics": {
+      "/actuators_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/actuators_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/actuators_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/amcl/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/amcl_pose": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "/arm_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/arm_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/arm_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/arm_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/arm_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/arm_gravity_compensation_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/asr_vosk/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/asr_vosk/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/assisted_teleop_priority": [
+        "std_msgs/msg/Bool"
+      ],
+      "/assisted_teleop_priority_action/_action/feedback": [
+        "twist_mux_msgs/action/JoyPriority_FeedbackMessage"
+      ],
+      "/assisted_teleop_priority_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/assisted_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/attached_collision_object": [
+        "moveit_msgs/msg/AttachedCollisionObject"
+      ],
+      "/audio_capture/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/audio_in/info": [
+        "audio_common_msgs/msg/AudioInfo"
+      ],
+      "/audio_in/raw": [
+        "audio_common_msgs/msg/AudioData"
+      ],
+      "/audio_in/raw_stamped": [
+        "audio_common_msgs/msg/AudioDataStamped"
+      ],
+      "/audio_out/raw": [
+        "audio_common_msgs/msg/AudioData"
+      ],
+      "/audio_play/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/backup/_action/feedback": [
+        "nav2_msgs/action/BackUp_FeedbackMessage"
+      ],
+      "/backup/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/base_imu": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "/base_imu_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/base_imu_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/base_imu_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/behavior_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/behavior_tree_log": [
+        "nav2_msgs/msg/BehaviorTreeLog"
+      ],
+      "/bond": [
+        "bond/msg/Status"
+      ],
+      "/bt_navigator/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/change_controllers/_action/feedback": [
+        "change_controllers_interfaces/action/Switch_FeedbackMessage"
+      ],
+      "/change_controllers/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/chatbot_rasa/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/chatbot_rasa/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/client_count": [
+        "std_msgs/msg/Int32"
+      ],
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/cmd_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/collision_object": [
+        "moveit_msgs/msg/CollisionObject"
+      ],
+      "/compute_path_through_poses/_action/feedback": [
+        "nav2_msgs/action/ComputePathThroughPoses_FeedbackMessage"
+      ],
+      "/compute_path_through_poses/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/compute_path_to_pose/_action/feedback": [
+        "nav2_msgs/action/ComputePathToPose_FeedbackMessage"
+      ],
+      "/compute_path_to_pose/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/connected_clients": [
+        "rosbridge_msgs/msg/ConnectedClients"
+      ],
+      "/controller_manager/activity": [
+        "controller_manager_msgs/msg/ControllerManagerActivity"
+      ],
+      "/controller_manager/introspection_data/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/controller_manager/introspection_data/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/controller_manager/introspection_data/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/controller_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/detect_dock/_action/feedback": [
+        "pal_nav2_msgs/action/DetectTarget_FeedbackMessage"
+      ],
+      "/detect_dock/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/diagnostics": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "/diagnostics_agg": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "/diagnostics_toplevel_state": [
+        "diagnostic_msgs/msg/DiagnosticStatus"
+      ],
+      "/direct_laser_odometry/odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/direct_laser_odometry/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/display": [
+        "std_msgs/msg/Empty"
+      ],
+      "/display_contacts": [
+        "visualization_msgs/msg/MarkerArray"
+      ],
+      "/display_planned_path": [
+        "moveit_msgs/msg/DisplayTrajectory"
+      ],
+      "/dock_detector_server/detected_target": [
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      "/dock_detector_server/image": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/dock_detector_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/dock_robot/_action/feedback": [
+        "opennav_docking_msgs/action/DockRobot_FeedbackMessage"
+      ],
+      "/dock_robot/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/docked_pose": [
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      "/docking_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/docking_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/drive_on_heading/_action/feedback": [
+        "nav2_msgs/action/DriveOnHeading_FeedbackMessage"
+      ],
+      "/drive_on_heading/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/dynamic_joint_states": [
+        "control_msgs/msg/DynamicJointState"
+      ],
+      "/emergency_stop_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/ethercat_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/ethercat_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/execute_trajectory/_action/feedback": [
+        "moveit_msgs/action/ExecuteTrajectory_FeedbackMessage"
+      ],
+      "/execute_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/filtered_cloud": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/follow_path/_action/feedback": [
+        "nav2_msgs/action/FollowPath_FeedbackMessage"
+      ],
+      "/follow_path/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/follow_waypoints/_action/feedback": [
+        "nav2_msgs/action/FollowWaypoints_FeedbackMessage"
+      ],
+      "/follow_waypoints/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/ft_sensor_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/ft_sensor_controller/wrench": [
+        "geometry_msgs/msg/WrenchStamped"
+      ],
+      "/global_costmap/costmap": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/global_costmap/costmap_raw": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "/global_costmap/costmap_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/global_costmap/footprint": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "/global_costmap/global_costmap/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/global_costmap/published_footprint": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "/goal_pose": [
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      "/gpio": [
+        "mm11_msgs/msg/Gpio"
+      ],
+      "/gripper_controller/increment/_action/feedback": [
+        "teleop_tools_msgs/action/Increment_FeedbackMessage"
+      ],
+      "/gripper_controller/increment/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/gripper_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/hand_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/hand_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/hand_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/hand_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/hand_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/head_controller/attached_collision_object": [
+        "moveit_msgs/msg/AttachedCollisionObject"
+      ],
+      "/head_controller/collision_object": [
+        "moveit_msgs/msg/CollisionObject"
+      ],
+      "/head_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/head_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/head_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/head_controller/increment/_action/feedback": [
+        "teleop_tools_msgs/action/Increment_FeedbackMessage"
+      ],
+      "/head_controller/increment/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/head_controller/joint_states": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "/head_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/head_controller/planning_scene_world": [
+        "moveit_msgs/msg/PlanningSceneWorld"
+      ],
+      "/head_controller/point_head_action/_action/feedback": [
+        "control_msgs/action/PointHead_FeedbackMessage"
+      ],
+      "/head_controller/point_head_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/head_controller/safe_command": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/head_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/head_front_camera/depth/camera_info": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "/head_front_camera/depth/image_raw": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/head_front_camera/depth/points": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/head_front_camera/depth/rgb/points": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/head_front_camera/extrinsic/depth_to_color": [
+        "astra_camera_msgs/msg/Extrinsics"
+      ],
+      "/head_front_camera/ir/camera_info": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "/head_front_camera/ir/image_raw": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/head_front_camera/rgb/camera_info": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "/head_front_camera/rgb/image_raw": [
+        "sensor_msgs/msg/Image"
+      ],
+      "/i18n_manager/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/i18n_manager/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/i18n_manager/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/initialpose": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "/input_joy/cmd_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/intents": [
+        "hri_actions_msgs/msg/Intent"
+      ],
+      "/joint_state_broadcaster/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/joint_states": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "/joy": [
+        "sensor_msgs/msg/Joy"
+      ],
+      "/joy/set_feedback": [
+        "sensor_msgs/msg/JoyFeedbackArray"
+      ],
+      "/joy_priority": [
+        "std_msgs/msg/Bool"
+      ],
+      "/joy_priority_action/_action/feedback": [
+        "twist_mux_msgs/action/JoyPriority_FeedbackMessage"
+      ],
+      "/joy_priority_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_angular_decrease/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_angular_decrease/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_angular_increase/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_angular_increase/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_decrease/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_decrease/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_increase/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_increase/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_turbo_reset/_action/feedback": [
+        "twist_mux_msgs/action/JoyTurbo_FeedbackMessage"
+      ],
+      "/joy_turbo_reset/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/joy_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/kb/active_concepts": [
+        "kb_msgs/msg/ActiveConcepts"
+      ],
+      "/kb/add_fact": [
+        "std_msgs/msg/String"
+      ],
+      "/kb/remove_fact": [
+        "std_msgs/msg/String"
+      ],
+      "/key_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/laser/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/laser_scan_footprint_filter/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/led": [
+        "std_msgs/msg/Empty"
+      ],
+      "/led_manager_node/do_effect/_action/feedback": [
+        "pal_device_msgs/action/DoTimedLedEffect_FeedbackMessage"
+      ],
+      "/led_manager_node/do_effect/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/local_costmap/costmap": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/local_costmap/costmap_raw": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "/local_costmap/costmap_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/local_costmap/footprint": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "/local_costmap/local_costmap/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/local_costmap/published_footprint": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "/map": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "/map_saver/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/map_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/map_updates": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "/marker": [
+        "visualization_msgs/msg/Marker"
+      ],
+      "/mm11/display/display_server/_action/feedback": [
+        "mm11_msgs/action/Display_FeedbackMessage"
+      ],
+      "/mm11/display/display_server/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/mm11_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/mm11_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/mm11_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/mobile_base_controller/cmd_vel": [
+        "geometry_msgs/msg/TwistStamped"
+      ],
+      "/mobile_base_controller/cmd_vel_out": [
+        "geometry_msgs/msg/TwistStamped"
+      ],
+      "/mobile_base_controller/odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/mobile_base_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/modules_info": [
+        "pal_module_msgs/msg/ModuleInfoArray"
+      ],
+      "/monitored_planning_scene": [
+        "moveit_msgs/msg/PlanningScene"
+      ],
+      "/motion_plan_request": [
+        "moveit_msgs/msg/MotionPlanRequest"
+      ],
+      "/move_action/_action/feedback": [
+        "moveit_msgs/action/MoveGroup_FeedbackMessage"
+      ],
+      "/move_action/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/move_group/monitored_planning_scene": [
+        "moveit_msgs/msg/PlanningScene"
+      ],
+      "/navigate_through_poses/_action/feedback": [
+        "nav2_msgs/action/NavigateThroughPoses_FeedbackMessage"
+      ],
+      "/navigate_through_poses/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/navigate_to_pose/_action/feedback": [
+        "nav2_msgs/action/NavigateToPose_FeedbackMessage"
+      ],
+      "/navigate_to_pose/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/pal_laser_filters/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/particle_cloud": [
+        "nav2_msgs/msg/ParticleCloud"
+      ],
+      "/pb27_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/pb27_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/planner_server/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/planning_scene": [
+        "moveit_msgs/msg/PlanningScene"
+      ],
+      "/planning_scene_world": [
+        "moveit_msgs/msg/PlanningSceneWorld"
+      ],
+      "/play_motion2/_action/feedback": [
+        "play_motion2_msgs/action/PlayMotion2_FeedbackMessage"
+      ],
+      "/play_motion2/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/play_motion2/raw/_action/feedback": [
+        "play_motion2_msgs/action/PlayMotion2Raw_FeedbackMessage"
+      ],
+      "/play_motion2/raw/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/play_motion2_executor/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/play_motion2_mgr/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/power/battery_level": [
+        "std_msgs/msg/Float32"
+      ],
+      "/power/is_charging": [
+        "std_msgs/msg/Bool"
+      ],
+      "/power/is_docked": [
+        "std_msgs/msg/Bool"
+      ],
+      "/power/is_emergency": [
+        "std_msgs/msg/Bool"
+      ],
+      "/power/is_plugged": [
+        "std_msgs/msg/Bool"
+      ],
+      "/power_status": [
+        "mm11_msgs/msg/Power"
+      ],
+      "/robot_control_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/robot_control_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/robot_control_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/robot_description": [
+        "std_msgs/msg/String"
+      ],
+      "/robot_description_semantic": [
+        "std_msgs/msg/String"
+      ],
+      "/robot_info": [
+        "robot_info_msgs/msg/RobotInfo"
+      ],
+      "/robot_speaking": [
+        "std_msgs/msg/Bool"
+      ],
+      "/rosout": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "/rt_device_manager/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/rt_device_manager_can_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/rt_device_manager_can_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/rt_device_manager_dynamixel_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/rt_device_manager_dynamixel_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/rt_device_manager_ethercat_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/rt_device_manager_ethercat_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/rt_device_manager_papstk4_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/rt_device_manager_papstk4_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/rt_device_manager_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/rt_device_manager_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/rt_device_manager_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/rviz_joy_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/scan": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/scan_raw": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/self_presentation/_action/feedback": [
+        "presentation_action_msgs/action/SelfPresentation_FeedbackMessage"
+      ],
+      "/self_presentation/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/sensors_statistics/full": [
+        "pal_statistics_msgs/msg/Statistics"
+      ],
+      "/sensors_statistics/names": [
+        "pal_statistics_msgs/msg/StatisticsNames"
+      ],
+      "/sensors_statistics/values": [
+        "pal_statistics_msgs/msg/StatisticsValues"
+      ],
+      "/skill/chat/_action/feedback": [
+        "communication_skills/action/Chat_FeedbackMessage"
+      ],
+      "/skill/chat/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/skill/say/_action/feedback": [
+        "communication_skills/action/Say_FeedbackMessage"
+      ],
+      "/skill/say/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/soft_wakeup_word/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/soft_wakeup_word/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/sonar_base": [
+        "sensor_msgs/msg/Range"
+      ],
+      "/speed_limit": [
+        "nav2_msgs/msg/SpeedLimit"
+      ],
+      "/spin/_action/feedback": [
+        "nav2_msgs/action/Spin_FeedbackMessage"
+      ],
+      "/spin/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/staging_pose": [
+        "geometry_msgs/msg/PoseStamped"
+      ],
+      "/tab_vel": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "/task_self_presentation/_action/feedback": [
+        "presentation_action_msgs/action/SelfPresentation_FeedbackMessage"
+      ],
+      "/task_self_presentation/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/task_self_presentation_tiago/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/task_self_presentation_tiago/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/text_marker": [
+        "visualization_msgs/msg/Marker"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/throttle_filtering_points/filtered_points": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "/torso_controller/attached_collision_object": [
+        "moveit_msgs/msg/AttachedCollisionObject"
+      ],
+      "/torso_controller/collision_object": [
+        "moveit_msgs/msg/CollisionObject"
+      ],
+      "/torso_controller/controller_state": [
+        "control_msgs/msg/JointTrajectoryControllerState"
+      ],
+      "/torso_controller/follow_joint_trajectory/_action/feedback": [
+        "control_msgs/action/FollowJointTrajectory_FeedbackMessage"
+      ],
+      "/torso_controller/follow_joint_trajectory/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/torso_controller/increment/_action/feedback": [
+        "teleop_tools_msgs/action/Increment_FeedbackMessage"
+      ],
+      "/torso_controller/increment/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/torso_controller/joint_states": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "/torso_controller/joint_trajectory": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/torso_controller/planning_scene_world": [
+        "moveit_msgs/msg/PlanningSceneWorld"
+      ],
+      "/torso_controller/safe_command": [
+        "trajectory_msgs/msg/JointTrajectory"
+      ],
+      "/torso_controller/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/trajectories": [
+        "visualization_msgs/msg/MarkerArray"
+      ],
+      "/trajectory_execution_event": [
+        "std_msgs/msg/String"
+      ],
+      "/transformed_global_plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/tts_engine/set_default_locale/_action/feedback": [
+        "i18n_msgs/action/SetLocale_FeedbackMessage"
+      ],
+      "/tts_engine/set_default_locale/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/tts_engine/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/tts_engine/tts/_action/feedback": [
+        "tts_msgs/action/TTS_FeedbackMessage"
+      ],
+      "/tts_engine/tts/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/undock_robot/_action/feedback": [
+        "opennav_docking_msgs/action/UndockRobot_FeedbackMessage"
+      ],
+      "/undock_robot/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/unsmoothed_plan": [
+        "nav_msgs/msg/Path"
+      ],
+      "/volume/capture": [
+        "std_msgs/msg/UInt8"
+      ],
+      "/volume/playback": [
+        "std_msgs/msg/UInt8"
+      ],
+      "/wait/_action/feedback": [
+        "nav2_msgs/action/Wait_FeedbackMessage"
+      ],
+      "/wait/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/waypoint_follower/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/webgui_ros2_utils_node/execute_bash/_action/feedback": [
+        "webgui_ros2_utils_msgs/action/BashCommandExec_FeedbackMessage"
+      ],
+      "/webgui_ros2_utils_node/execute_bash/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/webgui_ros2_utils_node/stream_module_log/_action/feedback": [
+        "webgui_ros2_utils_msgs/action/StreamModuleLog_FeedbackMessage"
+      ],
+      "/webgui_ros2_utils_node/stream_module_log/_action/status": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "/welcome_app/ongoing_activities": [
+        "hri_actions_msgs/msg/ActivityList"
+      ],
+      "/welcome_app_tiago/transition_event": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "/wheel_left_actuator/brake_command": [
+        "std_msgs/msg/UInt8"
+      ],
+      "/wheel_left_actuator/brake_status": [
+        "std_msgs/msg/UInt8"
+      ],
+      "/wheel_right_actuator/brake_command": [
+        "std_msgs/msg/UInt8"
+      ],
+      "/wheel_right_actuator/brake_status": [
+        "std_msgs/msg/UInt8"
+      ]
+    },
+    "robot_nav_nodes": [],
+    "lab_nodes": [],
+    "laser_topics": [
+      "/scan",
+      "/scan_raw"
+    ],
+    "cmd_vel": {
+      "subscribers": [
+        "_NODE_NAME_UNKNOWN_",
+        "tiago_preflight_readonly"
+      ],
+      "publishers": [
+        "_NODE_NAME_UNKNOWN_"
+      ]
+    },
+    "safety_topics": [
+      "/emergency_stop_controller/transition_event",
+      "/power/is_emergency",
+      "/power/battery_level",
+      "/power/is_charging",
+      "/joy_priority",
+      "/joy_priority_action/_action/feedback",
+      "/joy_priority_action/_action/status"
+    ],
+    "sim_clock_detected": false,
+    "cmd_vel_msgs_during_listen": 0,
+    "laser": {
+      "frame_id": "base_laser_link",
+      "hz": 15.0,
+      "range_min": 0.05000000074505806,
+      "range_max": 10.0,
+      "fov_deg": 190.3,
+      "beams": 572,
+      "valid_pct": 71.4
+    },
+    "odom": {
+      "hz": 50.04,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "speed": 0.0
+    },
+    "tf_dynamic": [
+      "arm_1_link->arm_2_link",
+      "arm_2_link->arm_3_link",
+      "arm_3_link->arm_4_link",
+      "arm_4_link->arm_5_link",
+      "arm_5_link->arm_6_link",
+      "arm_6_link->arm_7_link",
+      "hand_palm_link->hand_index_link",
+      "hand_palm_link->hand_mrl_link",
+      "hand_palm_link->hand_thumb_link",
+      "head_1_link->head_2_link",
+      "head_front_camera_color_frame->head_front_camera_color_optical_frame",
+      "head_front_camera_depth_frame->head_front_camera_color_frame",
+      "head_front_camera_depth_frame->head_front_camera_depth_optical_frame",
+      "head_front_camera_link->head_front_camera_color_frame",
+      "head_front_camera_link->head_front_camera_depth_frame",
+      "map->odom",
+      "odom->base_footprint",
+      "suspension_left_link->wheel_left_link",
+      "suspension_right_link->wheel_right_link",
+      "torso_fixed_link->torso_lift_link",
+      "torso_lift_link->arm_1_link",
+      "torso_lift_link->head_1_link"
+    ],
+    "tf_static_count": 40,
+    "clock_offset_s": {
+      "median": 180492.5586,
+      "min": 180492.5548
+    },
+    "controllers": [
+      [
+        "mobile_base_controller",
+        "active"
+      ],
+      [
+        "arm_controller",
+        "active"
+      ],
+      [
+        "hand_controller",
+        "active"
+      ],
+      [
+        "torso_controller",
+        "active"
+      ],
+      [
+        "head_controller",
+        "active"
+      ],
+      [
+        "joint_state_broadcaster",
+        "active"
+      ],
+      [
+        "ft_sensor_controller",
+        "active"
+      ],
+      [
+        "arm_gravity_compensation_controller",
+        "inactive"
+      ],
+      [
+        "emergency_stop_controller",
+        "active"
+      ]
+    ]
+  }
+}

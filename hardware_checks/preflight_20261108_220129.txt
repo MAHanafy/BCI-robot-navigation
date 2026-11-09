@@ -1,0 +1,37 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-11-08T22:01:13
+==================================================================
+[PASS] Connected DDS config: robot 10.68.0.1 via wlp130s0f0, ROS_DOMAIN_ID=42
+[PASS] Wi-Fi link to robot (10.68.0.1 via wlp130s0f0)
+         10 packets transmitted, 10 received, 0% packet loss, time 1805ms
+         rtt min/avg/max/mdev = 0.928/7.169/42.111/11.717 ms
+[PASS] Discovery: 133 nodes, 294 topics visible
+[INFO] Robot's own navigation is running (expected, left untouched): amcl, behavior_server, bt_navigator, controller_server, global_costmap, lifecycle_manager_localization, lifecycle_manager_navigation, local_costmap, map_saver, map_server, planner_server, waypoint_follower
+         Ours runs isolated under /lab. Nobody may send goals to the robot's own
+         navigation (WebGUI / robot RViz) while ours runs: both feed /cmd_vel.
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan, /scan_raw
+[PASS] /cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)
+[INFO] /cmd_vel publishers (normally idle): behavior_server, controller_server
+[INFO] Safety-related topics: /emergency_stop_controller/transition_event, /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/battery_level, /power/is_charging, /power/is_emergency
+[PASS] /cmd_vel is quiet (0 messages in 6 s)
+[PASS] Laser /scan_raw: 15.0 Hz, frame 'base_laser_link', 0.05-10.0 m, 190 deg, 572 beams, 71.7% valid returns
+         Differs from sim: FOV 190 deg vs sim 220; 572 beams vs sim 666
+[PASS] Odometry: 49.99 Hz, odom -> base_footprint, speed 0.000 m/s
+[INFO] The robot's own localization publishes map -> odom on /tf
+         Expected. lab_bridge drops it from our private /lab/tf; ours never sees it.
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[INFO] Robot clock is 50.14 h behind this machine
+         Handled: our stack runs on robot time via lab_bridge (/lab/clock).
+[PASS] Link latency spread 3 ms
+[INFO] twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority
+[PASS] mobile_base_controller: active
+         All controllers: mobile_base_controller(active), arm_controller(active), hand_controller(active), torso_controller(active), head_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), arm_gravity_compensation_controller(inactive), emergency_stop_controller(active)
+[INFO] /global_costmap/global_costmap: plugins=['static_layer', 'obstacle_laser_layer', 'inflation_layer'] filters=[] (NO keepout)
+[INFO] /local_costmap/local_costmap: plugins=['obstacle_laser_layer', 'inflation_layer'] filters=[] (NO keepout)
+------------------------------------------------------------------
+ RESULT: no FAIL items.

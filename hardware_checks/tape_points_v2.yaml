@@ -1,0 +1,43 @@
+frame: map
+map: src/config/maps/hardware_room_v2.yaml
+points:
+  START:
+    x: -0.924
+    y: 13.996
+    yaw_deg: -169.2
+    recorded: '2026-11-09 00:01:01'
+  C1:
+    x: -6.044
+    y: 12.091
+    yaw_deg: -160.0
+    recorded: '2026-11-09 00:02:36'
+  C2:
+    x: -7.075
+    y: 14.696
+    yaw_deg: 113.7
+    recorded: '2026-11-09 00:03:34'
+  C3:
+    x: -2.078
+    y: 16.62
+    yaw_deg: 28.0
+    recorded: '2026-11-09 00:04:47'
+  C4:
+    x: -2.841
+    y: 18.53
+    yaw_deg: 109.5
+    recorded: '2026-11-09 00:05:51'
+  C5:
+    x: -6.538
+    y: 17.167
+    yaw_deg: -162.9
+    recorded: '2026-11-09 00:07:00'
+  C6:
+    x: -7.297
+    y: 19.049
+    yaw_deg: 106.7
+    recorded: '2026-11-09 00:08:10'
+  GOAL:
+    x: -3.425
+    y: 20.847
+    yaw_deg: 20.9
+    recorded: '2026-11-09 00:09:31'

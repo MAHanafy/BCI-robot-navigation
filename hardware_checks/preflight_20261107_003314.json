@@ -1,0 +1,123 @@
+{
+  "items": [
+    {
+      "level": "PASS",
+      "title": "Connected DDS config: robot 10.42.0.1 via wlp130s0f0, ROS_DOMAIN_ID=1",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Wi-Fi link to robot (10.42.0.1 via wlp130s0f0)",
+      "detail": "10 packets transmitted, 10 received, 0% packet loss, time 1808ms\nrtt min/avg/max/mdev = 2.992/7.737/22.286/5.215 ms"
+    },
+    {
+      "level": "FAIL",
+      "title": "Discovery: no other ROS nodes visible",
+      "detail": "Robot on and booted? Wi-Fi joined? ROS_DOMAIN_ID really the robot's?\n(wrong domain = silence, no error; see hardware_env.sh to re-detect)\nAlso: host firewall (ufw) blocking UDP 7400+?"
+    },
+    {
+      "level": "PASS",
+      "title": "No navigation/localization nodes running (safe to start ours)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /scan_raw (LaserScan)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /mobile_base_controller/odom (Odometry)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "Topic /tf_static (TFMessage)",
+      "detail": ""
+    },
+    {
+      "level": "INFO",
+      "title": "All LaserScan topics: /scan_raw",
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "title": "Nothing subscribes to /cmd_vel",
+      "detail": "Nav2 publishes here; with no subscriber the robot would never move."
+    },
+    {
+      "level": "FAIL",
+      "title": "/scan_raw exists but no messages arrived in 8 s",
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "title": "/mobile_base_controller/odom exists but no messages arrived",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "title": "No map -> odom publisher (AMCL on this machine will own it)",
+      "detail": ""
+    },
+    {
+      "level": "FAIL",
+      "title": "TF odom -> base MISSING",
+      "detail": ""
+    }
+  ],
+  "facts": {
+    "time": "2026-11-07T00:32:51",
+    "env": {
+      "ROS_DOMAIN_ID": "1",
+      "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
+      "TIAGO_HARDWARE_ENV": "1",
+      "PAL_ROBOT_CONNECTED": "1",
+      "TIAGO_ROBOT_IP": "10.42.0.1"
+    },
+    "robot_ip": "10.42.0.1",
+    "ping": {
+      "loss": "10 packets transmitted, 10 received, 0% packet loss, time 1808ms",
+      "rtt": "rtt min/avg/max/mdev = 2.992/7.737/22.286/5.215 ms"
+    },
+    "node_count": 0,
+    "nodes": [],
+    "topics": {
+      "/clock": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "/mobile_base_controller/odom": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "/parameter_events": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "/scan_raw": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "/tf": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "/tf_static": [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    },
+    "nav_nodes_seen": [],
+    "local_nav_processes": [],
+    "laser_topics": [
+      "/scan_raw"
+    ],
+    "cmd_vel": {
+      "subscribers": [],
+      "publishers": []
+    },
+    "sim_clock_detected": false,
+    "tf_dynamic": [],
+    "tf_static_count": 0
+  }
+}

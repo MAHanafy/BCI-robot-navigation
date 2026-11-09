@@ -1,0 +1,25 @@
+==================================================================
+ TIAGo PRE-FLIGHT (read-only)   2026-09-23T21:26:36
+==================================================================
+[INFO] REHEARSAL: checking a stand-in on this machine (domain 1); robot-connection checks skipped
+[PASS] Discovery: 36 nodes, 129 topics visible
+[PASS] No navigation/localization nodes running (safe to start ours)
+[PASS] Topic /scan_raw (LaserScan)
+[PASS] Topic /mobile_base_controller/odom (Odometry)
+[PASS] Topic /tf (TFMessage)
+[PASS] Topic /tf_static (TFMessage)
+[INFO] All LaserScan topics: /scan_raw
+[PASS] /cmd_vel is read by twist_mux (Nav2 output will be muxed, joystick overrides)
+[INFO] Safety-related topics: /joy_priority, /joy_priority_action/_action/feedback, /joy_priority_action/_action/status, /power/is_charging
+[PASS] Laser /scan_raw: 9.93 Hz, frame 'base_laser_link', 0.05-10.0 m, 220 deg, 666 beams, 100.0% valid returns
+         Matches the sim laser.
+[PASS] Odometry: 49.72 Hz, odom -> base_footprint, speed 0.000 m/s
+[PASS] No map -> odom publisher (AMCL on this machine will own it)
+[PASS] TF odom -> base present
+[PASS] TF laser frame 'base_laser_link' -> base present
+[INFO] /clock is being published (simulation) -- clock-offset check skipped
+[INFO] twist_mux: topics.navigation.topic=cmd_vel, topics.navigation.timeout=0.5, topics.navigation.priority=10, topics.joystick.priority=100, locks.joystick.topic=joy_priority
+[PASS] mobile_base_controller: active
+         All controllers: mobile_base_controller(active), hand_controller(active), head_controller(active), joint_state_broadcaster(active), ft_sensor_controller(active), arm_controller(active), torso_controller(active)
+------------------------------------------------------------------
+ RESULT: no FAIL items.

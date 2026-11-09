@@ -41,8 +41,11 @@ from scipy.signal import butter, sosfiltfilt
 
 LABELS = ['FC3', 'FC1', 'C5', 'C3', 'C1', 'CP3', 'CP1', 'Cz',
           'FC2', 'FC4', 'C2', 'C4', 'C6', 'CP2', 'CP4', 'CPz']
-DATA_ROOT = '/home/user/exchange/tiago_ws/bci_data'
-WAYPOINTS = '/home/user/exchange/tiago_ws/src/config/waypoints/hardware_room_v2_waypoints.yaml'
+# Paths relative to the repository (works in the lab container and on a
+# collaborator's machine); BCI_DATA_ROOT overrides where EEG data is stored.
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+DATA_ROOT = os.environ.get('BCI_DATA_ROOT', os.path.join(REPO, 'bci_data'))
+WAYPOINTS = os.path.join(REPO, 'src', 'config', 'waypoints', 'hardware_room_v2_waypoints.yaml')
 # marker codes (BrainFlow marker channel)
 M_FIX, M_LEFT, M_RIGHT, M_END = 3, 1, 2, 9
 M_ROBOT = {'LEFT': 11, 'RIGHT': 12, 'FREE': 13}

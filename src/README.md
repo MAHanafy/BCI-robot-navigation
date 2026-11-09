@@ -5,12 +5,9 @@ keyboard- or BCI-driven TIAGo-128c inside a taped floor maze with no physical
 walls. It contains the experiment coordinator, the decision-input tools, the
 maze generators and the simulation/hardware tooling.
 
-**Status (2026-09-30):** simulation phase complete; hardware phase starting.
-- Six-corner maze: 15/15 clean trials, wrong-turn recovery at all 6 corners,
-  3/3 back-to-back trials with automatic return to START.
-- Hardware tooling built and rehearsed in sim. No files on the robot are ever
-  modified.
-- Full summary: `../docs/supervisor_status_report/TIAGo_Status_Report.md`
+**Status:** see the top-level [`README.md`](../README.md) (kept current). In
+short: the real robot has passed the corridor and keyboard trials (G5, G6), and
+the motor-imagery EEG stage (G7/G8) is in progress.
 
 ---
 

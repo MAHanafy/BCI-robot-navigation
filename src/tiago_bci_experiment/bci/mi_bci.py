@@ -138,6 +138,41 @@ class Events:
                          k.get('attempt', ''), k.get('target', ''), k.get('decoded', ''),
                          f"{k['p_right']:.3f}" if 'p_right' in k else '', f"{k['conf']:.3f}" if 'conf' in k else '',
                          k.get('sent', ''), k.get('outcome', ''), f"{k['maxabs']:.0f}" if 'maxabs' in k else ''])
+
+
+class RobotTracker:
+    """Follows the coordinator's /experiment/state strings: whether a trial is
+    running, which corner is next, and the outcome ('correct' / 'wrong') of a
+    decision sent while `awaiting` is set."""
+
+    TRIAL_END = ('IDLE', 'TRIAL_COMPLETE', 'TRIAL_FAILED', 'ABORTED')
+
+    def __init__(self):
+        self.state, self.trial = 'UNKNOWN', ''
+        self.in_trial, self.corner, self.awaiting = False, 0, False
+        self.outcomes = deque()
+
+    def on_state(self, data):
+        parts = data.split(':')
+        s = parts[0]
+        prev, self.state = self.state, s
+        self.trial = parts[1] if len(parts) > 1 else ''
+        if s == 'NAVIGATING_TO_DECISION_POINT' and not self.in_trial and \
+                prev in self.TRIAL_END + ('UNKNOWN', 'SETTLING_DURING_RETURN'):
+            self.in_trial, self.corner = True, 0
+        elif s in self.TRIAL_END:
+            self.in_trial = False
+        if self.awaiting and prev == 'VALIDATING_INPUT':
+            self.awaiting = False
+            if s in ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_TO_GOAL', 'RECENTERING_BEFORE_GOAL'):
+                self.corner += 1
+                self.outcomes.append('correct')
+            elif s == 'NAVIGATING_WRONG_BRANCH':
+                self.outcomes.append('wrong')
+
+    @property
+    def window_open(self):
+        return self.in_trial and self.state == 'WAITING_FOR_DECISION'
         self.f.flush()
 
 
@@ -551,27 +586,8 @@ def mode_robot(a):
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node('mi_bci', enable_rosout=False)
     pub = node.create_publisher(String, a.decision_topic, 10)
-    S = {'state': 'UNKNOWN', 'trial': '', 'q': deque(), 'in_trial': False, 'corner': 0, 'await': False}
-    TRIAL_END = ('IDLE', 'TRIAL_COMPLETE', 'TRIAL_FAILED', 'ABORTED')
-
-    def on_state(m):
-        parts = m.data.split(':')
-        s = parts[0]
-        prev, S['state'] = S['state'], s
-        S['trial'] = parts[1] if len(parts) > 1 else ''
-        if s == 'NAVIGATING_TO_DECISION_POINT' and not S['in_trial'] and prev in TRIAL_END + ('UNKNOWN', 'SETTLING_DURING_RETURN'):
-            S['in_trial'], S['corner'] = True, 0
-        elif s in TRIAL_END:
-            S['in_trial'] = False
-        if S['await'] and prev == 'VALIDATING_INPUT':
-            S['await'] = False
-            if s in ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_TO_GOAL', 'RECENTERING_BEFORE_GOAL'):
-                S['corner'] += 1
-                S['q'].append('correct')
-            elif s == 'NAVIGATING_WRONG_BRANCH':
-                S['q'].append('wrong')
-
-    node.create_subscription(String, a.state_topic, on_state, 10)
+    S = RobotTracker()
+    node.create_subscription(String, a.state_topic, lambda m: S.on_state(m.data), 10)
     threading.Thread(target=rclpy.spin, args=(node,), daemon=True).start()
 
     def proto():
@@ -583,20 +599,20 @@ def mode_robot(a):
             while True:
                 if ui.escape.is_set():
                     raise KeyboardInterrupt
-                s = S['state']
-                if s != 'WAITING_FOR_DECISION' or not S['in_trial']:
-                    msg = 'Robot moving...' if S['in_trial'] else 'Waiting for the robot...'
+                s = S.state
+                if s != 'WAITING_FOR_DECISION' or not S.in_trial:
+                    msg = 'Robot moving...' if S.in_trial else 'Waiting for the robot...'
                     if msg != last_shown:
                         ui.show('', msg)
                         last_shown = msg
                     time.sleep(0.05)
                     continue
                 last_shown = None
-                ci = min(S['corner'], len(corners) - 1)
+                ci = min(S.corner, len(corners) - 1)
                 corner = corners[ci]
                 target = turns[corner] if a.cue == 'target' else 'FREE'
                 for attempt in range(1, a.max_attempts + 1):
-                    if S['state'] != 'WAITING_FOR_DECISION':
+                    if S.state != 'WAITING_FOR_DECISION':
                         break
                     code = cue_trial(ui, st, target, imagery_label=target)
                     r = classify_last(st, model, code)
@@ -607,26 +623,26 @@ def mode_robot(a):
                     p, mx = r
                     dec = 'RIGHT' if p > 0.5 else 'LEFT'
                     conf = max(p, 1 - p)
-                    if S['state'] != 'WAITING_FOR_DECISION':
-                        ev.row(mode='robot', trial=S['trial'], corner=corner, attempt=attempt, target=turns[corner],
+                    if S.state != 'WAITING_FOR_DECISION':
+                        ev.row(mode='robot', trial=S.trial, corner=corner, attempt=attempt, target=turns[corner],
                                decoded=dec, p_right=p, conf=conf, sent='no', outcome='window_closed', maxabs=mx)
                         break
-                    S['q'].clear()
-                    S['await'] = True
+                    S.outcomes.clear()
+                    S.awaiting = True
                     pub.publish(String(data=json.dumps({'decision': dec, 'confidence': conf, 'timestamp': time.time(),
                                                         'source': 'MI_BCI'})))
                     t0 = time.time()
-                    while S['state'] == 'WAITING_FOR_DECISION' and time.time() - t0 < 1.5:
+                    while S.state == 'WAITING_FOR_DECISION' and time.time() - t0 < 1.5:
                         time.sleep(0.02)
-                    if S['state'] == 'WAITING_FOR_DECISION':
-                        S['await'] = False
+                    if S.state == 'WAITING_FOR_DECISION':
+                        S.awaiting = False
                         outcome = 'rejected_lowconf'
                     else:
                         t1 = time.time()
-                        while not S['q'] and time.time() - t1 < 1.0:
+                        while not S.outcomes and time.time() - t1 < 1.0:
                             time.sleep(0.02)
-                        outcome = S['q'].popleft() if S['q'] else 'accepted'
-                    ev.row(mode='robot', trial=S['trial'], corner=corner, attempt=attempt, target=turns[corner],
+                        outcome = S.outcomes.popleft() if S.outcomes else 'accepted'
+                    ev.row(mode='robot', trial=S.trial, corner=corner, attempt=attempt, target=turns[corner],
                            decoded=dec, p_right=p, conf=conf, sent='yes', outcome=outcome, maxabs=mx)
                     print(f'  {corner} attempt {attempt}: {dec} conf {conf:.2f} -> {outcome}', flush=True)
                     if outcome == 'rejected_lowconf':
@@ -638,8 +654,8 @@ def mode_robot(a):
                     break
                 else:
                     ui.show('', f'{a.max_attempts} unsure attempts -- operator decides', color='#ffd166')
-                    ev.row(mode='robot', trial=S['trial'], corner=corner, target=turns[corner], outcome='max_attempts')
-                    while S['state'] == 'WAITING_FOR_DECISION' and not ui.escape.is_set():
+                    ev.row(mode='robot', trial=S.trial, corner=corner, target=turns[corner], outcome='max_attempts')
+                    while S.state == 'WAITING_FOR_DECISION' and not ui.escape.is_set():
                         time.sleep(0.1)
         except KeyboardInterrupt:
             print('stopped (Escape / Ctrl-C)')

@@ -696,43 +696,40 @@ class ExperimentCoordinator(Node):
 
     def decision_callback(self, msg: String):
         """
-        Receives BCI or Mock decision JSON/string:
-        Format supported:
-        1) "LEFT" or "RIGHT"
-        2) "LEFT:0.85" or "RIGHT:0.92"
-        3) JSON: {"decision": "LEFT", "confidence": 0.88, "trial_id": 1}
+        Receives a BCI or mock decision as JSON:
+        {"decision": "LEFT", "confidence": 0.88, "timestamp": <unix s>}
+        confidence must be a finite probability and timestamp must not predate
+        the open decision window, so a stale or unscored message can't move
+        the robot (operator keyboard overrides arrive on the control topic).
         """
         if self.state != ExperimentState.WAITING_FOR_DECISION:
             # Reject inputs outside active decision window
             return
 
         raw = msg.data.strip()
-        decision = "NONE"
-        confidence = 1.0
-
         try:
-            if raw.startswith('{') and raw.endswith('}'):
-                # JSON payload
-                payload = json.loads(raw)
-                decision = str(payload.get('decision', 'NONE')).upper()
-                confidence = float(payload.get('confidence', 1.0))
-                # Optional: a real/mock classifier can report what the
-                # subject was actually instructed to select, letting Phase
-                # 10 analysis compute selection accuracy (target vs
-                # selected_direction). Not used by the current keyboard/
-                # mock-BCI test tooling, which has no ground-truth target.
-                if 'target_direction' in payload:
-                    self.target_direction = str(payload.get('target_direction')).upper()
-            elif ':' in raw:
-                parts = raw.split(':')
-                decision = parts[0].strip().upper()
-                confidence = float(parts[1].strip())
-            else:
-                decision = raw.upper()
-                confidence = 1.0
-        except Exception as e:
-            self.get_logger().warn(f"Failed to parse decision '{raw}': {e}")
+            payload = json.loads(raw)
+            decision = str(payload['decision']).upper()
+            confidence = float(payload['confidence'])
+            stamp = float(payload['timestamp'])
+        except (ValueError, TypeError, KeyError) as e:
+            self.get_logger().warn(f"Rejected decision '{raw}': needs JSON decision, confidence, timestamp ({e})")
             return
+
+        if not (math.isfinite(confidence) and 0.0 <= confidence <= 1.0):
+            self.get_logger().warn(f"Rejected decision '{raw}': confidence must be a probability in [0, 1]")
+            return
+        if not stamp >= self.decision_window_start_time:
+            self.get_logger().warn(
+                f"Rejected decision '{raw}': timestamp {stamp:.3f} outside the decision window "
+                f"opened at {self.decision_window_start_time:.3f}")
+            return
+
+        # Optional: a real/mock classifier can report what the subject was
+        # actually instructed to select, letting Phase 10 analysis compute
+        # selection accuracy (target vs selected_direction).
+        if 'target_direction' in payload:
+            self.target_direction = str(payload['target_direction']).upper()
 
         self.process_decision(decision=decision, confidence=confidence, source="BCI_TOPIC")
 

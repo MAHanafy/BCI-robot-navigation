@@ -1,5 +1,31 @@
 # Motor-imagery BCI for the TIAGo maze (G7 / G8)
 
+## eegthingy decoder (used for the experiment)
+
+[eegthingy](https://github.com/Saykhun/eegthingy) is the source of truth for the montage, calibration
+and classifier. Its online decoder broadcasts the smoother state over a websocket every 0.2 s.
+`eeg_ws_bridge.py` acts the way eegthingy's own robot controller does (the system its ablation study
+validates): it forwards the 4-of-5 vote (`smoothed.decision`, not the dwell-gated `final`) to
+`/bci_decision`, takes the first vote that arrives while the decision window is open, and sends one
+decision per imagery episode.
+
+1. Start the robot side and the keyboard terminal as usual (operator backup).
+2. Start eegthingy's online decoder (`python classifier/run.py --headless`, or the SBC binary) and do its
+   calibration. Set eegthingy's `WS_HOST` to the address the bridge connects to, not `0.0.0.0`.
+3. In a lab shell (needs `python3 -m pip install websockets` in the container once):
+   ```bash
+   python3 eeg_ws_bridge.py --subject S01 --ws ws://<eegthingy host>:8765
+   ```
+   Each sent decision is logged with its outcome (`correct`, `wrong`, `rejected`) to
+   `bci_data/S01/eegthingy_<time>_events.csv`. Imagery started before the robot stops counts, as in
+   eegthingy; `--min-windows 15` instead keeps all EEG recorded before the window opened out of the vote,
+   at about 3 s of extra latency (a departure from the validated system).
+
+## mi_bci.py (earlier baseline)
+
+The electrode table below is the motor-strip montage this baseline was written for, not the one the
+experiment uses (see eegthingy's `config.py`).
+
 `mi_bci.py`: OpenBCI Cyton + Daisy (16 ch, 125 Hz, gel cap) through BrainFlow,
 CSP + shrinkage LDA, with confidence calibrated on held-out trials (Platt
 scaling). Decisions go to `/bci_decision`, the same input the keyboard

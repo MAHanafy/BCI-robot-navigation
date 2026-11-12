@@ -127,10 +127,20 @@ Not in the repository (see [Data and privacy rules](#data-and-privacy-rules)):
 
 ## Working on the EEG model
 
-**You do not need the robot, ROS or Docker to work on the EEG model.** The
-BCI program is a single Python file:
-[`src/tiago_bci_experiment/bci/mi_bci.py`](src/tiago_bci_experiment/bci/mi_bci.py)
-(details in [`bci/README.md`](src/tiago_bci_experiment/bci/README.md)).
+**The decoder used for the experiment is
+[eegthingy](https://github.com/Saykhun/eegthingy), and it is the source of
+truth for the montage, paradigm and classifier.** Its online decoder
+(`classifier/run.py --headless`, or `sbc/lean_online`) broadcasts smoothed
+decisions over a websocket;
+[`bci/eeg_ws_bridge.py`](src/tiago_bci_experiment/bci/eeg_ws_bridge.py) turns
+them into `/bci_decision` messages during the coordinator's decision windows
+(see [`bci/README.md`](src/tiago_bci_experiment/bci/README.md)).
+
+The rest of this section describes
+[`mi_bci.py`](src/tiago_bci_experiment/bci/mi_bci.py), the earlier
+single-file CSP + LDA baseline. It was written for a motor-strip montage that
+the experiment no longer uses; keep it only for pipeline tests and comparison.
+**You do not need the robot, ROS or Docker to work on either.**
 
 ### Setup (any computer, Python 3.10+)
 
@@ -154,9 +164,9 @@ python3 mi_bci.py selftest
 |---|---|
 | Amplifier | OpenBCI **Cyton + Daisy**, 16 channels, 125 Hz, USB dongle |
 | Cap | Gel electrodes |
-| Montage | Cyton: FC3 FC1 C5 C3 C1 CP3 CP1 Cz · Daisy: FC2 FC4 C2 C4 C6 CP2 CP4 CPz · reference (SRB2) left earlobe, bias right earlobe |
-| Paradigm | Cued motor imagery: fixation 2 s → arrow + imagine that hand for 4 s → rest 1.5–2.5 s |
-| Calibration | 2 runs × 40 cues (20 left, 20 right), about 12 min |
+| Montage (eegthingy `config.py`) | Cyton: Cz Pz C3 C4 T5 T6 Fz (ch 8 unused) · Daisy: F7 F8 F3 F4 T3 T4 P3 P4 |
+| Paradigm (`mi_bci.py`) | Cued motor imagery: fixation 2 s → arrow + imagine that hand for 4 s → rest 1.5–2.5 s |
+| Calibration (`mi_bci.py`) | 2 runs × 40 cues (20 left, 20 right), about 12 min |
 
 ### Program modes
 
@@ -195,7 +205,9 @@ The robot side needs only one thing: a message on the ROS topic
 - `confidence`: probability that the decision is correct, from 0.5 to 1.
   **It must be calibrated:** the coordinator ignores anything below 0.65, so an
   overconfident model lets guesses move the robot.
-- `timestamp`: Unix time in seconds.
+- `timestamp`: Unix time in seconds, on the coordinator's clock. Messages
+  missing any field, with a non-finite confidence, or stamped before the
+  decision window opened are rejected.
 
 The easiest path is to keep `mi_bci.py` (it already handles the cues, the
 board, the robot timing, retries and logging) and swap the classifier class.
@@ -254,7 +266,8 @@ charger unplugged, and the workstation joined to the robot's hotspot.
    ros2 run tiago_bci_experiment bci_decision_publisher --ros-args -p mode:=interactive
    ```
    Keys: `s` start · `l`/`r` decide · `c` cancel · `h` return home.
-3. **EEG instead of keyboard:** also run `python3 mi_bci.py robot --subject S01`
+3. **EEG instead of keyboard:** start eegthingy's online decoder, then in a
+   lab shell run `python3 eeg_ws_bridge.py --subject S01 --ws ws://<eegthingy host>:8765`
    (keep the keyboard terminal open as the operator's backup).
 4. **Stop everything** (about 40 s; nothing on the robot needs restoring):
    ```bash

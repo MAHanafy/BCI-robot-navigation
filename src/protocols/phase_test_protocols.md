@@ -2438,3 +2438,42 @@ Recordings re-extracted with the localizer's corrections
      each turn in place. `test_departure_gate.py` 7/7.
   3. Turns in place (spin behaviour) at **0.3 rad/s** (`spin_speed`, was 0.6).
 - Next: map refresh with the room completely still, then 5 consecutive clean trials.
+
+## Decoder laptop -> lab chain, no robot (2026-11-20, ~00:15)
+
+Windows laptop (`LAPTOP_USER@LAPTOP`): uv + `MouradMgad/eegthingy-new` (GitHub Desktop), SSH key
+login to the lab machine (BatchMode OK), reverse tunnel `ssh -N -R 8765:127.0.0.1:8765`.
+On the lab machine: real `eeg_ws_bridge.py` + `fake_coordinator_test.py` (ROS domain 99,
+stand-in operator after 12 s).
+- Stand-in decoder on the laptop (`fake_eegthingy_test.py stuck_breaks`): full trial, 3 wrong
+  at C3 and C4 -> operator handover, decisions ~1.6 s apart end to end. PASS.
+- **Real MIRepNet** (`classifier/run.py`, headless, synthetic board, saved model
+  `mirepnet__2subjects_4runs_7f21694e.pt`, no calibration): messages arrive and parse; C1/C2
+  RIGHT correct, C3 RIGHT wrong once, then the bridge held the unchanged vote (fresh-decision
+  rule) and the stand-in operator finished. PASS.
+- Found: on random synthetic EEG MIRepNet reports class 2 at **100% confidence** every 0.2 s,
+  so neither its commit floor (0.85) nor the coordinator gate (0.65) filters it; the retry
+  limits are what stop a stuck decoder. Asked Mourad whether the confidence is calibrated;
+  check the real distribution in the pilot screen test.
+- Fixed: the decoder has 4 classes (config.LABELS 1-4); a foot vote (3/4) raised KeyError
+  in the bridge. Non-hand classes are now ignored and logged once.
+
+## Simulation rehearsal of this week's changes (2026-11-20, no robot)
+
+`hardware_checks/rehearsal.sh up|trial|home|down`: Gazebo + its own Nav2 on domain 1 as the
+"robot", our full stack on domain 77 via lab_bridge (lab localizer: AMCL, as the sim map has no
+pose graph). New guard (5 scans/s, publishes `/lab/alignment`), departure gate
+(`alignment_topic=/lab/alignment`), spin speed 0.3 rad/s and turn-in-place before return hops
+all came up with the right parameters and ran without errors.
+- The coordinator's covariance stop fired at once until AMCL was settled (40 no-motion updates;
+  `hardware_session.sh` does this on hardware) -- a rehearsal setup step, not a bug.
+- After that, the guard stopped the trial (15/20 scans below 50% over 3.9 s) and the return
+  (same) with **real** localization loss: turning the simulated robot in place showed the
+  estimate's heading drifting from the true one (alignment 41% -> 100% mid-turn -> 57%), with
+  scoring at the scan's time and at the latest pose agreeing -- AMCL failing on turns in place,
+  the same reason the real robot uses scan matching. The guard behaved correctly; the AMCL
+  rehearsal cannot validate localization during turns.
+- Also noted (pre-existing): HOME always runs the full route C6 -> ... -> START, even when a
+  trial was aborted near START; after an early abort the robot drives the whole maze back.
+- New tool: `hardware_checks/clean_trials.sh N` (the 5-clean-trials check, stops at the first
+  failure, asks the observer about drift). Checklist updated (`docs/hardware_session_checklist.md`).

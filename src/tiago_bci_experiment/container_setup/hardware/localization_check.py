@@ -154,10 +154,25 @@ def main():
     print(f' AMCL message   : x={ap_.position.x:.3f} y={ap_.position.y:.3f} yaw={math.degrees(yaw_of(ap_.orientation)):.1f} deg (last filter update)')
     print(f' AMCL std dev   : x {math.sqrt(max(cov[0], 0)):.3f} m, y {math.sqrt(max(cov[7], 0)):.3f} m, '
           f'yaw {math.degrees(math.sqrt(max(cov[35], 0))):.1f} deg')
+    robust = None
     if len(d):
         within10, within25, med = 100 * np.mean(d < 0.10), 100 * np.mean(d < 0.25), float(np.median(d))
         print(f' laser vs map   : {within10:.0f}% of {len(d)} hits within 0.10 m of a wall, '
-              f'{within25:.0f}% within 0.25 m, median miss {med:.2f} m')
+              f'{within25:.0f}% within 0.25 m, median miss {med:.2f} m  (all beams)')
+        # Clutter-robust score (align_score.py, 2026-11-19): beams stopped short by
+        # things not in the map (desks, people) are left out; beams that pass where
+        # the map has a wall count against the pose. This decides the READ below.
+        try:
+            import sys as _sys
+            _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from align_score import MapScorer
+            lxw = p.position.x + lx0 * math.cos(yaw) - ly0 * math.sin(yaw)
+            lyw = p.position.y + lx0 * math.sin(yaw) + ly0 * math.cos(yaw)
+            robust = MapScorer.from_grid_msg(m).score(lxw, lyw, yaw, s.ranges, s.angle_min, s.angle_increment)
+            print(f" laser vs map, clutter left out: {robust['score']:.0f}% "
+                  f"({robust['match']} on walls, {robust['long']} through walls, {robust['short']} on clutter)")
+        except Exception as e:
+            print(f' (clutter-robust score unavailable: {e})')
     wps = yaml.safe_load(open(args.waypoints))['waypoints']
     if args.point in wps:
         w = wps[args.point]
@@ -171,7 +186,8 @@ def main():
         print(f' over {args.watch:.0f} s     : {len(xs)} AMCL updates, largest jump {jump:.3f} m')
     print('-' * 60)
     if len(d):
-        ok = within10 >= 60 and (math.isnan(cov[0]) or (math.sqrt(max(cov[0], 0)) < 0.15 and math.sqrt(max(cov[7], 0)) < 0.15))
+        score_ok = (robust['score'] >= 65) if robust and not math.isnan(robust['score']) else within10 >= 60
+        ok = score_ok and (math.isnan(cov[0]) or (math.sqrt(max(cov[0], 0)) < 0.15 and math.sqrt(max(cov[7], 0)) < 0.15))
         print(' READ: ' + ('localized well -- laser lines up with the map.' if ok else
                            'NOT well localized -- do not move autonomously. Set the pose in RViz '
                            '(2D Pose Estimate) and re-check.'))

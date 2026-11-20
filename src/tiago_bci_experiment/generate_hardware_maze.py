@@ -60,6 +60,13 @@ FULL_STUB = 1.5         # wrong-turn dead end, as the sim maze
 MIN_STUB = 0.1
 STUB_GAP = 0.30         # keep a stub at least this far from any other corridor
 RAMP_W = 0.55           # soft cost ramp, as every sim maze
+# How far the corridor continues past START / GOAL (m). Default = half the
+# corridor width (square cap), as before. 2026-11-19: a desk sits ~0.6-0.8 m
+# past START just outside the rope, inside the old 0.76 m cap, so the v2 maze
+# is generated with HW_START_CAP=0.45 (room for the 0.275 m base on START plus
+# its turn, nothing beyond).
+START_CAP = float(_os.environ.get('HW_START_CAP', CORRIDOR_W / 2))
+GOAL_CAP = float(_os.environ.get('HW_GOAL_CAP', CORRIDOR_W / 2))
 SEQ = ['START', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'GOAL']
 CORNERS = SEQ[1:7]
 
@@ -90,8 +97,11 @@ def main():
     def rect_mask(a, b, hw, cap_a=True, cap_b=True):
         u = unit(a, b)
         n = (-u[1], u[0])
-        a2 = (a[0] - u[0] * hw, a[1] - u[1] * hw) if cap_a else a
-        b2 = (b[0] + u[0] * hw, b[1] + u[1] * hw) if cap_b else b
+        # cap_a / cap_b: True = square cap (hw), False = none, a number = that length (m)
+        ca = hw if cap_a is True else (0.0 if cap_a is False else float(cap_a))
+        cb = hw if cap_b is True else (0.0 if cap_b is False else float(cap_b))
+        a2 = (a[0] - u[0] * ca, a[1] - u[1] * ca)
+        b2 = (b[0] + u[0] * cb, b[1] + u[1] * cb)
         poly = [px(a2[0] + n[0] * hw, a2[1] + n[1] * hw), px(b2[0] + n[0] * hw, b2[1] + n[1] * hw),
                 px(b2[0] - n[0] * hw, b2[1] - n[1] * hw), px(a2[0] - n[0] * hw, a2[1] - n[1] * hw)]
         img = Image.new('L', (W, H), 0)
@@ -131,6 +141,29 @@ def main():
     free = np.zeros((H, W), bool)
     for mk in placed.values():
         free |= mk
+
+    def end_cut(end, toward, cap):
+        """Cells beyond `end` (away from `toward`) farther than `cap`: removed so
+        the corridor stops `cap` m past the end mark. Only that region changes."""
+        u = unit(toward, end)                              # pointing out of the corridor end
+        a = (end[0] + u[0] * cap, end[1] + u[1] * cap)
+        b = (end[0] + u[0] * (hw + 1.0), end[1] + u[1] * (hw + 1.0))
+        return rect_mask(a, b, hw + 0.5, cap_a=False, cap_b=False)
+
+    def others_than(seg):
+        o = np.zeros((H, W), bool)
+        for key, mk in placed.items():
+            if key != seg:
+                o |= mk
+        return o
+
+    # Trim only the end leg's own cells: the cut rectangle is wider than the
+    # corridor and must not clip a neighbouring corridor (it clipped the corner
+    # of the C3 dead end on the first try, 2026-11-19).
+    if START_CAP < hw:
+        free &= ~(end_cut(P['START'], P['C1'], START_CAP) & ~others_than(('START', 'C1')))
+    if GOAL_CAP < hw:
+        free &= ~(end_cut(P['GOAL'], P['C6'], GOAL_CAP) & ~others_than(('C6', 'GOAL')))
     mask = np.where(free, 254, 0).astype(np.uint8)
     mask = bake_inflation_gradient(mask, res, gradient_width_m=RAMP_W)
 
@@ -168,6 +201,7 @@ def main():
     legs = [round(math.hypot(P[b][0] - P[a][0], P[b][1] - P[a][1]), 2) for a, b in zip(SEQ, SEQ[1:])]
     print(f'mask  -> {png}  ({W}x{H} @ {res} m, origin {ox}, {oy})')
     print(f'waypoints -> {WP_DIR}/{NAME}_waypoints.yaml')
+    print(f'corridor continues {START_CAP:.2f} m past START and {GOAL_CAP:.2f} m past GOAL')
     print('turns:', ' '.join(f'{c}:{turns[c][0]}' for c in CORNERS))
     print('legs (m):', legs)
     print('wrong-turn stubs (m):', ' '.join(f"{c}:{stubs[c][1]:.2f}{'!' if stubs[c][3] else ''}" for c in CORNERS))

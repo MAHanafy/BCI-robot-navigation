@@ -85,7 +85,8 @@ class BciDecisionPublisher(Node):
         payload = {
             "decision": decision,
             "confidence": confidence,
-            "timestamp": time.time()
+            "timestamp": time.time(),
+            "source": "KEYBOARD" if self.mode == 'interactive' else "MOCK_BCI"
         }
         msg = String()
         msg.data = json.dumps(payload)

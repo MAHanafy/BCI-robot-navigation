@@ -26,6 +26,8 @@ HW=$W/src/tiago_bci_experiment/container_setup/hardware
 N="${HW_MAZE_NAME:-hardware_room_v2}"; SEED_POINT="${SEED_POINT:-START}"
 # LOCALIZER=slam (default since 2026-11-08) or amcl.
 LOCALIZER="${LOCALIZER:-slam}"
+# PARTICIPANT=S01 tags the session's trial log and recording (default KEYBOARD_OPERATOR).
+[[ -n "${PARTICIPANT:-}" && ! "$PARTICIPANT" =~ ^[A-Za-z0-9_]+$ ]] && { echo "PARTICIPANT must be a code like S01"; exit 1; }
 MAP=$W/src/config/maps/$N.yaml
 WPS=$W/src/config/waypoints/${N}_waypoints.yaml
 MASK=$W/src/config/keepout_masks/${N}_keepout_mask.yaml
@@ -35,6 +37,8 @@ die() { echo "STOPPED: $*" >&2; exit 1; }
 dx()  { docker exec "$C" bash -lc "$1"; }
 
 stop_all() {
+  # Close the session recording first so the bag is finalized cleanly.
+  docker exec "$C" bash -c "pkill -INT -f '[r]os2 bag record'" 2>/dev/null && sleep 3
   docker exec "$C" bash -c "pkill -INT -f '[e]xperiment.launch.py'; pkill -INT -f '[h]ardware_nav.launch.py'; \
     pkill -INT -f '[t]eleop_twist_keyboard'; pkill -INT -f '[b]ci_decision_publisher'; pkill -f '[l]ocalization_guard.py'" 2>/dev/null
   sleep 6
@@ -80,7 +84,7 @@ if [[ "$MODE" == experiment ]]; then
   echo "=== 5. Experiment (keepout servers + coordinator, hardware maze) ==="
   docker exec -d "$C" bash -lc "$LAB && ros2 launch tiago_bci_experiment experiment.launch.py nav_namespace:=lab \
     waypoints_file:=$WPS mask_yaml_file:=$MASK map_version:=$N $( [ "$LOCALIZER" = slam ] && echo hw_abort_std_m:=1.5 ) decision_timeout_sec:=999999.0 \
-    session_id:=HW_\$(date +%Y%m%d_%H%M) participant_id:=KEYBOARD_OPERATOR > $W/hw_experiment.log 2>&1"
+    session_id:=HW_\$(date +%Y%m%d_%H%M)_${PARTICIPANT:-KEYBOARD_OPERATOR} participant_id:=${PARTICIPANT:-KEYBOARD_OPERATOR} > $W/hw_experiment.log 2>&1"
   for i in $(seq 1 20); do
     sleep 3
     dx "grep -q 'Keepout mask received' $W/hw_experiment.log" && break
@@ -89,6 +93,17 @@ if [[ "$MODE" == experiment ]]; then
   echo "  ok: coordinator up, keepout mask received"
   docker exec -d "$C" bash -lc "$LAB && python3 -u $HW/localization_guard.py > $W/hw_guard.log 2>&1"
   echo "  ok: laser-alignment guard running (log tiago_ws/hw_guard.log)"
+  # Record every experiment session (robot path, laser, plans, states, decisions):
+  # the paper's path figures and the clearance analysis need it. RECORD=0 skips it.
+  if [[ "${RECORD:-1}" == 1 ]]; then
+    BAG=session_$(date +%Y%m%d_%H%M%S)_${PARTICIPANT:-KEYBOARD_OPERATOR}
+    docker exec -d "$C" bash -lc "$LAB && mkdir -p $W/hardware_checks/bags && cd $W/hardware_checks/bags && \
+      exec ros2 bag record -o $BAG /lab/tf /lab/tf_static /scan_raw /lab/plan /lab/amcl_pose \
+      /mobile_base_controller/odom /lab/cmd_vel /experiment/state /experiment/cmd /bci_decision > $W/hw_bag.log 2>&1"
+    sleep 4
+    dx "grep -q 'Listening for topics\|Recording' $W/hw_bag.log" && echo "  ok: recording session to tiago_ws/hardware_checks/bags/$BAG" \
+      || echo "  WARNING: session recording did not start (see tiago_ws/hw_bag.log)"
+  fi
 fi
 
 echo

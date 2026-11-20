@@ -2328,3 +2328,84 @@ imagery attempt each time).
     `max_wrong` logged, operator answered, C5/C6 decoded correctly. PASS.
   - `mi_bci.py robot` with an always-RIGHT model: 3 wrong at C3 and C4, then
     "operator decides" on screen; trial complete. PASS. selftest PASS.
+
+## Weekend preparation (2026-11-19, no robot)
+
+- **Turn in place at GOAL before the return** (`return_spin_first`, robot only): the
+  coordinator sends a Nav2 Spin toward C6 before the first return hop when the turn is
+  over 60 deg; on failure or a missing spin server it drives as before; CANCEL stops it.
+  Unit test `hardware_checks/test_return_spin.py`: 6/6 PASS (spin -180 deg at GOAL, then
+  C6). **Robot check pending:** 3 returns, watch clearance at GOAL.
+- **Decoder laptop connection:** `container_setup/hardware/bci_lab_env.sh` (lab network,
+  usable as BCI Studio's "ROS setup") and `run_bci_bridge.sh SUBJECT` (bridge over an SSH
+  reverse tunnel from the laptop). Found that `lab_env.sh` reports success even when it
+  fails (its last line is an `unset`), so a failed link left the container default domain
+  (1); `bci_lab_env.sh` now checks the result and refuses to start. Verified refusal with
+  the robot off.
+- **Every experiment session is recorded** (`hardware_session.sh`, RECORD=0 to skip):
+  /lab/tf, scans, plans, poses, odometry, cmd_vel, states, commands, /bci_decision.
+  Not yet verified with the robot connected.
+- **Participant code:** `PARTICIPANT=S01 hardware_session.sh experiment` tags the trial
+  log and recording (was always KEYBOARD_OPERATOR).
+- **Who decided:** the coordinator now records the decision source in the trial log
+  notes (`[decided by EEGTHINGY|MI_BCI|KEYBOARD|...]`); the keyboard terminal sends
+  `source: KEYBOARD`. Needed to separate operator answers after the 3-wrong handover.
+- **Results script** `hardware_checks/analysis/session_results.py`: per-participant
+  table (Markdown, CSV, LaTeX rows). On the G6 logs it reproduces 27 decisions, 9 wrong,
+  72.2% first-try (13/18 corners), median trial 217.5 s, min clearance 0.46 m.
+
+## Robot session 2026-11-19 evening (PILOT) and fixes
+
+- Session `PARTICIPANT=PILOT`; recording started automatically
+  (`bags/session_20261119_215640_PILOT`, 65 MB, verified readable).
+- Localization at START 45% / 50% (usual 81-92%): pose correct (0.05 m, 2 deg from
+  START), misses all on the robot's left at 1.8-2.8 m, i.e. objects not in the map.
+- Scripted all-correct trial: TRIAL_COMPLETE 175 s. **GOAL spin worked:** -173 deg in
+  place in 5.5 s, then C6. Return C6 -> C1 smooth.
+- Final leg C1 -> START: ~50 s of Nav2 recoveries at C1 (an ~85 deg turn, same
+  dithering as the old GOAL turn), then the **Wi-Fi link dropped** (associated, -62 dBm,
+  but no traffic even to 10.42.0.1); the base stopped as designed 1.69 m short of START.
+  Our session stopped, recording closed.
+- **A desk sits 0.6-0.8 m past the START mark, outside the rope but INSIDE the software
+  corridor** (the corridor ran 0.83 m past START: a square end cap of half the width).
+  The laser saw the person sitting there inside the corridor end. The desk can't move.
+- **Fix 1 (mask):** `generate_hardware_maze.py` gained `HW_START_CAP` / `HW_GOAL_CAP`
+  (default unchanged; regenerating with defaults reproduces the old mask byte for byte).
+  v2 regenerated with `HW_START_CAP=0.45`: corridor now ends 0.46 m past START; only 505
+  cells within 1.7 m of START changed, all free -> keepout; waypoints unchanged; robot
+  centre on START 0.46 m from keepout (base edge 0.19 m); every desk laser hit is now
+  keepout. Planner check 26/26 clean (START legs 0.38 / 0.45 m). Old files:
+  `hardware_checks/maze_backup_20261119_*`.
+- **Fix 2 (coordinator):** the turn in place now runs before EVERY return hop whose turn
+  exceeds 60 deg (each needs ~87-91 deg, GOAL 180). `test_return_spin.py` 14/14 PASS.
+- Robot checks still pending: new mask at START, spins on every hop, one full return.
+- Correction: the first trimmed mask also clipped ~15 cells off the corner of the C3
+  dead end (the cut rectangle is wider than the corridor). The cut is now limited to the
+  START leg's own cells: 228 cells (0.57 m2) trimmed, all on the START leg; planner check
+  26/26 clean again. Picture: `hardware_checks/start_trim_before_after.png`.
+
+## 19 Nov late evening: localization failures in a busy room (PILOT, no participants)
+
+- **Boundary crossing (first on the real robot):** trial 2 of the second session, first
+  leg. Clutter-robust alignment fell to 16-18%, the robot drifted right and (operator
+  observation) crossed the tape about 2/3 of the way to C1; Nav2 then aborted the goal
+  (status 6) one second before the guard's 3 s limit. Cause: localization slipped; at
+  START more than half of the laser hits were on objects not in the 8 Nov map.
+- **Clutter-robust alignment score** (`align_score.py`): beams stopped short by unmapped
+  objects are left out, beams through mapped walls count against the pose. Calibrated on
+  recorded runs (true pose median 81-86%; 0.3 m off ~55%, 10 deg off ~43%); guard now
+  CANCELs below 50% for 3 s (0 trips in 31 min of G5 driving); start check needs 65%.
+  At START: old 34% -> new 77-78%.
+- **Map refresh in the same frame** (`refresh_map.sh`, `hardware_nav.launch.py
+  continue_map:=`): continued the v2 pose graph with today's room ->
+  `hardware_room_v2_1119` (same frame: 83% / 95% of old walls within 10 / 25 cm; mapping
+  pose 89% vs the old map). START alignment 94%.
+- On v2_1119: run 1 trial complete 137 s + return 157 s (no drift). Runs 2-3: return
+  aborted after 10 s; trial aborted by the GUARD (47% for 3 s, near C6); next return
+  aborted by the GUARD (25-35%). Operator: robot physically ~0.3 m from C5 facing C6,
+  while it believed it was near C6 -- a ~2 m localization error along the maze.
+- Likely causes: people moving during the map refresh (mapped as walls) and around the
+  maze during trials; several corners look alike, so the localizer can latch onto the
+  wrong one. (Room lights were dimmer; irrelevant to the laser.)
+- Decision: no participant sessions until 5 consecutive clean trials after a refresh with
+  the room still. Recordings: `bags/session_20261119_{215640,223503,231156}_PILOT`.

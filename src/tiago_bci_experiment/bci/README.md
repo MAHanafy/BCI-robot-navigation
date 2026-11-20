@@ -21,6 +21,31 @@ decision per imagery episode.
    eegthingy; `--min-windows 15` instead keeps all EEG recorded before the window opened out of the vote,
    at about 3 s of extra latency (a departure from the validated system).
 
+### Robot session with the decoder laptop (Windows), step by step
+
+On the **lab machine** (host shell), robot on, area clear, e-stop manned:
+```bash
+PARTICIPANT=S01 ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
+```
+This starts navigation, the coordinator (trial log tagged `S01`), the safety guard and the
+session recording (`hardware_checks/bags/session_<time>_S01`). Keep the keyboard terminal open
+as the operator's backup (`hardware_session.sh` prints the command).
+
+On the **decoder laptop** (same network as the lab machine):
+1. Start the decoder (eegthingy `classifier/run.py --headless`, or BCI Studio / MIRepNet) so it
+   streams on the laptop's port 8765.
+2. Either let **BCI Studio** connect (settings in `container_setup/hardware/bci_lab_env.sh`: container
+   `tiago-128-dev`, workspace `/home/user/exchange/tiago_ws`, ROS setup = that file, domain 77), **or** by hand:
+   ```bash
+   ssh -t -R 8765:127.0.0.1:8765 LAB_USER@<lab machine IP> ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/run_bci_bridge.sh S01
+   ```
+   The tunnel makes the laptop's decoder appear on the lab machine's port 8765; the bridge runs on
+   the lab network (domain 77) and refuses to start if the robot link isn't ready.
+3. Start trials from the keyboard terminal (`s`), `h` to return home between trials.
+
+After the session: `hardware_session.sh stop`, then
+`python3 hardware_checks/analysis/session_results.py --participant S01` for the results table.
+
 ### Retry limits (both `eeg_ws_bridge.py` and `mi_bci.py robot`)
 
 1. **Fresh decision after a mistake** (bridge): after a wrong turn the bridge waits until the

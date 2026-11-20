@@ -1,4 +1,4 @@
-  ok    forward         START -> C1       :  5.52 m (straight 5.46), min clearance to keepout 0.63 m
+  ok    forward         START -> C1       :  5.51 m (straight 5.46), min clearance to keepout 0.38 m
   ok    forward            C1 -> C2       :  2.83 m (straight 2.80), min clearance to keepout 0.72 m
   ok    forward            C2 -> C3       :  5.42 m (straight 5.35), min clearance to keepout 0.67 m
   ok    forward            C3 -> C4       :  2.07 m (straight 2.06), min clearance to keepout 0.74 m
@@ -17,7 +17,7 @@
   ok    correction   C5_WRONG -> C5       :  0.27 m (straight 0.25), min clearance to keepout 0.78 m
   ok    wrong turn         C6 -> C6_WRONG :  1.52 m (straight 1.50), min clearance to keepout 0.73 m
   ok    correction   C6_WRONG -> C6       :  1.50 m (straight 1.50), min clearance to keepout 0.74 m
-  ok    return hop         C1 -> START    :  5.53 m (straight 5.46), min clearance to keepout 0.56 m
+  ok    return hop         C1 -> START    :  5.54 m (straight 5.46), min clearance to keepout 0.45 m
   ok    return hop         C2 -> C1       :  2.86 m (straight 2.80), min clearance to keepout 0.69 m
   ok    return hop         C3 -> C2       :  5.40 m (straight 5.35), min clearance to keepout 0.72 m
   ok    return hop         C4 -> C3       :  2.08 m (straight 2.06), min clearance to keepout 0.70 m

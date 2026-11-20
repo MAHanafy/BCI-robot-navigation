@@ -31,7 +31,7 @@ from std_msgs.msg import String, Header
 from std_srvs.srv import Empty
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist, Point, Quaternion
 from nav_msgs.msg import Odometry, OccupancyGrid
-from nav2_msgs.action import NavigateToPose
+from nav2_msgs.action import NavigateToPose, Spin
 from action_msgs.msg import GoalStatus
 
 
@@ -191,6 +191,12 @@ class ExperimentCoordinator(Node):
         # after motion, so that message can be from mid-turn: G6 trial 1
         # logged heading 21 deg at START, real heading -150 deg).
         self.declare_parameter('pose_from_tf', False)
+        # Turn in place before the first return hop (2026-11-19, real robot):
+        # leaving GOAL needs a ~180 deg turn, and the controller turned while
+        # creeping forward in an arc; the G5 recording put the robot centre
+        # 0.27 m from the boundary there (base edge at the tape line). With
+        # this on, a Nav2 Spin (pure rotation) faces the first hop first.
+        self.declare_parameter('return_spin_first', False)
 
         # Retrieve parameters
         self.waypoints_file = self.get_parameter('waypoints_file').get_parameter_value().string_value
@@ -219,6 +225,7 @@ class ExperimentCoordinator(Node):
         self.return_face_travel = bool(self.get_parameter('return_face_travel').value)
         self.wrong_turn_back_out = bool(self.get_parameter('wrong_turn_back_out').value)
         self.pose_from_tf = bool(self.get_parameter('pose_from_tf').value)
+        self.return_spin_first = bool(self.get_parameter('return_spin_first').value)
         self.tf_buffer = None
         if self.pose_from_tf:
             from tf2_ros import Buffer, TransformListener
@@ -318,6 +325,8 @@ class ExperimentCoordinator(Node):
 
         # Action client for Nav2
         self._nav_client = ActionClient(self, NavigateToPose, self.nav_action_name, callback_group=self.callback_group)
+        self.spin_action_name = (self.nav_action_name.rsplit('/', 1)[0] + '/spin') if '/' in self.nav_action_name else 'spin'
+        self._spin_client = ActionClient(self, Spin, self.spin_action_name, callback_group=self.callback_group)
         self._current_goal_handle = None
         # Bumped on every new dispatch AND on every deliberate cancel (see
         # cancel_active_nav_goal) so nav_goal_response_callback/
@@ -528,6 +537,12 @@ class ExperimentCoordinator(Node):
         )
         if self.trial_recovery_count > 0:
             notes = f"{notes} [localization recovery triggered x{self.trial_recovery_count}]".strip()
+        # Who made this decision (EEG decoder vs keyboard operator), for the
+        # participant results: the operator answers after the 3-wrong handover.
+        if nav_result in ('SUCCESS', 'WRONG_TURN') and getattr(self, 'decision_source', '') \
+                and not notes.startswith('Reached final GOAL'):
+            notes = f"{notes} [decided by {self.decision_source}]"
+
 
         row = [
             self.session_id, self.participant_id, self.current_trial_id, self.state.value,
@@ -731,7 +746,8 @@ class ExperimentCoordinator(Node):
         if 'target_direction' in payload:
             self.target_direction = str(payload['target_direction']).upper()
 
-        self.process_decision(decision=decision, confidence=confidence, source="BCI_TOPIC")
+        source = str(payload.get('source') or 'BCI_TOPIC').upper() if isinstance(payload, dict) else 'BCI_TOPIC'
+        self.process_decision(decision=decision, confidence=confidence, source=source)
 
     def process_decision(self, decision: str, confidence: float, source: str):
         """Validates decision confidence, timestamp, and applies branch goal."""
@@ -749,6 +765,7 @@ class ExperimentCoordinator(Node):
         self.decision_received_time = time.time()
         self.selected_direction = decision
         self.decision_confidence = confidence
+        self.decision_source = source
 
         self.set_state(ExperimentState.VALIDATING_INPUT, reason=f"Valid {decision} received")
         if self.multi_decision_mode:
@@ -1007,6 +1024,7 @@ class ExperimentCoordinator(Node):
             self.get_logger().info(
                 f"Returning robot to START via multi-hop route: {self.return_route}"
             )
+            self._spun_for_hop = -1
             self.dispatch_return_hop()
         else:
             self.get_logger().info("Returning robot to START waypoint...")
@@ -1014,9 +1032,82 @@ class ExperimentCoordinator(Node):
             self.set_state(ExperimentState.RETURNING_TO_START, reason="Dispatching goal START")
             self.send_nav_goal(start_pose, goal_name="START")
 
+    def current_pose_xy_yaw(self):
+        """Robot pose in the map from the live TF (pose_from_tf) or, failing
+        that, the last localization pose message. None if neither exists."""
+        if self.tf_buffer is not None:
+            try:
+                t = self.tf_buffer.lookup_transform('map', 'base_footprint', rclpy.time.Time())
+                q = t.transform.rotation
+                return (t.transform.translation.x, t.transform.translation.y,
+                        math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)))
+            except Exception:
+                pass
+        if self.latest_amcl_pose is not None:
+            p, q = self.latest_amcl_pose.position, self.latest_amcl_pose.orientation
+            return p.x, p.y, math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+        return None
+
+    def spin_toward_hop(self, min_turn_deg: float = 60.0) -> bool:
+        """Starts a Nav2 Spin (rotation in place) so the robot faces the
+        current return hop before driving (every hop since 2026-11-19: the C1 ->
+        START turn of ~85 deg also triggered 50 s of controller recoveries).
+        Returns False (caller drives directly) if the turn is small, the pose is
+        unknown or the spin server is absent."""
+        pose = self.current_pose_xy_yaw()
+        first = self.waypoints.get(self.return_route[self.return_route_index]) if self.return_route else None
+        if pose is None or first is None:
+            return False
+        x, y, yaw = pose
+        want = math.atan2(first['y'] - y, first['x'] - x)
+        delta = math.atan2(math.sin(want - yaw), math.cos(want - yaw))
+        if abs(math.degrees(delta)) < min_turn_deg:
+            return False
+        if not self._spin_client.wait_for_server(timeout_sec=2.0):
+            self.get_logger().warn(f"Spin server '{self.spin_action_name}' not available; driving without turning first")
+            return False
+        self.reset_leg_metrics()
+        self.set_state(ExperimentState.RETURNING_TO_START,
+                       reason=f"Turning in place {math.degrees(delta):+.0f} deg toward {self.return_route[self.return_route_index]}")
+        self.nav_goal_dispatch_time = time.time()
+        self._nav_goal_generation += 1
+        gen = self._nav_goal_generation
+        goal = Spin.Goal()
+        goal.target_yaw = float(delta)
+        goal.time_allowance.sec = 30
+        fut = self._spin_client.send_goal_async(goal)
+        fut.add_done_callback(lambda f: self._spin_response(f, gen))
+        return True
+
+    def _spin_response(self, future, generation):
+        if generation != self._nav_goal_generation:
+            return
+        handle = future.result()
+        if not handle.accepted:
+            self.get_logger().warn("Spin rejected; driving the first return hop directly")
+            self.dispatch_return_hop()
+            return
+        self._current_goal_handle = handle  # so CANCEL stops the spin too
+        handle.get_result_async().add_done_callback(lambda f: self._spin_result(f, generation))
+
+    def _spin_result(self, future, generation):
+        if generation != self._nav_goal_generation:
+            self.get_logger().info("Ignoring result of a cancelled spin.")
+            return
+        self._current_goal_handle = None
+        status = future.result().status
+        if status != GoalStatus.STATUS_SUCCEEDED:
+            self.get_logger().warn(f"Spin ended with status {status}; driving the first return hop directly")
+        if self.state == ExperimentState.RETURNING_TO_START:
+            self.dispatch_return_hop()
+
     def dispatch_return_hop(self):
         """Multi-hop HOME reset: sends the NavigateToPose goal for the
         current hop in return_route. See return_to_start()'s docstring."""
+        if self.return_spin_first and getattr(self, '_spun_for_hop', -1) != self.return_route_index:
+            self._spun_for_hop = self.return_route_index
+            if self.spin_toward_hop():
+                return  # _spin_result() calls dispatch_return_hop() again for this hop
         self.reset_leg_metrics()
         hop_name = self.return_route[self.return_route_index]
         if hop_name not in self.waypoints:

@@ -254,6 +254,21 @@ def _launch_setup(context, *args, **kwargs):
         if not rehearsal:
             slam_params.update({'minimum_travel_distance': 0.2, 'minimum_travel_heading': 0.2,
                                 'map_update_interval': 2.0, 'max_laser_range': 10.0})
+        # Map refresh (2026-11-19): continue an existing pose graph instead of a new
+        # map, so the map frame (and the keepout mask, waypoints and tape positions
+        # in it) stays the same while today's furniture is added. The robot must be
+        # parked on START of waypoints_file.
+        cont = LaunchConfiguration('continue_map').perform(context).strip()
+        if cont:
+            graph = cont[:-len('.posegraph')] if cont.endswith('.posegraph') else cont
+            if not os.path.isfile(graph + '.posegraph'):
+                raise RuntimeError(f'continue_map:={cont}: {graph}.posegraph not found')
+            wpf = LaunchConfiguration('waypoints_file').perform(context).strip()
+            if not wpf or not os.path.isfile(wpf):
+                raise RuntimeError('continue_map needs waypoints_file:=<waypoints yaml> (robot parked on its START)')
+            start = yaml.safe_load(open(wpf))['waypoints']['START']
+            slam_params.update({'mode': 'mapping', 'map_file_name': graph,
+                                'map_start_pose': [float(start['x']), float(start['y']), float(start['yaw'])]})
         stack.append(Node(
             package='slam_toolbox', executable='async_slam_toolbox_node',
             name='slam_toolbox', output='screen',
@@ -322,6 +337,9 @@ def generate_launch_description():
         DeclareLaunchArgument('mode', default_value='nav',
                               description="'slam' to map with the joystick (no Nav2), 'nav' to localize + navigate"),
         DeclareLaunchArgument('map', default_value='', description='Map .yaml for mode:=nav'),
+        DeclareLaunchArgument('continue_map', default_value='',
+                              description="mode:=slam: continue this pose graph (path without .posegraph) "
+                                          "instead of a new map; robot parked on waypoints_file's START"),
         DeclareLaunchArgument('localizer', default_value='amcl',
                               description="mode:=nav localization: 'amcl', or 'slam' (slam_toolbox scan matching on <map>.posegraph)"),
         DeclareLaunchArgument('scan_time_offset', default_value='',

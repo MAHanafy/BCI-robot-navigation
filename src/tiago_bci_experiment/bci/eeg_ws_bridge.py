@@ -59,6 +59,7 @@ class Bridge:
         self.need_fresh = False     # rule 1: a wrong decision was sent; wait for the vote to break
         self.wrong = {}             # rule 2: (trial, corner index) -> wrong decisions sent there
         self.handed_over = set()
+        self.ignored_votes = set()
 
     def corner(self):
         return self.corners[min(self.tr.corner, len(self.corners) - 1)]
@@ -88,6 +89,14 @@ class Bridge:
             return
         if vote == 0:
             self.armed = True
+            return
+        if vote not in CONFIG['labels']:
+            # The decoder knows 4 classes (config.LABELS: 3 left_foot, 4 right_foot);
+            # only the hands steer the robot. A foot vote is not a decision (it used
+            # to raise KeyError and stop the bridge, 2026-11-20).
+            if vote not in self.ignored_votes:
+                self.ignored_votes.add(vote)
+                print(f'  ignoring decoder class {vote} (not LEFT/RIGHT hand)', flush=True)
             return
         if not self.armed or self.need_fresh or self.pending or self.windows < self.min_windows:
             return

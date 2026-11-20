@@ -6,6 +6,7 @@ every 0.2 s on ws://127.0.0.1:8765.
 
     python3 fake_eegthingy_test.py stuck_right [seconds]   # vote RIGHT the whole time, conf 0.9
     python3 fake_eegthingy_test.py unsure      [seconds]   # RIGHT 1 s / none 1 s, conf 0.6
+    python3 fake_eegthingy_test.py stuck_breaks [seconds]  # RIGHT 2.6 s / none 0.4 s, conf 0.9
 """
 import asyncio
 import json
@@ -22,6 +23,8 @@ clients = set()
 def payload(t):
     if MODE == 'stuck_right':
         vote, conf = 2, 0.9
+    elif MODE == 'stuck_breaks':
+        vote, conf = (2 if (t % 3.0) < 2.6 else 0), 0.9
     else:
         vote, conf = (2 if int(t) % 2 == 0 else 0), 0.6
     buf = [{'vote': vote, 'confidence': conf} for _ in range(5)]

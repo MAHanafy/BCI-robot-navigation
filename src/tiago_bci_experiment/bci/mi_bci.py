@@ -163,13 +163,19 @@ class RobotTracker:
             self.in_trial, self.corner = True, 0
         elif s in self.TRIAL_END:
             self.in_trial = False
-        if self.awaiting and prev == 'VALIDATING_INPUT':
-            self.awaiting = False
-            if s in ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_TO_GOAL', 'RECENTERING_BEFORE_GOAL'):
+        if prev == 'VALIDATING_INPUT':
+            # Advance on ANY accepted correct decision, including the keyboard
+            # operator's: tracking only our own decisions lost the corner after
+            # an operator answer (2026-11-19).
+            correct = s in ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_TO_GOAL', 'RECENTERING_BEFORE_GOAL')
+            if correct:
                 self.corner += 1
-                self.outcomes.append('correct')
-            elif s == 'NAVIGATING_WRONG_BRANCH':
-                self.outcomes.append('wrong')
+            if self.awaiting:
+                self.awaiting = False
+                if correct:
+                    self.outcomes.append('correct')
+                elif s == 'NAVIGATING_WRONG_BRANCH':
+                    self.outcomes.append('wrong')
 
     @property
     def window_open(self):
@@ -596,6 +602,7 @@ def mode_robot(a):
         try:
             ui.show('', 'Waiting for the robot...')
             last_shown = None
+            wrong = {}            # (trial, corner index) -> wrong decisions; operator takes over at --max-wrong
             while True:
                 if ui.escape.is_set():
                     raise KeyboardInterrupt
@@ -611,6 +618,15 @@ def mode_robot(a):
                 ci = min(S.corner, len(corners) - 1)
                 corner = corners[ci]
                 target = turns[corner] if a.cue == 'target' else 'FREE'
+                key = (S.trial, S.corner)
+                if a.max_wrong and wrong.get(key, 0) >= a.max_wrong:
+                    ui.show('', f'{a.max_wrong} wrong turns here -- operator decides', color='#ffd166')
+                    print(f'  {corner}: {a.max_wrong} wrong decisions -- operator decides (keyboard l/r)', flush=True)
+                    ev.row(mode='robot', trial=S.trial, corner=corner, target=turns[corner], sent='no',
+                           outcome='max_wrong')
+                    while S.state == 'WAITING_FOR_DECISION' and not ui.escape.is_set():
+                        time.sleep(0.1)
+                    continue
                 for attempt in range(1, a.max_attempts + 1):
                     if S.state != 'WAITING_FOR_DECISION':
                         break
@@ -645,6 +661,8 @@ def mode_robot(a):
                     ev.row(mode='robot', trial=S.trial, corner=corner, attempt=attempt, target=turns[corner],
                            decoded=dec, p_right=p, conf=conf, sent='yes', outcome=outcome, maxabs=mx)
                     print(f'  {corner} attempt {attempt}: {dec} conf {conf:.2f} -> {outcome}', flush=True)
+                    if outcome == 'wrong':
+                        wrong[key] = wrong.get(key, 0) + 1
                     if outcome == 'rejected_lowconf':
                         ui.show('', 'Not sure -- once more', color='#ffd166')
                         sleep_or_abort(ui, 1.5)
@@ -726,6 +744,8 @@ def main():
     ap.add_argument('--cue', default='target', choices=['target', 'free'],
                     help='robot mode: show the correct turn (target) or let the subject choose (free)')
     ap.add_argument('--max-attempts', type=int, default=6)
+    ap.add_argument('--max-wrong', type=int, default=3,
+                    help='robot mode: wrong decisions at one corner before the operator takes over (0 = no limit)')
     ap.add_argument('--waypoints', default=WAYPOINTS)
     ap.add_argument('--decision-topic', default='/bci_decision')
     ap.add_argument('--state-topic', default='/experiment/state')

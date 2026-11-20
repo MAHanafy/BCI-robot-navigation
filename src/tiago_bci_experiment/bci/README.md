@@ -21,6 +21,18 @@ decision per imagery episode.
    eegthingy; `--min-windows 15` instead keeps all EEG recorded before the window opened out of the vote,
    at about 3 s of extra latency (a departure from the validated system).
 
+### Retry limits (both `eeg_ws_bridge.py` and `mi_bci.py robot`)
+
+1. **Fresh decision after a mistake** (bridge): after a wrong turn the bridge waits until the
+   decoder's vote resets (`decision` 0) before it sends again, so a stuck or leftover vote is
+   never re-sent automatically. The window line prints "waiting for a new decision".
+2. **Operator after 3 wrong at one corner** (`--max-wrong 3`, 0 = no limit): the program stops
+   sending at that corner and prints "operator decides"; answer with `l`/`r` in the keyboard
+   terminal. Logged as outcome `max_wrong` in the events CSV.
+
+Corner tracking follows every accepted decision, including the operator's, so targets stay
+correct after a handover.
+
 ## mi_bci.py (earlier baseline)
 
 The electrode table below is the motor-strip montage this baseline was written for, not the one the

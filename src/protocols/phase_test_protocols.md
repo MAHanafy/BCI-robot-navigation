@@ -2307,3 +2307,24 @@ lab container on an unused ROS domain (99), no robot:
      thread. Log data is safe.
   3. Confidence = mean of eegthingy's per-stride confidences for the vote; confirm it
      is a calibrated probability, otherwise the 0.65 gate does not filter guesses.
+
+## Retry limits for BCI decisions (2026-11-19, no robot)
+
+Decided with Hunter: after a wrong turn the decoder must produce a new decision
+(rule 1), and after **3** wrong decisions at one corner the keyboard operator
+takes over (rule 2). Implemented in `bci/eeg_ws_bridge.py` (both rules,
+`--max-wrong`) and `bci/mi_bci.py robot` (rule 2; its cues already force a new
+imagery attempt each time).
+
+- **Bug found while testing:** `RobotTracker` advanced the corner only for the
+  program's own decisions, so after a keyboard operator answer it stayed on the old
+  corner (wrong target and wrong counts for the rest of the trial). It now advances
+  on any accepted correct decision.
+- Tests on ROS domain 99 with `fake_eegthingy_test.py` and
+  `fake_coordinator_test.py --accept-after 0 --operator-after S` (stand-in operator):
+  - decoder stuck on RIGHT, never resetting: one dead-end trip at C3, then no
+    further sends; operator finished C3-C6; corner labels stayed correct. PASS.
+  - decoder resetting every 3 s but always RIGHT: exactly 3 wrong at C3 and at C4,
+    `max_wrong` logged, operator answered, C5/C6 decoded correctly. PASS.
+  - `mi_bci.py robot` with an always-RIGHT model: 3 wrong at C3 and C4, then
+    "operator decides" on screen; trial complete. PASS. selftest PASS.

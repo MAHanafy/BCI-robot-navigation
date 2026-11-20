@@ -15,6 +15,10 @@ feasibility study. The paper draft is in [`docs/paper/`](docs/paper/).
 
 **Last updated:** 9 Nov 2026.
 
+**MIRepNet simulations on `mourad-branch`:** see
+[README_MIRepNet.md](README_MIRepNet.md) for requirements, file-picker launchers,
+step-by-step instructions, the model connection and changes made on this branch.
+
 ---
 
 ## Contents

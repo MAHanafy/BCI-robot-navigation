@@ -138,6 +138,7 @@ class Events:
                          k.get('attempt', ''), k.get('target', ''), k.get('decoded', ''),
                          f"{k['p_right']:.3f}" if 'p_right' in k else '', f"{k['conf']:.3f}" if 'conf' in k else '',
                          k.get('sent', ''), k.get('outcome', ''), f"{k['maxabs']:.0f}" if 'maxabs' in k else ''])
+        self.f.flush()  # write each row now, so a crash can't lose the session's log
 
 
 class RobotTracker:
@@ -173,7 +174,6 @@ class RobotTracker:
     @property
     def window_open(self):
         return self.in_trial and self.state == 'WAITING_FOR_DECISION'
-        self.f.flush()
 
 
 # ------------------------------------------------------------------ processing

@@ -2273,3 +2273,37 @@ screen-test (go/no-go, no robot), robot, selftest.
   own signal handlers had swallowed SIGTERM).
 - Not yet done: real headset (dongle not connected), full-screen cue window on the
   lab display, an offline check on a public MI dataset.
+
+## Check of the eegthingy integration commit b76d87d (2026-11-13, no robot)
+
+Commit `b76d87d` ("add integration", collaborator) added `bci/eeg_ws_bridge.py`
+(eegthingy websocket -> `/bci_decision`), tightened the coordinator's decision
+intake, and moved `mi_bci.py`'s state tracking into `RobotTracker`. Tested in the
+lab container on an unused ROS domain (99), no robot:
+
+- **Coordinator intake** (`hardware_checks/test_decision_callback.py`, the real
+  `decision_callback` on a bare coordinator object): 13/13 PASS. Valid JSON accepted
+  (including 0.65 exactly); below gate, confidence 1.5 or NaN, missing timestamp,
+  timestamp before the window, old `LEFT` / `LEFT:0.9` strings, `UP`, and messages
+  outside a window all rejected. Keyboard decisions are unaffected (they already send
+  JSON with a timestamp; scripted `g5_trial.py` uses `/experiment/cmd`).
+- **mi_bci.py**: selftest PASS; robot mode against `fake_coordinator_test.py`
+  completes a six-corner trial with correct corner tracking.
+- **eeg_ws_bridge.py** against `bci/fake_eegthingy_test.py` + the stand-in coordinator:
+  full trial completes, outcomes logged correctly; unsure output (confidence 0.6) is
+  rejected every time, no motion, re-armed only after the vote breaks.
+- **Bug found and fixed:** `RobotTracker` had been pasted inside `Events.row`, which
+  moved its `self.f.flush()` into dead code, so decision logs were only written at
+  exit. Flush restored and verified.
+- **Open (for the collaborator):**
+  1. A vote that never breaks is re-sent at once each time the window reopens. With
+     the decoder stuck on RIGHT, the bridge sent RIGHT at C3 (target LEFT) on every
+     retry; on the real coordinator the robot would loop dead end -> back out -> wrong
+     again until the operator cancels. Suggest a per-corner limit (e.g. after 2 wrong
+     decisions require the vote to break, or hand over to the operator like
+     `mi_bci.py`'s 6-attempt limit).
+  2. Ctrl-C ends the bridge with "terminate called without an active exception"
+     (core dump) after the event log is closed; shutdown order of the rclpy spin
+     thread. Log data is safe.
+  3. Confidence = mean of eegthingy's per-stride confidences for the vote; confirm it
+     is a calibrated probability, otherwise the 0.65 gate does not filter guesses.

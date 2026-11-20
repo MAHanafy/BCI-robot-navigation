@@ -2477,3 +2477,8 @@ all came up with the right parameters and ran without errors.
   trial was aborted near START; after an early abort the robot drives the whole maze back.
 - New tool: `hardware_checks/clean_trials.sh N` (the 5-clean-trials check, stops at the first
   failure, asks the observer about drift). Checklist updated (`docs/hardware_session_checklist.md`).
+- **Return from where the robot is** (2026-11-20): HOME now places the robot on the nearest maze
+  segment or dead-end stub and returns from the corner behind it (e.g. aborted just after
+  START -> straight back to START; between C2 and C3 -> C2, C1, START; in a dead end -> that
+  corner first). Unknown pose -> the old full route. `test_return_route.py` 7/7; all other unit
+  tests still pass. Robot check pending (an early CANCEL, then `h`).

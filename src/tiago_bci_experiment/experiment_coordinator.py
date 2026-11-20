@@ -1041,7 +1041,10 @@ class ExperimentCoordinator(Node):
             return
 
         if self.multi_decision_mode and self.corner_sequence:
-            self.return_route = list(reversed(self.corner_sequence)) + ['START']
+            # Return from where the robot is (2026-11-20): the full route
+            # C6 -> ... -> START sent a robot that aborted near START through the
+            # whole maze first. Falls back to the full route if the pose is unknown.
+            self.return_route, self.return_first_prev = self.return_route_from_here()
             self.return_route_index = 0
             self.get_logger().info(
                 f"Returning robot to START via multi-hop route: {self.return_route}"
@@ -1053,6 +1056,41 @@ class ExperimentCoordinator(Node):
             start_pose = self.create_pose_stamped(self.waypoints['START'])
             self.set_state(ExperimentState.RETURNING_TO_START, reason="Dispatching goal START")
             self.send_nav_goal(start_pose, goal_name="START")
+
+    def return_route_from_here(self):
+        """(route, prev): return hops starting at the corner behind the robot.
+        The robot is placed on the nearest maze segment (START-C1, ..., C6-GOAL)
+        or dead-end stub (Ci-Ci_WRONG); the route then runs from that segment's
+        earlier corner back to START. `prev` is the waypoint the first hop is
+        travelled from (for its arrival heading)."""
+        full = list(reversed(self.corner_sequence)) + ['START']
+        seq = ['START'] + list(self.corner_sequence) + ['GOAL']
+        pose = self.current_pose_xy_yaw() if hasattr(self, 'current_pose_xy_yaw') else None
+        if pose is None or not all(n in self.waypoints for n in seq):
+            return full, 'GOAL'
+        x, y = pose[0], pose[1]
+
+        def seg_dist(a, b):
+            ax, ay, bx, by = a['x'], a['y'], b['x'], b['y']
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy
+            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+            return math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+
+        best = None   # (distance, start index in seq, prev name)
+        for i in range(len(seq) - 1):
+            d = seg_dist(self.waypoints[seq[i]], self.waypoints[seq[i + 1]])
+            if best is None or d < best[0]:
+                best = (d, i, seq[i + 1])
+        for i, c in enumerate(self.corner_sequence, start=1):
+            stub = self.waypoints.get(f'{c}_WRONG')
+            if stub is not None:
+                d = seg_dist(self.waypoints[c], stub)
+                if d < best[0]:
+                    best = (d, i, f'{c}_WRONG')
+        _, i, prev = best
+        route = list(reversed(seq[:i + 1]))          # seq[i], seq[i-1], ..., START
+        return route, prev
 
     def current_pose_xy_yaw(self):
         """Robot pose in the map from the live TF (pose_from_tf) or, failing
@@ -1144,7 +1182,8 @@ class ExperimentCoordinator(Node):
             return
         wp = dict(self.waypoints[hop_name])
         if self.return_face_travel and hop_name != 'START':
-            prev_name = self.return_route[self.return_route_index - 1] if self.return_route_index > 0 else 'GOAL'
+            prev_name = (self.return_route[self.return_route_index - 1] if self.return_route_index > 0
+                         else getattr(self, 'return_first_prev', 'GOAL'))
             prev = self.waypoints.get(prev_name)
             if prev is not None:
                 wp['yaw'] = math.atan2(wp['y'] - prev['y'], wp['x'] - prev['x'])

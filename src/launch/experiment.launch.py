@@ -100,6 +100,8 @@ def _stack(context, *args, **kwargs):
             'pose_from_tf': bool(ns),
             # Turn in place at GOAL before the return (2026-11-19). Robot only.
             'return_spin_first': bool(ns),
+            # Departure gate on the guard's alignment (2026-11-20). Robot only.
+            'alignment_topic': f'{pre}/alignment' if ns else '',
             'hw_abort_yaw_std_deg': 18.0 if ns else 0.0,
             'decision_topic': '/bci_decision',
             'control_cmd_topic': '/experiment/cmd',

@@ -27,7 +27,8 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 
-from std_msgs.msg import String, Header
+from std_msgs.msg import String, Header, Float32
+from collections import deque
 from std_srvs.srv import Empty
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist, Point, Quaternion
 from nav_msgs.msg import Odometry, OccupancyGrid
@@ -197,6 +198,17 @@ class ExperimentCoordinator(Node):
         # 0.27 m from the boundary there (base edge at the tape line). With
         # this on, a Nav2 Spin (pure rotation) faces the first hop first.
         self.declare_parameter('return_spin_first', False)
+        # Departure gate (2026-11-20, real robot): before every trial or return
+        # leg the guard's clutter-robust alignment (published on alignment_topic)
+        # must be good over the last departure_window_sec; otherwise the goal is
+        # held up to departure_hold_sec, then the trial aborts with the reason.
+        # '' disables (simulation).
+        self.declare_parameter('alignment_topic', '')
+        self.declare_parameter('departure_min_alignment', 60.0)
+        self.declare_parameter('departure_window_sec', 2.0)
+        self.declare_parameter('departure_hold_sec', 10.0)
+        # Pause after a turn in place so the localizer settles before driving.
+        self.declare_parameter('spin_settle_sec', 1.0)
 
         # Retrieve parameters
         self.waypoints_file = self.get_parameter('waypoints_file').get_parameter_value().string_value
@@ -226,6 +238,13 @@ class ExperimentCoordinator(Node):
         self.wrong_turn_back_out = bool(self.get_parameter('wrong_turn_back_out').value)
         self.pose_from_tf = bool(self.get_parameter('pose_from_tf').value)
         self.return_spin_first = bool(self.get_parameter('return_spin_first').value)
+        self.alignment_topic = str(self.get_parameter('alignment_topic').value)
+        self.departure_min_alignment = float(self.get_parameter('departure_min_alignment').value)
+        self.departure_window_sec = float(self.get_parameter('departure_window_sec').value)
+        self.departure_hold_sec = float(self.get_parameter('departure_hold_sec').value)
+        self.spin_settle_sec = float(self.get_parameter('spin_settle_sec').value)
+        self._align = deque()
+        self._held_goal = None
         self.tf_buffer = None
         if self.pose_from_tf:
             from tf2_ros import Buffer, TransformListener
@@ -352,6 +371,9 @@ class ExperimentCoordinator(Node):
         self.sub_amcl_pose = self.create_subscription(
             PoseWithCovarianceStamped, self.amcl_pose_topic, self.amcl_pose_callback, 10, callback_group=self.callback_group
         )
+        if self.alignment_topic:
+            self.create_subscription(Float32, self.alignment_topic, self.alignment_callback, 10,
+                                     callback_group=self.callback_group)
         # map_server publishes the mask once, latched (transient local):
         # match that QoS or a late-joining coordinator never sees it.
         self.sub_keepout_mask = self.create_subscription(
@@ -1098,8 +1120,14 @@ class ExperimentCoordinator(Node):
         status = future.result().status
         if status != GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().warn(f"Spin ended with status {status}; driving the first return hop directly")
-        if self.state == ExperimentState.RETURNING_TO_START:
-            self.dispatch_return_hop()
+
+        def go():
+            if self.state == ExperimentState.RETURNING_TO_START and generation == self._nav_goal_generation:
+                self.dispatch_return_hop()
+        if self.spin_settle_sec > 0:
+            self._after(self.spin_settle_sec, go)   # let the localizer settle after the turn
+        else:
+            go()
 
     def dispatch_return_hop(self):
         """Multi-hop HOME reset: sends the NavigateToPose goal for the
@@ -1142,7 +1170,19 @@ class ExperimentCoordinator(Node):
         return pose
 
     def send_nav_goal(self, target_pose: PoseStamped, goal_name: str):
-        """Sends an action goal to Nav2 NavigateToPose."""
+        """Sends a NavigateToPose goal -- unless the departure gate holds it
+        because localization is not trusted right now (see alignment_topic)."""
+        if self.alignment_topic:
+            ok, summary = self.alignment_ok()
+            if not ok:
+                self._held_goal = (target_pose, goal_name, time.time())
+                self.nav_goal_dispatch_time = time.time()
+                self.get_logger().warn(f"Holding goal '{goal_name}': localization not trusted ({summary}); "
+                                       f"waiting up to {self.departure_hold_sec:.0f} s")
+                return
+        self._send_nav_goal_now(target_pose, goal_name)
+
+    def _send_nav_goal_now(self, target_pose: PoseStamped, goal_name: str):
         if not self._nav_client.wait_for_server(timeout_sec=3.0):
             self.get_logger().error(f"Nav2 action server '{self.nav_action_name}' is not available!")
             self.abort_current_trial(reason="Nav2 action server unavailable")
@@ -1285,6 +1325,15 @@ class ExperimentCoordinator(Node):
             self.get_logger().warn(f"Navigation goal '{goal_name}' ended with status code: {status}")
             self.abort_current_trial(reason=f"Navigation failed on goal {goal_name} (status {status})")
 
+    def _after(self, delay, fn):
+        """Runs fn once after delay seconds (one-shot timer)."""
+        holder = {}
+
+        def fire():
+            holder['t'].cancel()
+            fn()
+        holder['t'] = self.create_timer(delay, fire, callback_group=self.callback_group)
+
     def cancel_active_nav_goal(self):
         """Cancels any currently running Nav2 goal.
 
@@ -1298,6 +1347,7 @@ class ExperimentCoordinator(Node):
         so nav_result_callback ignores it instead of mis-processing a
         deliberately-cancelled goal as a real failure (or worse, treating
         it as the current goal's outcome)."""
+        self._held_goal = None   # a goal held by the departure gate is dropped too
         if self._current_goal_handle is not None:
             self.get_logger().info("Cancelling active Nav2 goal...")
             self._current_goal_handle.cancel_goal_async()
@@ -1366,8 +1416,26 @@ class ExperimentCoordinator(Node):
         )
         self.request_relocalization()
 
+    def alignment_callback(self, msg):
+        now = time.time()
+        self._align.append((now, float(msg.data)))
+        while self._align and now - self._align[0][0] > 10.0:
+            self._align.popleft()
+
+    def alignment_ok(self):
+        """(ok, summary): enough recent guard scores, median >= the departure
+        minimum and none more than 20 points below it."""
+        now = time.time()
+        recent = [v for t, v in self._align if now - t <= self.departure_window_sec]
+        if len(recent) < 3:
+            return False, f'only {len(recent)} alignment readings in {self.departure_window_sec:.0f} s (guard running?)'
+        med = sorted(recent)[len(recent) // 2]
+        ok = med >= self.departure_min_alignment and min(recent) >= self.departure_min_alignment - 20
+        return ok, f'alignment median {med:.0f}%, min {min(recent):.0f}% over {self.departure_window_sec:.0f} s'
+
     def abort_current_trial(self, reason: str = ""):
         """Cancels goals, stops base, logs failure, and sets ABORTED state."""
+        self._held_goal = None
         self.get_logger().warn(f"Aborting trial {self.current_trial_id}: {reason}")
         self.cancel_active_nav_goal()
         self.set_state(ExperimentState.ABORTED, reason=reason)
@@ -1376,6 +1444,19 @@ class ExperimentCoordinator(Node):
     def update_state_machine(self):
         """Periodic timer loop for timing and timeout checks."""
         now = time.time()
+
+        if self._held_goal is not None:
+            pose, name, since = self._held_goal
+            ok, summary = self.alignment_ok()
+            if ok:
+                self._held_goal = None
+                self.get_logger().info(f"Localization trusted again ({summary}); sending '{name}'")
+                self._send_nav_goal_now(pose, name)
+            elif now - since > self.departure_hold_sec:
+                self.cancel_event = 'LOCALIZATION_NOT_TRUSTED'
+                self.abort_current_trial(reason=f"Localization not trusted before '{name}' for "
+                                                f"{self.departure_hold_sec:.0f} s ({summary}) -- robot kept still")
+            return
 
         # Handle settling interval at P1 (or, in multi_decision_mode, at
         # whichever corner was just reached -- SETTLING_AT_DECISION_POINT

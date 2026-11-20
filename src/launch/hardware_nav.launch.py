@@ -92,7 +92,7 @@ PAL_REAL_AMCL = {
 }
 
 
-def _capped_params(src, max_speed, max_turn, start=None, amcl_profile='sim'):
+def _capped_params(src, max_speed, max_turn, start=None, amcl_profile='sim', spin_speed=None):
     """Copy of the validated params with speed caps applied."""
     with open(src) as f:
         p = yaml.safe_load(f)
@@ -109,6 +109,13 @@ def _capped_params(src, max_speed, max_turn, start=None, amcl_profile='sim'):
     bs = p.setdefault('behavior_server', {}).setdefault('ros__parameters', {})
     bs['max_rotational_vel'] = max_turn
     bs['min_rotational_vel'] = min(0.4, 0.8 * max_turn)
+    # Turns in place (the coordinator's spin before each return hop, and Nav2's
+    # spin recovery) run slower than driving turns: at 0.6 rad/s the scan
+    # matcher made 0.4-2.7 m / 20 deg jumps right after the 180 deg turn at
+    # GOAL (19 Nov). spin_speed:=0 keeps the old behaviour.
+    if spin_speed:
+        bs['max_rotational_vel'] = min(spin_speed, max_turn)
+        bs['min_rotational_vel'] = min(0.2, 0.8 * bs['max_rotational_vel'])
     if amcl_profile == 'pal_real':
         p['amcl']['ros__parameters'].update(PAL_REAL_AMCL)
     if start is not None:
@@ -210,7 +217,8 @@ def _launch_setup(context, *args, **kwargs):
         'sim' if rehearsal else 'pal_real')
     if amcl_profile not in ('sim', 'pal_real'):
         raise RuntimeError(f"amcl_profile must be 'sim' or 'pal_real', got '{amcl_profile}'")
-    params, pdict = _capped_params(params_src, max_speed, max_turn, start, amcl_profile)
+    spin_speed = float(LaunchConfiguration('spin_speed').perform(context) or 0)
+    params, pdict = _capped_params(params_src, max_speed, max_turn, start, amcl_profile, spin_speed)
     # Real robot: its laser stamps run ~60 ms late vs odometry (lab_bridge.py
     # docstring). Gazebo's stamps are exact, so no shift in a rehearsal.
     so = LaunchConfiguration('scan_time_offset').perform(context).strip()
@@ -337,6 +345,8 @@ def generate_launch_description():
         DeclareLaunchArgument('mode', default_value='nav',
                               description="'slam' to map with the joystick (no Nav2), 'nav' to localize + navigate"),
         DeclareLaunchArgument('map', default_value='', description='Map .yaml for mode:=nav'),
+        DeclareLaunchArgument('spin_speed', default_value='0.3',
+                              description='Turn-in-place speed for spin behaviours, rad/s (0 = same as max_turn)'),
         DeclareLaunchArgument('continue_map', default_value='',
                               description="mode:=slam: continue this pose graph (path without .posegraph) "
                                           "instead of a new map; robot parked on waypoints_file's START"),

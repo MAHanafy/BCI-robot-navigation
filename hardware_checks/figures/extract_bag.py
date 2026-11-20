@@ -37,7 +37,7 @@ r.set_filter(rosbag2_py.StorageFilter(topics=[t for t in want if t in types]))
 cls = {t: get_message(types[t]) for t in want if t in types}
 
 map_odom = odom_base = None
-path, states, scans, plans = [], [], [], []
+path, states, scans, plans, corr = [], [], [], [], []
 last_t = last_scan_t = 0.0
 while r.has_next():
     topic, data, t_ns = r.read_next()
@@ -48,6 +48,8 @@ while r.has_next():
             p, q = tr.transform.translation, tr.transform.rotation
             v = (p.x, p.y, yaw_of(q))
             if tr.header.frame_id == 'map' and tr.child_frame_id == 'odom':
+                if map_odom is None or abs(v[0] - map_odom[0]) + abs(v[1] - map_odom[1]) + abs(v[2] - map_odom[2]) > 1e-4:
+                    corr.append((t, *v))     # localizer correction (map->odom changed)
                 map_odom = v
             elif tr.header.frame_id == 'odom' and tr.child_frame_id == 'base_footprint':
                 odom_base = v
@@ -68,6 +70,7 @@ np.savez_compressed(out, path=path, state_t=np.array([s[0] for s in states]),
                     state=np.array([s[1] for s in states]),
                     scan_meta=np.array([s[:6] for s in scans]),
                     scan_ranges=np.array([s[6] for s in scans], dtype=object),
-                    plan_t=np.array([p[0] for p in plans]), plan_xy=np.array([p[1] for p in plans], dtype=object))
+                    plan_t=np.array([p[0] for p in plans]), plan_xy=np.array([p[1] for p in plans], dtype=object),
+                    map_odom=np.array(corr))
 print(f'{len(path)} poses over {path[-1, 0] - path[0, 0]:.0f} s, {len(states)} state changes, '
       f'{len(scans)} scans kept, {len(plans)} plans -> {out}')

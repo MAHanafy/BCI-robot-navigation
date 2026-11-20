@@ -2409,3 +2409,32 @@ imagery attempt each time).
   wrong one. (Room lights were dimmer; irrelevant to the laser.)
 - Decision: no participant sessions until 5 consecutive clean trials after a refresh with
   the room still. Recordings: `bags/session_20261119_{215640,223503,231156}_PILOT`.
+
+## Analysis of the 19 Nov failures and fixes (2026-11-20, no robot)
+
+Recordings re-extracted with the localizer's corrections
+(`hardware_checks/figures/extract_bag.py`, `analyse_localization.py`).
+
+- **Tape crossing:** robot on START 6.5 min, alignment 76-80%. 1.3 s after the trial
+  started (0.2 m driven) the localizer applied a single **+19 deg** heading correction.
+  Nav2 then steered to "fix" a heading error that wasn't there, physically turning the
+  robot ~19 deg right while the estimate ran straight down the centreline; 13 s later a
+  -18 deg correction (1.2 m jump) put the estimate back on the true position, ~1.3 m right
+  of the centreline. Alignment 14-23% throughout. Replay: the guard's own rule would have
+  stopped at 4 s; the live guard (1 sample/s, reset by any single good sample) did not.
+- **Lost after turning in place (refreshed map):** right after the 180 deg turn at GOAL the
+  localizer jumped by up to 2.7 m / 21 deg (once onto C6 while the robot was at C5). The
+  same turns on the 8 Nov map gave at most 0.23 m. Likely: people mapped during the refresh
+  plus 0.6 rad/s turns.
+- **Fixes:**
+  1. `localization_guard.py` rewritten: every scan (<= 5/s), CANCEL while driving if >= 75% of
+     the last 4 s are below 50%, or all of the last 2 s below 30%; non-blocking TF lookups;
+     one summary line per second; publishes `/lab/alignment`. Replay of the crossing through
+     the real program: CANCEL ~2 s after the bad correction ("all 10 scans below 30% over
+     1.9 s"). Same rules on the 31 min of G5 driving: 0 stops.
+  2. Coordinator **departure gate** (`alignment_topic`, robot only): no trial or return leg
+     starts unless the last 2 s of alignment have median >= 60% and none below 40%; held up
+     to 10 s, then abort "localization not trusted" with the robot still. 1 s pause after
+     each turn in place. `test_departure_gate.py` 7/7.
+  3. Turns in place (spin behaviour) at **0.3 rad/s** (`spin_speed`, was 0.6).
+- Next: map refresh with the room completely still, then 5 consecutive clean trials.

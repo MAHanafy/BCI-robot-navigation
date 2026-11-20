@@ -69,6 +69,8 @@ def coordinator(pose, spin):
     c.abort_current_trial = lambda reason='': c.logs.append('ABORT ' + reason)
     c.hops = []
     c.send_nav_goal = lambda pose, goal_name: c.hops.append(goal_name.replace('RETURN_', ''))
+    c.spin_settle_sec = 1.0
+    c._after = lambda delay, fn: (c.logs.append(f'pause {delay}'), fn())   # run the post-spin pause at once
     return c
 
 
@@ -89,6 +91,7 @@ c.return_to_start()
 want = math.degrees(math.atan2(WP['waypoints']['C6']['y'] - g['y'], WP['waypoints']['C6']['x'] - g['x']))
 check('spins first at GOAL', len(spin.goals) == 1, f"turn {math.degrees(spin.goals[0]):+.0f} deg (facing {want:.0f} deg after)" if spin.goals else '')
 check('then drives to C6', c.hops == ['C6'], str(c.hops))
+check('pauses after the spin before driving', 'pause 1.0' in c.logs)
 
 # 2. already facing C6 (within 60 deg) -> no spin
 spin = FakeSpin()

@@ -16,7 +16,14 @@ Survey with that localizer: moving 10th percentile 49% / 79% (within 10 /
 trip on that survey and catch a real loss (AMCL's failures sat at 10-20% /
 40% for many seconds).
 
-    python3 localization_guard.py [--min-score 50] [--bad-secs 3]
+    python3 localization_guard.py [--min-score 50] [--window 4] [--fast-score 30]
+
+2026-11-20: scores every scan (up to 5/s) and judges a time window instead of
+counting consecutive 1 s samples, which one transitional good-looking sample
+could reset (it missed the 19 Nov tape crossing; replaying the recording, the
+old rule itself would have stopped it 4 s in). Rules, while driving: >= 75% of
+the scans in the last 4 s below 50%, or every scan in the last 2 s below 30%.
+Logs one summary line per second and publishes /lab/alignment.
 
 Clutter-robust score (2026-11-19, align_score.py): the area outside the rope
 changes daily (a desk, people), which pulled the old score at START to 34-45%
@@ -44,7 +51,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from align_score import MapScorer  # noqa: E402
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import String
+from std_msgs.msg import Float32, String
+from collections import deque
 from tf2_ros import Buffer, TransformListener
 
 DRIVING = ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_WRONG_BRANCH', 'NAVIGATING_TO_GOAL',
@@ -54,8 +62,12 @@ DRIVING = ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_WRONG_BRANCH', 'NAVIGATIN
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--min-score', type=float, default=50.0,
-                    help='clutter-robust alignment (%%) below which a second counts as bad')
-    ap.add_argument('--bad-secs', type=int, default=3)
+                    help='clutter-robust alignment (%%) counted as bad')
+    ap.add_argument('--window', type=float, default=4.0, help='seconds judged for the sustained rule')
+    ap.add_argument('--bad-share', type=float, default=0.75, help='share of bad scans in the window that trips')
+    ap.add_argument('--fast-score', type=float, default=30.0, help='fast rule: every scan below this ...')
+    ap.add_argument('--fast-window', type=float, default=2.0, help='... for this many seconds trips')
+    ap.add_argument('--rate', type=float, default=5.0, help='scans scored per second (max)')
     a = ap.parse_args()
 
     rclpy.init(args=['--ros-args', '-r', '/tf:=/lab/tf', '-r', '/tf_static:=/lab/tf_static',
@@ -65,7 +77,7 @@ def main():
     TransformListener(buf, n)
     latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                          reliability=ReliabilityPolicy.RELIABLE)
-    g = {'state': 'UNKNOWN', 'bad': 0}
+    g = {'state': 'UNKNOWN', 'hist': deque(), 'quiet_until': 0.0}
 
     def on_map(m):
         g['map'] = MapScorer.from_grid_msg(m)
@@ -74,20 +86,35 @@ def main():
     n.create_subscription(LaserScan, '/scan_raw', lambda s: g.__setitem__('scan', s), 10)
     n.create_subscription(String, '/experiment/state', lambda m: g.__setitem__('state', m.data.split(':')[0]), 10)
     cmd = n.create_publisher(String, '/experiment/cmd', 10)
+    # The coordinator reads this to refuse departures on poor localization.
+    align_pub = n.create_publisher(Float32, '/lab/alignment', 10)
     log = n.get_logger()
-    log.info(f'guard up: CANCEL if clutter-robust alignment < {a.min_score:.0f}% for {a.bad_secs} s while driving')
+    log.info(f'guard up (per scan, <= {a.rate:.0f}/s): CANCEL while driving if >= {a.bad_share:.0%} of the last '
+             f'{a.window:.0f} s are below {a.min_score:.0f}%, or all of the last {a.fast_window:.0f} s below '
+             f'{a.fast_score:.0f}%; publishing /lab/alignment')
 
-    last = 0.0
+    last_eval, last_log, last_stamp = 0.0, 0.0, None
+    sec = []
     while rclpy.ok():
-        rclpy.spin_once(n, timeout_sec=0.05)
-        if time.time() - last < 1.0 or 'map' not in g or 'scan' not in g:
+        rclpy.spin_once(n, timeout_sec=0.02)
+        if 'map' not in g or 'scan' not in g:
             continue
-        last = time.time()
         s = g['scan']
-        try:
-            tf = buf.lookup_transform('map', s.header.frame_id, Time.from_msg(s.header.stamp),
-                                      timeout=Duration(seconds=0.2))
-        except Exception:
+        stamp = (s.header.stamp.sec, s.header.stamp.nanosec)
+        now = time.time()
+        if stamp == last_stamp or now - last_eval < 1.0 / a.rate:
+            continue
+        last_stamp, last_eval = stamp, now
+        # Pose at the scan's own time; non-blocking (the old 0.2 s blocking lookup
+        # starved the TF listener). Fall back to the latest pose.
+        tf = None
+        for when in (Time.from_msg(s.header.stamp), Time()):
+            try:
+                tf = buf.lookup_transform('map', s.header.frame_id, when)
+                break
+            except Exception:
+                continue
+        if tf is None:
             continue
         tx, ty = tf.transform.translation.x, tf.transform.translation.y
         q = tf.transform.rotation
@@ -96,19 +123,36 @@ def main():
         if not r['beams'] or math.isnan(r['score']):
             continue
         sc = r['score']
+        align_pub.publish(Float32(data=float(sc)))
         driving = g['state'] in DRIVING
-        if driving and sc < a.min_score:
-            g['bad'] += 1
-            log.warn(f"poor alignment {sc:.0f}% (walls {r['match']}, through walls {r['long']}, clutter {r['short']}; "
-                     f"old {r['old']:.0f}%) ({g['bad']}/{a.bad_secs}) in {g['state']}")
-        else:
-            g['bad'] = 0
-        if g['bad'] >= a.bad_secs:
-            log.error(f'LOCALIZATION GUARD: alignment {sc:.0f}% for {a.bad_secs} s -- sending CANCEL')
+        sec.append(sc)
+        if now - last_log >= 1.0:   # one line per second: what the guard saw
+            log.info(f"align {min(sec):3.0f}..{max(sec):3.0f}% ({len(sec)} scans; walls {r['match']}, through walls "
+                     f"{r['long']}, clutter {r['short']}) state {g['state']}")
+            sec, last_log = [], now
+        h = g['hist']
+        if not driving:
+            h.clear()
+            continue
+        h.append((now, sc))
+        while h and now - h[0][0] > a.window:
+            h.popleft()
+        span = h[-1][0] - h[0][0] if h else 0.0
+        bad = [x for _, x in h if x < a.min_score]
+        recent = [x for t, x in h if now - t <= a.fast_window]
+        rec_span = now - min(t for t, _ in h if now - t <= a.fast_window) if recent else 0.0
+        trip = None
+        if span >= a.window - 1.0 and len(bad) >= a.bad_share * len(h):
+            trip = f'{len(bad)}/{len(h)} scans below {a.min_score:.0f}% over {span:.1f} s'
+        elif rec_span >= a.fast_window - 0.3 and recent and max(recent) < a.fast_score:
+            trip = f'all {len(recent)} scans below {a.fast_score:.0f}% over {rec_span:.1f} s'
+        if trip and now >= g['quiet_until']:
+            log.error(f'LOCALIZATION GUARD: {trip} (latest {sc:.0f}%) in {g["state"]} -- sending CANCEL')
             for _ in range(3):
                 cmd.publish(String(data='CANCEL'))
                 time.sleep(0.1)
-            g['bad'] = 0
+            h.clear()
+            g['quiet_until'] = now + 5.0
 
 
 if __name__ == '__main__':

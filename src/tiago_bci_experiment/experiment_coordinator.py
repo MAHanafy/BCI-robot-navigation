@@ -32,7 +32,7 @@ from collections import deque
 from std_srvs.srv import Empty
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist, Point, Quaternion
 from nav_msgs.msg import Odometry, OccupancyGrid
-from nav2_msgs.action import NavigateToPose, Spin
+from nav2_msgs.action import BackUp, NavigateToPose, Spin
 from action_msgs.msg import GoalStatus
 
 
@@ -207,8 +207,38 @@ class ExperimentCoordinator(Node):
         self.declare_parameter('departure_min_alignment', 60.0)
         self.declare_parameter('departure_window_sec', 2.0)
         self.declare_parameter('departure_hold_sec', 10.0)
+        # PAUSE (2026-11-20): a short Wi-Fi gap (4.2 s with no robot data) made the guard
+        # cancel whole trials. On PAUSE the current leg is stopped and re-sent through the
+        # departure gate, which waits up to pause_hold_sec for trusted localization.
+        self.declare_parameter('pause_hold_sec', 15.0)
         # Pause after a turn in place so the localizer settles before driving.
         self.declare_parameter('spin_settle_sec', 1.0)
+        # Back up into START (2026-11-21, real robot): driving forward from C1 to START
+        # faces the net (90% clutter), and the 180 deg turn on the X then let the
+        # localizer make a 0.26 m / 21 deg wrong correction (session 234531, round 1).
+        # With this on, the last hop turns to the START heading (facing C1) where it
+        # is and backs straight into START, so the laser keeps the corridor view
+        # and no turn is needed on the X. Off by default (simulation).
+        self.declare_parameter('return_backup_last', False)
+        self.declare_parameter('return_backup_speed', 0.12)          # m/s
+        self.declare_parameter('return_backup_max_m', 7.0)           # longer -> drive the old way
+        self.declare_parameter('return_backup_max_side_m', 0.5)      # off the START line -> old way
+        self.declare_parameter('return_backup_heading_tol_deg', 4.0)  # turn first if off by more
+        # The reverse is steered by the coordinator itself (2026-11-21, first live try): Nav2's
+        # BackUp drives blind straight, the base veered 9 deg / 0.41 m sideways in 2 m on the mat
+        # and Nav2 stopped it at the keepout ("Collision Ahead"). Steered: 10 Hz on the map pose,
+        # back toward the START line; stops if it gets return_backup_abort_side_m off the line.
+        self.declare_parameter('return_backup_abort_side_m', 0.35)
+        # Automatic recovery (2026-11-21): after a bad localizer jump at GOAL the robot was held
+        # still at C6 and the trial cancelled; a search around the estimate (relocalize_here.py)
+        # then found the true pose at 90% and the robot drove home perfectly. With this on, a
+        # goal held by the gate (or a PAUSE) with alignment below auto_relocalize_below runs that
+        # search (robot still) and re-seeds only on a clear, unambiguous match, then goes on.
+        self.declare_parameter('auto_relocalize', False)
+        self.declare_parameter('auto_relocalize_cmd', '')
+        self.declare_parameter('auto_relocalize_below', 55.0)
+        self.declare_parameter('auto_relocalize_max_per_trial', 2)
+        self.declare_parameter('auto_relocalize_timeout_sec', 120.0)
 
         # Retrieve parameters
         self.waypoints_file = self.get_parameter('waypoints_file').get_parameter_value().string_value
@@ -242,7 +272,28 @@ class ExperimentCoordinator(Node):
         self.departure_min_alignment = float(self.get_parameter('departure_min_alignment').value)
         self.departure_window_sec = float(self.get_parameter('departure_window_sec').value)
         self.departure_hold_sec = float(self.get_parameter('departure_hold_sec').value)
+        self.pause_hold_sec = float(self.get_parameter('pause_hold_sec').value)
+        self._spin_active = False
+        self.trial_pause_count = 0
+        self.trial_relocalize_count = 0
         self.spin_settle_sec = float(self.get_parameter('spin_settle_sec').value)
+        self.return_backup_last = bool(self.get_parameter('return_backup_last').value)
+        self.return_backup_speed = float(self.get_parameter('return_backup_speed').value)
+        self.return_backup_max_m = float(self.get_parameter('return_backup_max_m').value)
+        self.return_backup_max_side_m = float(self.get_parameter('return_backup_max_side_m').value)
+        self.return_backup_heading_tol_deg = float(self.get_parameter('return_backup_heading_tol_deg').value)
+        self._backup_active = False
+        self._backup_skip = False
+        self.return_backup_abort_side_m = float(self.get_parameter('return_backup_abort_side_m').value)
+        self._rev = None
+        self._cmd_pub = None
+        self.auto_relocalize = bool(self.get_parameter('auto_relocalize').value)
+        self.auto_relocalize_cmd = str(self.get_parameter('auto_relocalize_cmd').value)
+        self.auto_relocalize_below = float(self.get_parameter('auto_relocalize_below').value)
+        self.auto_relocalize_max_per_trial = int(self.get_parameter('auto_relocalize_max_per_trial').value)
+        self.auto_relocalize_timeout_sec = float(self.get_parameter('auto_relocalize_timeout_sec').value)
+        self._reloc = None
+        self.trial_relocalize_count = 0
         self._align = deque()
         self._held_goal = None
         self.tf_buffer = None
@@ -346,6 +397,8 @@ class ExperimentCoordinator(Node):
         self._nav_client = ActionClient(self, NavigateToPose, self.nav_action_name, callback_group=self.callback_group)
         self.spin_action_name = (self.nav_action_name.rsplit('/', 1)[0] + '/spin') if '/' in self.nav_action_name else 'spin'
         self._spin_client = ActionClient(self, Spin, self.spin_action_name, callback_group=self.callback_group)
+        self.backup_action_name = self.spin_action_name.rsplit('spin', 1)[0] + 'backup'
+        self._backup_client = ActionClient(self, BackUp, self.backup_action_name, callback_group=self.callback_group)
         self._current_goal_handle = None
         # Bumped on every new dispatch AND on every deliberate cancel (see
         # cancel_active_nav_goal) so nav_goal_response_callback/
@@ -714,6 +767,9 @@ class ExperimentCoordinator(Node):
                 self.cancel_event = f"OPERATOR_{cmd}"
             self.abort_current_trial(reason="Operator cancelled")
 
+        elif cmd == "PAUSE":
+            self.pause_and_resume(reason="guard")
+
         elif cmd == "RESET":
             self.cancel_active_nav_goal()
             self.set_state(ExperimentState.IDLE, reason="Operator reset")
@@ -797,6 +853,8 @@ class ExperimentCoordinator(Node):
 
     def start_new_trial(self):
         """Begins a fresh trial sequence."""
+        self.trial_pause_count = 0
+        self.trial_relocalize_count = 0
         self.trial_count += 1
         self.current_trial_id = self.trial_count
         self.trial_start_time = time.time()
@@ -1015,7 +1073,7 @@ class ExperimentCoordinator(Node):
         -> C3 -> C2 -> C1 -> START), matching the exact legs the
         coordinator's own forward navigation already does reliably
         (15/15 in the reliability sweep -- see
-        protocols/phase_test_protocols.md), with a real settle pause
+        docs/protocols/phase_test_protocols.md), with a real settle pause
         between each hop (see the SETTLING_DURING_RETURN branch of
         update_state_machine()).
 
@@ -1050,6 +1108,7 @@ class ExperimentCoordinator(Node):
                 f"Returning robot to START via multi-hop route: {self.return_route}"
             )
             self._spun_for_hop = -1
+            self._backup_skip = False
             self.dispatch_return_hop()
         else:
             self.get_logger().info("Returning robot to START waypoint...")
@@ -1108,7 +1167,7 @@ class ExperimentCoordinator(Node):
             return p.x, p.y, math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
         return None
 
-    def spin_toward_hop(self, min_turn_deg: float = 60.0) -> bool:
+    def spin_toward_hop(self, min_turn_deg: float = 60.0, want_yaw=None, label=None) -> bool:
         """Starts a Nav2 Spin (rotation in place) so the robot faces the
         current return hop before driving (every hop since 2026-11-19: the C1 ->
         START turn of ~85 deg also triggered 50 s of controller recoveries).
@@ -1119,7 +1178,7 @@ class ExperimentCoordinator(Node):
         if pose is None or first is None:
             return False
         x, y, yaw = pose
-        want = math.atan2(first['y'] - y, first['x'] - x)
+        want = math.atan2(first['y'] - y, first['x'] - x) if want_yaw is None else want_yaw
         delta = math.atan2(math.sin(want - yaw), math.cos(want - yaw))
         if abs(math.degrees(delta)) < min_turn_deg:
             return False
@@ -1128,7 +1187,8 @@ class ExperimentCoordinator(Node):
             return False
         self.reset_leg_metrics()
         self.set_state(ExperimentState.RETURNING_TO_START,
-                       reason=f"Turning in place {math.degrees(delta):+.0f} deg toward {self.return_route[self.return_route_index]}")
+                       reason=f"Turning in place {math.degrees(delta):+.0f} deg "
+                              f"{label or 'toward ' + self.return_route[self.return_route_index]}")
         self.nav_goal_dispatch_time = time.time()
         self._nav_goal_generation += 1
         gen = self._nav_goal_generation
@@ -1137,6 +1197,7 @@ class ExperimentCoordinator(Node):
         goal.time_allowance.sec = 30
         fut = self._spin_client.send_goal_async(goal)
         fut.add_done_callback(lambda f: self._spin_response(f, gen))
+        self._spin_active = True
         return True
 
     def _spin_response(self, future, generation):
@@ -1144,6 +1205,7 @@ class ExperimentCoordinator(Node):
             return
         handle = future.result()
         if not handle.accepted:
+            self._spin_active = False
             self.get_logger().warn("Spin rejected; driving the first return hop directly")
             self.dispatch_return_hop()
             return
@@ -1155,6 +1217,7 @@ class ExperimentCoordinator(Node):
             self.get_logger().info("Ignoring result of a cancelled spin.")
             return
         self._current_goal_handle = None
+        self._spin_active = False
         status = future.result().status
         if status != GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().warn(f"Spin ended with status {status}; driving the first return hop directly")
@@ -1170,6 +1233,11 @@ class ExperimentCoordinator(Node):
     def dispatch_return_hop(self):
         """Multi-hop HOME reset: sends the NavigateToPose goal for the
         current hop in return_route. See return_to_start()'s docstring."""
+        if (getattr(self, 'return_backup_last', False) and not getattr(self, '_backup_skip', False) and self.return_route
+                and self.return_route[self.return_route_index] == 'START' and 'START' in self.waypoints):
+            if self.backup_into_start():
+                return
+            self._backup_skip = True       # fall back to driving forward for this hop
         if self.return_spin_first and getattr(self, '_spun_for_hop', -1) != self.return_route_index:
             self._spun_for_hop = self.return_route_index
             if self.spin_toward_hop():
@@ -1193,6 +1261,148 @@ class ExperimentCoordinator(Node):
             reason=f"Return hop {self.return_route_index + 1}/{len(self.return_route)}: dispatching {hop_name}"
         )
         self.send_nav_goal(pose, goal_name=f"RETURN_{hop_name}")
+
+    def backup_plan(self, pose):
+        """(distance to back up along the START heading, side offset, heading error
+        in rad) from pose = (x, y, yaw). Distance > 0 when the robot is ahead of
+        START, i.e. toward C1."""
+        st = self.waypoints['START']
+        h = float(st.get('yaw', 0.0))
+        dx, dy = pose[0] - st['x'], pose[1] - st['y']
+        along = dx * math.cos(h) + dy * math.sin(h)
+        side = -dx * math.sin(h) + dy * math.cos(h)
+        err = math.atan2(math.sin(h - pose[2]), math.cos(h - pose[2]))
+        return along, side, err
+
+    def backup_into_start(self) -> bool:
+        """Last return hop by backing up (see return_backup_last): turn in place to the
+        START heading if needed, then the departure gate, then a reverse steered onto the
+        START line by this node (reverse_step, 10 Hz). Returns False (caller drives forward the old way)
+        if the pose is unknown, the robot is off the START line or too far."""
+        pose = self.current_pose_xy_yaw()
+        if pose is None:
+            self.get_logger().warn("Back-up into START: no pose; driving forward instead")
+            return False
+        along, side, err = self.backup_plan(pose)
+        if abs(side) > self.return_backup_max_side_m or along > self.return_backup_max_m or along < -0.3:
+            self.get_logger().warn(f"Back-up into START: robot {along:.2f} m along / {side:+.2f} m beside the "
+                                   f"START line; driving forward instead")
+            return False
+        if getattr(self, '_spun_for_hop', -1) != self.return_route_index:
+            self._spun_for_hop = self.return_route_index
+            if self.spin_toward_hop(min_turn_deg=self.return_backup_heading_tol_deg,
+                                    want_yaw=float(self.waypoints['START'].get('yaw', 0.0)),
+                                    label='to the START heading (facing C1) before backing up'):
+                return True   # _spin_result() calls dispatch_return_hop() again for this hop
+        hop = f"Return hop {self.return_route_index + 1}/{len(self.return_route)}"
+        if along < 0.05:
+            self.settling_start_time = time.time()
+            self.set_state(ExperimentState.SETTLING_DURING_RETURN,
+                           reason=f"Reached RETURN_START (already there, {along:+.2f} m), settling")
+            return True
+        if self.alignment_topic:
+            ok, summary = self.alignment_ok()
+            if not ok:
+                self._held_goal = (None, '__RESPIN__', time.time(), self.departure_hold_sec)
+                self.nav_goal_dispatch_time = time.time()
+                self.get_logger().warn(f"Holding back-up into START: localization not trusted ({summary}); "
+                                       f"waiting up to {self.departure_hold_sec:.0f} s")
+                return True
+        self.reset_leg_metrics()
+        self.set_state(ExperimentState.RETURNING_TO_START,
+                       reason=f"{hop}: backing up {along:.2f} m into START (heading off {math.degrees(err):+.1f} deg, "
+                              f"{side:+.2f} m beside the line)")
+        self.last_nav_goal_name = 'RETURN_START_BACKUP'
+        self.nav_goal_dispatch_time = time.time()
+        self._nav_goal_generation += 1
+        self.start_reverse(along)
+        return True
+
+    class _ReverseHandle:
+        """Stands in for a goal handle so CANCEL / PAUSE / abort stop the reverse."""
+        def __init__(self, owner):
+            self.owner = owner
+
+        def cancel_goal_async(self):
+            self.owner.stop_reverse()
+
+    def _publish_cmd(self, v, w):
+        if self._cmd_pub is None:
+            pre = self.nav_action_name.rsplit('/', 1)[0] if '/' in self.nav_action_name else ''
+            self._cmd_pub = self.create_publisher(Twist, f'{pre}/cmd_vel', 10)
+        m = Twist()
+        m.linear.x, m.angular.z = float(v), float(w)
+        self._cmd_pub.publish(m)
+
+    def start_reverse(self, along):
+        self._rev = dict(t0=time.time(), gen=self._nav_goal_generation, along0=along, last_log=0.0,
+                         no_pose_since=None, timer=None)
+        self._backup_active = True
+        self._current_goal_handle = self._ReverseHandle(self)
+        self._rev['timer'] = self.create_timer(0.1, self.reverse_step, callback_group=self.callback_group)
+
+    def stop_reverse(self):
+        r, self._rev = self._rev, None
+        self._backup_active = False
+        if r is not None:
+            if r.get('timer') is not None:
+                r['timer'].cancel()
+            for _ in range(3):
+                self._publish_cmd(0.0, 0.0)
+
+    def reverse_command(self, along, side, err, elapsed):
+        """(v, w) for backing along the START line. err = START heading - yaw.
+        Backing up (v < 0) the side offset changes as -|v| sin(yaw - H), so the wanted
+        heading offset is +atan(1.5 side), at most 15 deg; heading P gain 1.0, |w| <= 0.3."""
+        speed = min(self.return_backup_speed, 0.05 + 0.3 * elapsed, max(0.04, 0.6 * along))
+        e_th = -err
+        want = max(-math.radians(15), min(math.radians(15), math.atan(1.5 * side)))
+        w = max(-0.3, min(0.3, 1.0 * (want - e_th)))
+        return -speed, w
+
+    def reverse_step(self):
+        r = self._rev
+        if r is None:
+            return
+        if r['gen'] != self._nav_goal_generation or self.state != ExperimentState.RETURNING_TO_START:
+            self.stop_reverse()
+            return
+        now = time.time()
+        elapsed = now - r['t0']
+        pose = self.current_pose_xy_yaw()
+        if pose is None:
+            self._publish_cmd(0.0, 0.0)
+            r['no_pose_since'] = r['no_pose_since'] or now
+            if now - r['no_pose_since'] > 3.0:
+                self.stop_reverse()
+                self.abort_current_trial(reason="Back-up into START: no robot pose for 3 s -- robot stopped")
+            return
+        r['no_pose_since'] = None
+        along, side, err = self.backup_plan(pose)
+        if along <= 0.03:
+            self.stop_reverse()
+            self._current_goal_handle = None
+            where = f" ({along:+.2f} m along, {side:+.2f} m beside, heading {math.degrees(err):+.1f} deg off)"
+            self.get_logger().info(f"=== Successfully reached goal 'RETURN_START' by backing up{where} ===")
+            self.settling_start_time = time.time()
+            self.set_state(ExperimentState.SETTLING_DURING_RETURN,
+                           reason=f"Reached RETURN_START (backed up){where}, settling")
+            return
+        if abs(side) > self.return_backup_abort_side_m:
+            self.stop_reverse()
+            self.abort_current_trial(reason=f"Back-up into START: {side:+.2f} m beside the START line "
+                                            f"(limit {self.return_backup_abort_side_m:.2f} m) -- robot stopped")
+            return
+        if elapsed > r['along0'] / self.return_backup_speed * 1.5 + 15:
+            self.stop_reverse()
+            self.abort_current_trial(reason=f"Back-up into START: time limit, {along:.2f} m still to go -- robot stopped")
+            return
+        v, w = self.reverse_command(along, side, err, elapsed)
+        self._publish_cmd(v, w)
+        if now - r['last_log'] >= 2.0:
+            r['last_log'] = now
+            self.get_logger().info(f"backing up: {along:.2f} m to go, {side:+.2f} m beside, "
+                                   f"heading {math.degrees(err):+.1f} deg off, v {v:+.2f} w {w:+.2f}")
 
     def create_pose_stamped(self, wp: Dict[str, float]) -> PoseStamped:
         """Converts waypoint dictionary (x, y, yaw) to PoseStamped msg."""
@@ -1373,6 +1583,35 @@ class ExperimentCoordinator(Node):
             fn()
         holder['t'] = self.create_timer(delay, fire, callback_group=self.callback_group)
 
+    DRIVING_STATES = ('NAVIGATING_TO_DECISION_POINT', 'NAVIGATING_WRONG_BRANCH', 'NAVIGATING_TO_GOAL',
+                      'RECENTERING_BEFORE_GOAL', 'RETURNING_TO_START', 'NAVIGATING_TO_P1', 'NAVIGATING_BRANCH')
+
+    def pause_and_resume(self, reason: str = ''):
+        """PAUSE: stop the leg that is running now and send it again once the
+        departure gate trusts localization (up to pause_hold_sec, then ABORTED as
+        "not trusted"). The trial itself continues: same state, same corner, same
+        decision count. A turn in place is redone from wherever the robot is.
+        Nothing to do if no goal or turn is active (the robot is still anyway,
+        and the next leg goes through the gate)."""
+        if self.state.value not in self.DRIVING_STATES or self._held_goal is not None:
+            return
+        if self._current_goal_handle is None:
+            return
+        backing = getattr(self, '_backup_active', False)
+        spin = self._spin_active or backing
+        spin_what = 'back-up into START' if backing else 'turn in place'
+        pose, name = getattr(self, 'last_nav_target_pose', None), getattr(self, 'last_nav_goal_name', None)
+        if not spin and (pose is None or name is None):
+            return
+        self.cancel_active_nav_goal()          # robot stops; the cancelled goal's result is ignored
+        self.trial_pause_count += 1
+        what = spin_what if spin else f"'{name}'"
+        self._held_goal = (None, '__RESPIN__', time.time(), self.pause_hold_sec) if spin else \
+            (pose, name, time.time(), self.pause_hold_sec)
+        self.nav_goal_dispatch_time = time.time()
+        self.get_logger().warn(f"PAUSED {what} ({reason}); resuming when localization is trusted "
+                               f"(up to {self.pause_hold_sec:.0f} s)")
+
     def cancel_active_nav_goal(self):
         """Cancels any currently running Nav2 goal.
 
@@ -1387,6 +1626,16 @@ class ExperimentCoordinator(Node):
         deliberately-cancelled goal as a real failure (or worse, treating
         it as the current goal's outcome)."""
         self._held_goal = None   # a goal held by the departure gate is dropped too
+        self._spin_active = False
+        rl = getattr(self, '_reloc', None)
+        if rl is not None:                  # a pose search for the dropped hold is no longer wanted
+            self._reloc = None
+            try:
+                rl['proc'].kill()
+                rl['proc'].wait(timeout=2)
+            except Exception:
+                pass
+        self._backup_active = False
         if self._current_goal_handle is not None:
             self.get_logger().info("Cancelling active Nav2 goal...")
             self._current_goal_handle.cancel_goal_async()
@@ -1430,7 +1679,7 @@ class ExperimentCoordinator(Node):
         command) fails the exact same way, because it depends on the same
         broken localization. Confirmed live: a HOME attempt and a manual
         retry of it both failed identically while covariance sat at 21.46
-        (see protocols/phase_test_protocols.md's "Six-Corner Maze"
+        (see docs/protocols/phase_test_protocols.md's "Six-Corner Maze"
         section).
 
         Rather than wait for that to happen and then be stuck, this
@@ -1472,6 +1721,59 @@ class ExperimentCoordinator(Node):
         ok = med >= self.departure_min_alignment and min(recent) >= self.departure_min_alignment - 20
         return ok, f'alignment median {med:.0f}%, min {min(recent):.0f}% over {self.departure_window_sec:.0f} s'
 
+    def _align_median(self):
+        now = time.time()
+        recent = sorted(v for t, v in self._align if now - t <= self.departure_window_sec)
+        return recent[len(recent) // 2] if len(recent) >= 3 else None
+
+    def maybe_start_relocalize(self, summary: str) -> bool:
+        """Starts the pose search (auto_relocalize) if alignment is clearly bad while a goal is
+        held (robot still). True if started."""
+        if not (getattr(self, 'auto_relocalize', False) and self.auto_relocalize_cmd):
+            return False
+        med = self._align_median()
+        if med is None or med >= self.auto_relocalize_below:
+            return False
+        if self.trial_relocalize_count >= self.auto_relocalize_max_per_trial:
+            return False
+        import shlex
+        import subprocess
+        try:
+            proc = subprocess.Popen(shlex.split(self.auto_relocalize_cmd), stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        except Exception as e:
+            self.get_logger().error(f"AUTO-RELOCALIZE could not start: {e}")
+            return False
+        self.trial_relocalize_count += 1
+        self._reloc = dict(proc=proc, t0=time.time())
+        self.get_logger().warn(f"AUTO-RELOCALIZE {self.trial_relocalize_count}/{self.auto_relocalize_max_per_trial}: "
+                               f"{summary}; searching for the true pose (robot held still)")
+        return True
+
+    def poll_relocalize(self):
+        r = self._reloc
+        proc = r['proc']
+        if proc.poll() is None:
+            if time.time() - r['t0'] > self.auto_relocalize_timeout_sec:
+                proc.kill()
+                proc.wait()
+                out = 'RELOCALIZE: search timed out'
+            else:
+                return
+        else:
+            out = proc.stdout.read() if proc.stdout else ''
+        self._reloc = None
+        lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+        verdict = next((ln for ln in lines if ln.startswith('RELOCALIZE')), 'RELOCALIZE: no result')
+        detail = ' | '.join(ln for ln in lines if ln.startswith(('current pose', 'far runner-up')) or '% (walls' in ln)
+        reseeded = 're-seeded' in verdict
+        self.get_logger().warn(f"AUTO-RELOCALIZE result after {time.time() - r['t0']:.0f} s: {verdict} [{detail}]")
+        if self._held_goal is not None:
+            # fresh hold window: the gate now judges the (re-seeded) pose on new readings only
+            self._held_goal = self._held_goal[:2] + (time.time(),) + self._held_goal[3:]
+            if reseeded:
+                self._align.clear()
+
     def abort_current_trial(self, reason: str = ""):
         """Cancels goals, stops base, logs failure, and sets ABORTED state."""
         self._held_goal = None
@@ -1485,16 +1787,27 @@ class ExperimentCoordinator(Node):
         now = time.time()
 
         if self._held_goal is not None:
-            pose, name, since = self._held_goal
+            pose, name, since = self._held_goal[:3]
+            limit = self._held_goal[3] if len(self._held_goal) > 3 else self.departure_hold_sec
+            if getattr(self, '_reloc', None) is not None:   # pose search running, robot still: wait
+                self.poll_relocalize()
+                return
             ok, summary = self.alignment_ok()
+            if not ok and self.maybe_start_relocalize(summary):
+                return
             if ok:
                 self._held_goal = None
-                self.get_logger().info(f"Localization trusted again ({summary}); sending '{name}'")
-                self._send_nav_goal_now(pose, name)
-            elif now - since > self.departure_hold_sec:
+                if name == '__RESPIN__':      # a paused turn in place: turn again from here
+                    self.get_logger().info(f"Localization trusted again ({summary}); re-doing the return hop from here")
+                    self._spun_for_hop = -1
+                    self.dispatch_return_hop()
+                else:
+                    self.get_logger().info(f"Localization trusted again ({summary}); sending '{name}'")
+                    self._send_nav_goal_now(pose, name)
+            elif now - since > limit:
                 self.cancel_event = 'LOCALIZATION_NOT_TRUSTED'
                 self.abort_current_trial(reason=f"Localization not trusted before '{name}' for "
-                                                f"{self.departure_hold_sec:.0f} s ({summary}) -- robot kept still")
+                                                f"{limit:.0f} s ({summary}) -- robot kept still")
             return
 
         # Handle settling interval at P1 (or, in multi_decision_mode, at

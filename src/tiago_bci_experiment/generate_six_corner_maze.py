@@ -23,7 +23,7 @@ actual wall between adjacent parallel corridor rows.
 
 large_maze_map needed an extra square "turn pocket" beyond each segment's
 own padding to prevent a corner-clipping wedge bug there (see the
-large-maze navigation-timeout section of protocols/phase_test_protocols.md).
+large-maze navigation-timeout section of docs/protocols/phase_test_protocols.md).
 A first version of this generator copied that pocket here too -- DON'T
 re-add it without re-deriving this arithmetic. Direct pixel-level
 verification (dump the mask array, scan a column through all four rows)

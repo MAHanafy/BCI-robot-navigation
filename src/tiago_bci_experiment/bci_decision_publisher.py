@@ -103,7 +103,7 @@ class BciDecisionPublisher(Node):
         """Automated test driver triggered when coordinator opens a decision window.
 
         Fixed 2026-09-03 (found during a real Phase 9 test run -- see the G7
-        result in protocols/phase_test_protocols.md): the original version
+        result in docs/protocols/phase_test_protocols.md): the original version
         gated purely on "is current state WAITING_FOR_DECISION", checked on a
         1Hz timer, with a blocking time.sleep(1.5) before publishing. That
         meant: (a) seq_index advanced and the *next* tick could see the same

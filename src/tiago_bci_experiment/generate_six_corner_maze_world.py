@@ -6,7 +6,7 @@ the laser, and a live test of the six-corner maze (2026-09-11) confirmed
 AMCL diverges to the same "total localization loss" range large_maze_map
 originally hit (covariance 19.09, vs. the historical 18-23 threshold) --
 21 Nav2 recoveries and a live-fire abort at C5, in a real coordinator test
-run (see protocols/phase_test_protocols.md for the full trace).
+run (see docs/protocols/phase_test_protocols.md for the full trace).
 
 Unlike large_maze_map's pillars (offset sideways from a wide, single-width
 corridor into open space), this maze's pillars CANNOT use the standard
@@ -65,7 +65,7 @@ SIZE_Y_M = 8.9
 
 # Pillar sets, selectable below -- kept as real, live code (not one
 # overwriting the other in history) because the localization investigation
-# in protocols/phase_test_protocols.md has been A/B-testing between them:
+# in docs/protocols/phase_test_protocols.md has been A/B-testing between them:
 #   PILLAR_SET = "0"  -- no pillars at all, just the 4 outer walls. The
 #     baseline to re-test FIRST now that the actual root cause of every
 #     "reliability" result to date was found to be a world-file-loading

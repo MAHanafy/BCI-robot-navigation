@@ -7,6 +7,10 @@ from launch.substitutions import LaunchConfiguration
 from launch.conditions import IfCondition
 from launch_ros.actions import Node, SetRemap
 
+# Pose search used by the coordinator's automatic recovery (auto_relocalize).
+_RELOC = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'tiago_bci_experiment',
+                      'container_setup', 'hardware', 'relocalize_here.py')
+
 
 def _check_inputs(context, *args, **kwargs):
     """Refuse to launch on a missing waypoints/mask file.
@@ -100,6 +104,12 @@ def _stack(context, *args, **kwargs):
             'pose_from_tf': bool(ns),
             # Turn in place at GOAL before the return (2026-11-19). Robot only.
             'return_spin_first': bool(ns),
+            # Last return hop backs up into START facing C1 (2026-11-21). Robot only.
+            'return_backup_last': bool(ns),
+            # Automatic pose recovery while held still (2026-11-21). Robot only.
+            'auto_relocalize': bool(ns),
+            'auto_relocalize_cmd': (f"python3 {_RELOC} --along 2.5 --across 1.5 --yaw 30 --apply "
+                                    f"--ok 60 --good 85 --gain 25 --unique 8") if ns else '',
             # Departure gate on the guard's alignment (2026-11-20). Robot only.
             'alignment_topic': f'{pre}/alignment' if ns else '',
             'hw_abort_yaw_std_deg': 18.0 if ns else 0.0,
@@ -130,7 +140,7 @@ def generate_launch_description():
 
     # Default flipped to six_corner_maze_map (2026-09-21) after 15/15 clean
     # baseline sweeps plus a fully-verified wrong-turn/correction mechanic
-    # (see protocols/phase_test_protocols.md's "Six-Corner Maze" section)
+    # (see docs/protocols/phase_test_protocols.md's "Six-Corner Maze" section)
     # -- large_maze_map's own defaults are still available, just no longer
     # the default; pass waypoints_file/mask_yaml_file/map_version
     # explicitly to use it.

@@ -5,7 +5,7 @@ large maze (both branches, all 7 turn vertices) right after localization,
 before any real trial begins. This is a practical mitigation for the
 confirmed Nav2 costmap-filter limitation (updateBounds() only repaints
 regions near the robot's current position -- see the navigation-timeout /
-"global costmap sync" section of protocols/phase_test_protocols.md and
+"global costmap sync" section of docs/protocols/phase_test_protocols.md and
 upstream Nav2 issue #5410): a fresh session's first trial has materially
 weaker keepout protection along not-yet-visited stretches of the intended
 corridor than a session that has already run a few trials.

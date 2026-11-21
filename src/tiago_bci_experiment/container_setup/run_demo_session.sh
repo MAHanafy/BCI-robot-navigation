@@ -5,7 +5,7 @@
 # print the resulting CSV row. Run from the HOST (not inside the
 # container) — it drives everything via `docker exec`.
 #
-# See protocols/how_to_run_a_demo_session.md for the manual step-by-step
+# See docs/protocols/how_to_run_a_demo_session.md for the manual step-by-step
 # this automates, and for the gotchas (X11 access, mask-file defaults,
 # why the coverage sweep runs before the first trial) this script exists
 # to avoid re-discovering by hand every time.
@@ -109,7 +109,7 @@ if $DO_CLEANUP; then
   dexec "pkill -9 -f gzserver; pkill -9 -f 'ros2 launch'; pkill -9 -f experiment_coordinator; pkill -9 -f bci_decision_publisher; pkill -9 -f filter_mask_server; pkill -9 -f costmap_filter_info_server" || true
   echo "  -> stack torn down"
 else
-  echo "Stack left running — rerun with --cleanup to tear it down automatically, or kill it by hand (see protocols/how_to_run_a_demo_session.md step 9)."
+  echo "Stack left running — rerun with --cleanup to tear it down automatically, or kill it by hand (see docs/protocols/how_to_run_a_demo_session.md step 9)."
 fi
 
 echo "=== Done ==="

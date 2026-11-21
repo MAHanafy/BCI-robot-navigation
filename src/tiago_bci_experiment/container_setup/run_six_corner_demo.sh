@@ -7,7 +7,7 @@
 # STATUS (2026-09-30): reliable. 15/15 independent trials clean, wrong-turn
 # recovery verified at all six corners, and a 3/3 back-to-back session
 # using --trials with the multi-hop HOME between trials. six_corner_maze_map
-# is experiment.launch.py's default. See protocols/phase_test_protocols.md's
+# is experiment.launch.py's default. See docs/protocols/phase_test_protocols.md's
 # "Six-Corner Maze" section for the evidence. (Before 2026-09-15 this
 # script was unreliable because Gazebo was silently loading an empty
 # world; that is fixed.)
@@ -174,7 +174,7 @@ for (( trial_num=1; trial_num<=TRIALS; trial_num++ )); do
     # a real settle pause before the next dispatches, ending in IDLE.
     # Verified live end-to-end (7/7 hops clean, 226s). So this script just
     # sends HOME and waits for IDLE -- one mechanism, exercised the same
-    # way a real session would. See protocols/phase_test_protocols.md's
+    # way a real session would. See docs/protocols/phase_test_protocols.md's
     # "Inter-trial reset reliability" section.
     echo "=== Returning to START via coordinator HOME (multi-hop w/ settling) ==="
     RESET_OFFSET=$(dexec "wc -l < ${WS_HOST}/six_corner_experiment.log" 2>/dev/null || echo 0)

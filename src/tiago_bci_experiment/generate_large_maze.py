@@ -21,7 +21,7 @@ RES = 0.05
 # gradient in place). 2.6m half-width (1.3m) leaves >=0.275m clearance
 # even at an ~0.85-1.0m deviation, which the earlier 1.8m width (0.9m
 # half-width) structurally could not. See the large-maze navigation-
-# timeout section in protocols/phase_test_protocols.md for the full
+# timeout section in docs/protocols/phase_test_protocols.md for the full
 # investigation this number comes from.
 CORRIDOR_W = 2.6
 ORIGIN = [-3.0, -15.0, 0.0]
@@ -94,7 +94,7 @@ def main():
     # clips that notch while rounding the corner hits a hard, gradient-free
     # lethal edge with no warning -- confirmed root cause of the large-maze
     # navigation-timeout "No valid trajectories" / "Collision Ahead" wedging
-    # at L2 (see protocols/phase_test_protocols.md, large maze section).
+    # at L2 (see docs/protocols/phase_test_protocols.md, large maze section).
     # Fix: explicitly fill a generous square pocket at every vertex shared by
     # two segments so the notch can never appear, regardless of turn angle.
     # TURN_MARGIN must clear the robot's actual footprint radius (confirmed
@@ -126,7 +126,7 @@ def main():
     # source in this stack instead of a gradient-free hard wall. See
     # bake_inflation_gradient()'s docstring in mask_generator.py and the
     # 2026-09-02 reliability-sweep root-cause writeup in
-    # protocols/phase_test_protocols.md for the full story.
+    # docs/protocols/phase_test_protocols.md for the full story.
     final_mask_arr = np.array(mask_img)
     final_mask_arr = bake_inflation_gradient(final_mask_arr, RES, gradient_width_m=0.55)
     mask_img = Image.fromarray(final_mask_arr)

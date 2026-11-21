@@ -5,7 +5,7 @@ wall-course six-corner diagnostic environment, from the wall geometry in
 the user-supplied
 container_setup/gazebo_worlds/tiago_wall_course_sixcorner.world.
 
-PURPOSE (see protocols/phase_test_protocols.md, "Wall-Course diagnostic
+PURPOSE (see docs/protocols/phase_test_protocols.md, "Wall-Course diagnostic
 environment"): this is deliberately NOT a replacement for the project's
 real end-goal maze (six_corner_maze_map, a purely virtual/mask-enforced
 corridor -- the whole point of this project is validating that a virtual

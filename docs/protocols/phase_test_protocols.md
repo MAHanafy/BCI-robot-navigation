@@ -6,7 +6,7 @@ This document provides exact, reproducible execution steps for each phase of the
 > The latest results are in the "Six-Corner Maze" section near the end: 15/15
 > clean trials, wrong-turn recovery at all 6 corners, 3/3 back-to-back
 > session, and the hardware topology rehearsed in sim.
-> - Hardware procedure: `tiago_bci_experiment/container_setup/hardware/README.md`
+> - Hardware procedure: `docs/robot_runbook.md`
 > - Running sim sessions: `protocols/how_to_run_a_demo_session.md`
 > - Summary for the supervisor: `../docs/supervisor_status_report/TIAGo_Status_Report.md`
 >
@@ -1809,7 +1809,7 @@ be viable using `HOME` between trials.
 ### Hardware topology rehearsed in sim; keepout-bypass bug found and gated (2026-09-23)
 
 The hardware plan runs navigation on the lab machine and leaves the robot
-untouched (see `container_setup/hardware/README.md`). That topology was
+untouched (see `docs/robot_runbook.md`). That topology was
 rehearsed end to end. Gazebo ran with `navigation:=False`, standing in for
 the robot with drivers, controller, laser, twist_mux and TF only. Everything
 else came from the new `launch/hardware_nav.launch.py`: the same
@@ -2253,7 +2253,7 @@ Backups: `hardware_checks/*.bak_before_backout`.
 
 Decision for G7/G8: OpenBCI Cyton + Daisy (16 ch, 125 Hz), gel cap, left/right hand
 motor imagery, 3 subjects (IRB in place). New `tiago_bci_experiment/bci/mi_bci.py`
-(see `bci/README.md`): BrainFlow acquisition (installed in the container only),
+(see `docs/eeg_bci_guide.md`): BrainFlow acquisition (installed in the container only),
 cue paradigm (fixation 2 s, arrow + imagery 4 s, rest 1.5-2.5 s), 8-30 Hz band-pass,
 window 0.5-3.5 s after the cue, CSP (3 pairs) + shrinkage LDA, publishes
 `/bci_decision` JSON like the keyboard terminal. Modes: check, calibrate, train,
@@ -2482,3 +2482,346 @@ all came up with the right parameters and ran without errors.
   START -> straight back to START; between C2 and C3 -> C2, C1, START; in a dead end -> that
   corner first). Unknown pose -> the old full route. `test_return_route.py` 7/7; all other unit
   tests still pass. Robot check pending (an early CANCEL, then `h`).
+
+## Robot session 2026-11-20 evening (PILOT): refreshed map, strict localizer, slide on the last return leg
+
+Map `hardware_room_v2_1120` (refresh with the room still, continued from the 8 Nov pose graph;
+same frame: 74% / 94% of the old walls within 10 / 25 cm). Recordings
+`hardware_checks/bags/session_20261120_{185937,191234,193435}_PILOT`. No participants. Nothing on
+the robot was changed (no modules stopped, nothing published to its own topics).
+
+1. **After the map drive the robot was parked near C1, not on START** (laser match best near C1,
+   facing -155 deg). The operator drove it back; re-seeded, 92%.
+2. **Default localizer, first return:** the guard cancelled it on purpose. Driving toward START the
+   laser faces the net and the desk end: 300-440 of ~500 readings on clutter, 80-110 on mapped
+   walls, readings through walls 30 -> 120, alignment 22-39%. Standing on START afterwards: 26-28%;
+   during a slow turn it varied 45-69% with heading (wrong heading estimate). Nobody was at the desk.
+3. **Seeding needs the robot exactly on the X:** one check failed because the robot was ~0.6 m
+   ahead and 0.15 m left of START while the seed said START. Moved by the operator: 90%.
+4. **Strict localizer profile** (`hardware_nav.launch.py localizer_profile:=strict`, now the
+   default; `localizer_profile:=default` restores slam_toolbox's values in brackets): loop search
+   space 2 m (8) and max distance 2 m (3), loop match response 0.5 / 0.6 (0.35 / 0.45), correlation
+   window 0.4 m (0.5), distance / angle variance penalty 1.0 / 2.0 (0.5 / 1.0). Aim: refuse large
+   jumps, keep small fixes.
+   - Round 1: trial 135 s, return 174 s, no guard stop, no held departure, no recovery; alignment
+     median 85%, 10th percentile 61%. **But** the robot stopped ~0.3 m past the X (operator photo)
+     while believing it was 0.08 m from START; alignment there 40%.
+   - The photo showed the START end is a **mesh net** with desks behind it, so `min_laser_range
+     1.2` (`localizer_min_range`, default 1.2) was added to ignore the net close by.
+   - Round 2: trial 132 s, return 170 s, no guard stop, no held departure, 1 recovery; alignment
+     median 86%, minimum 35%. At START afterwards: 57%, believed **0.19 m past START toward C1**.
+     Scoring the live scan with readings under 1.2 m left out gave the same 55%: the bad readings
+     come from farther away, so the near-net idea did not explain it.
+5. **Cause found:** the operator's photos put the robot ~0.3 m **short** of the X (net side),
+   heading ~10 deg off, so the estimate was ~0.5 m wrong **along** the corridor; across it was
+   within ~0.1 m (no drift seen). The guard log shows where: on every leg up to C1, ~400 readings
+   matched walls and alignment was 85-95%; on the last leg C1 -> START (5.5 m, driving toward the
+   net) only 6-100 matched while 400+ hit clutter, alignment 35-76%. With almost nothing to match,
+   the estimate slid along the corridor and Nav2 stopped where it *believed* START was. Facing C1
+   again at START, the view is good, but the error is bigger than the strict localizer's 0.4 m
+   window, so it never corrects itself.
+6. **Fix: `container_setup/hardware/relocalize_here.py`.** Searches poses around the current
+   estimate (+-0.8 m along the heading, +-0.3 m across, +-15 deg), scores each with the
+   clutter-robust score, and with `--apply` re-seeds our localizer only if the best pose scores
+   >= 80% and beats the current one by >= 15 points (nothing is sent if the current pose is
+   already >= 75%; exit 1 = no confident pose, operator puts the robot on the X). Live, robot
+   stationary at START: current 58% -> best 96% at -0.35 m along / -0.10 m left / -1 deg; after
+   `--apply` our localizer settled at 82% (`READ: localized well`), believed 0.37 m short of the X,
+   0.09 m right, -10.6 deg, consistent with the photo. Run time ~2 s.
+- Open: (a) drive the robot from there onto the X with the corrected estimate (`h` again) and check
+  it stops on the mark; (b) run `relocalize_here.py --apply` automatically after every return,
+  then a short hop onto START when it moved the estimate; (c) `clean_trials.sh 5` after that.
+  Until (b) is in, the operator runs it by hand after each return (checklist updated).
+
+## Robot laser stopped after a Wi-Fi stall (2026-11-20, 19:50)
+
+Robot parked near START, no motion commanded. Bridge counters (`hw_nav.log`, every 10 s): at 19:50
+the link stalled ~17 s (1.5 s of robot time in one 10 s window, then an 18 s burst). Odometry, TF
+and keyboard `cmd_vel` recovered; **laser scans never did** (counter frozen at 14913). This machine's
+Wi-Fi never disconnected (no journal events; -69 dBm, 2.4 GHz channel 1, legacy 24/54 Mbit/s,
+33 failed transmissions). The departure gate refused the next hop ("0 alignment readings in 2 s");
+the guard went silent instead of warning.
+- Our bridge reads `/scan_raw` best-effort, so it cannot make the robot's laser writer wait.
+- Restarting only our side (fresh bridge, fresh discovery): odometry at once, **0 scans** ->
+  the robot's own laser stream stopped. Same pattern as the earlier laser loss after a Wi-Fi stall;
+  a robot restart fixed it then.
+- Robot restarted (20:15): laser back, 90% at START (0.01 m), `relocalize_here.py`: already fine.
+  The host never missed a beacon from the hotspot during the 85 min connection, so the radio stayed
+  up and the robot itself stopped sending for ~17 s; likely a robot-side freeze that also ended the
+  laser driver (unconfirmed: the robot's kernel log was lost in the restart).
+- Fix: `localization_guard.py --stale 2.0` (default): no scan for 2 s -> CANCEL while driving
+  (repeats every 5 s), `NO LASER` warning every 5 s otherwise. Tested on isolated test topics:
+  warning while idle, CANCEL ~2 s after the scans stopped once the state was a driving state.
+  Before this, a laser loss while driving produced no CANCEL (only the next departure was held).
+- Still to do: keep the workstation closer to the robot or improve the link (-69 dBm).
+- `clean_trials.sh` now runs `relocalize_here.py --apply` after each return (column `at_start`:
+  `fine` / `reseeded` = clean, `LOST` = fail). Robot left wherever it stops; no extra hop onto the X
+  (operator: a small offset is fine as long as the robot knows where it is). Live check at START: `fine`.
+
+## clean_trials.sh, first attempt (2026-11-20, ~20:40)
+
+- Script bug: `count()` printed "0" twice when a log had no match (`grep -c` prints 0 and exits 1,
+  then `|| echo 0`), the arithmetic failed after round 1 and the script printed a false
+  "PASS: 0 clean trials". Fixed (`count()` and the recovery counter), and PASS now requires all N
+  rounds to have run.
+- Round 1 itself (graded from the logs): TRIAL_COMPLETE, HOME_REACHED, 0 guard stops, 0 held, 0
+  recoveries, alignment while driving min 41% / p10 66% / median 86%; operator saw no drift.
+- At START after the return: 58%. `relocalize_here.py --apply` re-seeded at 97%: 0.65 m along the
+  corridor (real: robot ~0.2 m short of the X, tilted, per operator photo) **and 0.25 m sideways,
+  which was not real** (operator: centred). Scoring the same scan across sideways offsets: 93-97%
+  from 0.34 m right to 0.05 m left, i.e. facing C1 at START the laser barely constrains sideways
+  position, and the tool chose a 1-2 point gain. Re-seeded by hand: along-corridor estimate kept,
+  sideways 0 (operator), settled at 0.23 m short, 0.07 m off centre, +12 deg, 91%.
+- Fix: `relocalize_here.py` now scores 80 candidates and, among those within `--tie` (2) points of
+  the best, takes the smallest correction (distance + 0.02 m per degree), so it only moves the
+  estimate where the laser pins it down. Not yet replayed against round 1's scan.
+
+## clean_trials.sh, second attempt, and offline replay of the failure (2026-11-20, ~20:30-21:00)
+
+- `clean_trials.sh 4`, round 1: TRIAL_COMPLETE, then the return was cancelled by the guard (15/20
+  scans below 50% over 4 s, alignment down to 18%), `at_start` LOST -> FAIL, 0 clean in a row.
+- Timeline (wall odometry from `/mobile_base_controller/odom`, commands from `/lab/cmd_vel`): at GOAL a
+  clean 183 deg turn in place at 0.30 rad/s (alignment 83-97% throughout), 1 s settle, then the hop
+  toward C6 starts at 0.25 m/s. ~1.1 s later our localizer's map->odom jumped 2.1 m / -21 deg, then
+  +2.3 m / +20 deg, then 1.6 m / +12 deg within ~1 s; alignment 88-94% -> 18-33%. Only after the
+  jump did Nav2's controller swing (turn commands -0.38..+0.19..-0.60 rad/s, an extra ~48 deg).
+- **Not wheel slip:** wheel odometry continuous (no steps, stamps monotonic); every restart from a
+  stop in both rounds reached half the commanded speed in 0.17-0.42 s; no "commanded but wheels
+  still" episode > 0.3 s. (Operator reports hiccups when driving by keyboard; likely the base's 0.5 s
+  command timeout vs keyboard auto-repeat delay -- untested, irrelevant to Nav2's 20 Hz commands.)
+- **Offline replay tool** `hardware_checks/replay/run_replay_slam.sh` (+ `replay_slam.py`): replays a
+  recorded window through a fresh slam_toolbox localizer with the live parameters (+ overrides) on a
+  private loopback domain and scores every 3rd scan like the guard. Failed round (1795224993-175):
+  | settings | jump after GOAL | alignment after the turn |
+  |---|---|---|
+  | live (strict) | yes (align 87 -> 20%) | 20-34% |
+  | + `do_loop_closing: false` | 2.3 m / -21 deg, 2.3 m / +20 deg | 21-35% |
+  | + `link_match_minimum_response_fine: 0.4` | 2.1 m / -21 deg, 2.3 m / +20 deg | 20-38% |
+  The failure reproduces offline; loop closure and the link threshold are not the cause. Next: find
+  what in the scans/TF at that moment drives it, using the replay.
+
+## Root cause candidate: the robot sticks / slips on the floor mat (2026-11-20, ~21:15, offline)
+
+Operator: when driving by keyboard the robot often "hiccups" when moving again after a stop; it
+frees itself after some pushing and leaves its line slightly. Checked in the recording by
+matching each laser scan against the one 0.4 s earlier (map-free, wheel-free estimate of the real
+motion; `scan_vs_wheels` check, scratch script) and comparing with wheel odometry:
+- **Turns in place agree** (GOAL 183 deg turn: wheels +182, laser +184, within 1 deg throughout).
+- **Starting off after a stop or a turn often does not:** failed round, first 2 s after leaving GOAL:
+  wheels -17 deg / +0.45 m, laser **+44 deg / ~0.1 m** -> the localizer's 2.1 m / 21 deg jump ~1 s
+  later. Clean round's return: the same 7-20 deg disagreements at the start of hops 1, 5, 6, 7 and
+  during the final turn at START (wheels -90 deg, laser ~-25 deg).
+- **Failed round, trial start at START: stuck ~18 s.** Wheels report 0.25 m/s and -0.35 rad/s
+  (a 0.7 m circle, -465 deg in total) while the laser shows the robot standing still; then it got
+  free. The localizer coped (alignment 90-94% throughout: rich view at START).
+- So: wheel odometry is unreliable at starts on this mat. Where the laser sees many walls the
+  localizer overrides it; facing the open space after GOAL (only ~330/572 beams return, most 8-9 m)
+  a 60 deg odometry error exceeds slam_toolbox's +-20 deg coarse angle search -> wrong match -> jump.
+  The along-corridor "slide" on the last leg into START fits the same mechanism.
+- The strict profile (higher odometry variance penalties, smaller search window) pushes the wrong
+  way. Next: replay with a wider angle/space search; consider gentler starts (acceleration limits on
+  our Nav2 side) so the base slips less. Nothing on the robot needs changing.
+- Replays with a wider search (coarse angle +-60 deg; + correlation window 1.0 m; + default
+  variance penalties) did **worse** (alignment < 50% for 19-20% of scans vs 7.5%): more freedom ->
+  more wrong matches in clutter. Not a localizer-tuning problem.
+- **Gentle starts** (lab Nav2 only, set live and in `hardware_nav.launch.py`): velocity smoother
+  `max_accel` [2.5, 0, 3.2] -> [0.3, 0, 0.8], `max_decel` -> [-0.5, 0, -1.2]; DWB `acc_lim_x` 0.3,
+  `acc_lim_theta` 0.8, `decel_lim_x` -0.5, `decel_lim_theta` -1.2; spin behaviour
+  `rotational_acc_lim` 0.8. Was 0 -> full speed in 0.1-0.2 s; now ~0.8 s. To verify on the robot:
+  scan-vs-wheel disagreement at starts should drop.
+
+## Second robot link failure (2026-11-20, 21:06)
+
+Robot standing still. 21:06:45 the robot data rate fell, 21:07:35 nothing arrived at all (bridge
+counters frozen), ping through the hotspot 270-410 ms; ~600 pkt/s each way still on the Wi-Fi. Our
+side stopped -> 6 pkt/s, ping 5 ms (the flood needs our bridge connected). Restart of our side at
+21:11 worked (data, 91% at START) but with ~500 pkt/s each way and ping 330-490 ms (was ~8 ms at G0).
+Three further restarts (21:14-21:25; one with the bridge's robot `/tf` reader switched to
+BEST_EFFORT, then reverted) received **no robot data at all** while ~500 small packets/s flowed
+each way and ping rose to 300-600 ms. Not caused by the edit (the original bridge also failed).
+Conclusion: the robot's network side gets into a bad state (cf. 19:50 laser loss); a robot restart
+cleared it last time. Open: why the hotspot link degrades in the evening (signal -65 dBm, 2.4 GHz
+channel 1, legacy 18-54 Mbit/s); whether the reliable `/tf` reader (~314 msg/s ACKed over Wi-Fi)
+contributes -- to test once the robot is healthy, measuring ping and packet rates both ways.
+- **Found (21:30): a leftover process of mine on the robot's domain 42** -- a read-only `ros2 topic
+  list` started ~19:55 with a broken DDS config during the laser investigation. Stopping the
+  command on the host left it running inside the container for 92 min, a second participant on the
+  robot's network besides lab_bridge (breaks our own isolation rule). Killed (`kill -9`); no other
+  domain-42 process of ours. Rule from now: after any robot-domain check, verify inside the
+  container that no domain-42 process is left (`/proc/*/environ` ROS_DOMAIN_ID=42).
+- After the robot restart and the kill: session up, 92% at START. But the link is very poor:
+  ping 1.1-3.9 s with our session running (5 ms without it), laser 68/150 scans in 10 s, odometry
+  207/500, extra delay median 0.1-0.3 s, up to 3.2 s. Not fit for autonomous driving tonight.
+  The gentle-start test is postponed. Tomorrow: check the link first (ping < 50 ms and >= 140
+  scans/10 s with the session running) before any trial.
+- **Cause of the poor link: a Bluetooth speaker connected to the workstation.** Its Wi-Fi and
+  Bluetooth are one chip (Intel BE200, PCI 82:00.0 + USB 8087:0036) sharing the 2.4 GHz radio with
+  the robot's hotspot (channel 1). Speaker connected: 68/150 scans and 207/500 odometry messages in
+  10 s, extra delay up to 3.2 s, ping 1-3.9 s. Disconnected (21:45), same session: **150/150 scans,
+  502/500 odometry, extra delay <= 0.14 s**, ping 90-190 ms. Checklist: no Bluetooth audio on the
+  workstation during robot sessions. Possibly also behind the 19:50 and 21:06 stalls (connect time
+  unknown).
+
+## clean_trials.sh, third attempt (2026-11-20, ~21:50-22:00; speaker off, gentle starts)
+
+- Round 1: **clean** (TRIAL_COMPLETE, HOME_REACHED, 0 guard / 0 held / 0 recoveries, min alignment
+  40%, `at_start` reseeded; operator: no drift).
+- Round 2: **FAIL, caused by me**: while the script waited at the drift question I checked the pose
+  at START (60-64%, a pose 0.10 m ahead scored 96%) and ran `relocalize_here.py --apply` just as
+  the operator answered and round 2 started; the re-seed assumes a stationary robot, so the seed
+  was wrong, alignment fell to 39%, guard CANCEL 15 s in, then the return was held and cancelled.
+  Rule: never touch the localizer while clean_trials.sh (or any run) is active.
+- **Gentle starts did not reduce slip.** Scan-vs-wheel check on round 1: 40 intervals disagree by
+  > 3 deg / 5 cm, 23 by >= 10 deg, worst 20 deg; total heading over the round: wheels +63 deg, laser
+  +348 deg. Round A (before): similar counts and a 287 deg total gap. The worst cases are turns in
+  place where the wheels report turning and the base barely rotates (e.g. the last turn at START).
+- Next (offline first): laser odometry (scan-to-scan) as the motion source between map matches
+  instead of wheel odometry; validate with `run_replay_slam.sh` on tonight's recordings (both failed
+  windows and the clean rounds) before robot time.
+
+## Laser odometry replaces wheel odometry on the robot (2026-11-20, ~22:15)
+
+- **Why it worked on 8 Nov:** the same scan-vs-wheel check on the G5 recording (52 min) finds
+  >= 10 deg wheel/laser disagreements **0.9 per minute**; tonight 3.3/min (clean round) and 6.9/min
+  (failed round). Since 19 Nov the robot turns in place before every return hop (added after the
+  tape crossing), the room near START is busier, and the new departure gate/guard stop runs that
+  G5 would have continued. Slip was always there; now it happens 4-8x more often and the laser has
+  less to correct it with.
+- **Laser odometry** (`container_setup/hardware/laser_odom.py` + `laser_odom_node.py`): ICP of each
+  scan against a keyframe (new keyframe after 0.15 m / 8 deg), best of three starting guesses (wheel
+  motion, constant velocity, no motion), wheels only when the fit is poor (< 30% inliers); between
+  scans the pose is carried forward with the wheel increments. Offline: in the 18 s "stuck" window it
+  stays within 2 cm / 1 deg of zero (wheels: -468 deg); GOAL window +201 deg vs brute-force +198
+  (wheels +135); over whole rounds it drifts ~12 deg vs 60-185 deg for the wheels.
+- **Replays with laser odometry** (`LASER_ODOM=... run_replay_slam.sh`):
+  | window | odometry | jumps > 0.3 m / 5 deg | alignment min / p10 / median | at the end |
+  |---|---|---|---|---|
+  | failed round (GOAL jump) | wheels | 11 (2.3 m / 21 deg) | 17 / 64 / 86% | 31-34% |
+  | failed round | **laser** | **1 (0.4 m)** | **57 / 71 / 88%** | 84-87% |
+  | clean round that slid into START | wheels | 4 (2.0 m / 16 deg) | 41 / 65 / 87% | 52-67% at START |
+  | same | **laser** | **1 (0.27 m)** | 36 / 68 / 87% | **72-83% at START** |
+- **Live** (`hardware_nav.launch.py odom_source:=laser`, default on the robot; `odom_source:=wheels`
+  reverts): `lab_bridge.py --drop-wheel-odom-tf` stops relaying the robot's odom->base_footprint; the
+  lab clock still follows all robot TF. First start: 150 scans/10 s, <= 4 ms per scan, 0 poor fits,
+  pose steady at 0 while still; 96% at START. Then `clean_trials.sh 5` (session_20261120_221429_PILOT).
+
+## clean_trials.sh with laser odometry (2026-11-20, 22:15-23:00)
+
+- Run 1, round 1: **clean** (0 guard / 0 held / 0 recoveries; return arrived 0.11 m short of the X).
+  Round 2: never left START: the automatic re-seed after the return moved a good estimate 0.53 m
+  to "0.42 m past the X", inside the trimmed START end (robot edge on the keepout) -> planner
+  "failed to create plan" x14 -> ABORTED. Operator photo: robot ~0.2-0.25 m short of the X, centred.
+  -> `clean_trials.sh` no longer re-seeds; it checks the pose read-only (`at_start` = ok_NN% if >= 60%,
+  else LOST). Checklist "Between trials" changed to match.
+- Run 2, round 1: FAIL 2 s into the trial: **4.2 s with no robot data** (laser 4.2 s, odometry 3.4 s;
+  bridge counters drop together) as the robot started moving; the guard's new no-laser rule sent
+  CANCEL (correct: driving blind). Speaker off, signal -66 dBm.
+- **Wi-Fi gaps are new since G5.** Laser gaps >= 1 s / >= 2 s / longest: 8 Nov G5 (52 min) 0 / 0 /
+  0.5 s; tonight 20:17 (27 min) 1 / 0 / 1.6 s; 21:33 with the speaker (11 min) 12 / 4 / 3.3 s; 22:14
+  (15 min) 1 / 1 / 4.2 s.
+- Operator: driving onto the X by keyboard, the robot "hung up a moment, then started moving,
+  jiggling" (the mat stickiness, seen directly).
+
+## Pause and resume on Wi-Fi gaps (2026-11-20, ~23:15, no robot motion)
+
+- Guard: no laser scan for 2 s while driving -> **PAUSE** (was CANCEL). Coordinator `pause_and_resume()`:
+  cancels the running leg (robot stops), keeps the trial state, and re-sends the same leg through the
+  departure gate once alignment is good (median >= 60% over 2 s), waiting up to `pause_hold_sec`
+  (15 s), else ABORTED "not trusted". A turn in place is redone from wherever the robot is. Poor
+  alignment while data is flowing still CANCELs as before. `clean_trials.sh`: column `paused`;
+  only CANCELs count as guard stops.
+- `hardware_checks/test_pause_resume.py` 15/15; departure gate, return spin, return route and
+  decision-callback tests still pass.
+
+## clean_trials.sh with laser odometry + pause (2026-11-20, 22:37-23:30): 3 clean in a row
+
+| round | trial | return | guard | paused | min align | at START | verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | complete | home | 0 | 0 | 42% | 63% | clean (no drift) |
+| 2 | complete | home | 0 | 0 | 40% | 84% | clean (no drift) |
+| 3 | complete | home | 0 | 0 | 21% | 66% | clean (no drift) |
+| 4 | aborted 14 s in | aborted | 2 CANCEL | 0 | 23% | 47% | FAIL |
+
+- Best result so far (3 clean in a row; no data gaps, laser odometry 0 poor fits). Round 4 started
+  from a mediocre START estimate (63-66%, just above the 60% departure gate); 2 s after leaving,
+  alignment fell to 23-48% and never recovered (guard CANCEL at 14 s, again on the return turn).
+- Every return's last leg (C1 -> START, facing the net) sees 400-510 clutter readings and 15-50 on
+  walls; the estimate arrives at START at 62-81% depending on the run. A seed on the X gives 89-93%.
+- Procedure change: after each return, START check >= 80% go on; 60-79% the operator drives the
+  robot onto the X and `clean_trials.sh` re-seeds (`at_start` = reset_NN%, still clean if it reads
+  "localized well"); < 60% FAIL. Checklist "Between trials" updated to match.
+
+
+### clean_trials.sh after the robot restart: round 1 lost at the START turn; back-up last leg (2026-11-20/21, 23:45-00:50)
+
+- Fresh stack after a robot restart (seeded 90%, 5 cm from the X, laser odometry 0 poor fits).
+- Round 1 (session_20261120_234531_PILOT): the trial and 6 of 7 return hops were clean. Last hop C1 -> START
+  drove forward toward the net (clutter rose from 78 to ~490 of ~530 readings), alignment stayed 55-88%,
+  the robot reached START, then started the 180 deg turn to face C1. Mid-turn slam_toolbox made one
+  correction of 0.26 m / 21 deg (map->odom, the first update in 21 s); alignment fell 78% -> 15% in 1 s and the
+  guard cancelled. `at_start` LOST_27%.
+- Offline replays of the same window (4 runs each, deterministic): no 21 deg jump (one 0.16 m / 2 deg update,
+  min alignment 39%), so the live jump is an intermittent bad match. Freezing localizer corrections while
+  the view is >= 75% clutter (`FREEZE=75,55` in replay_slam.py) gave min 30%: not adopted.
+- Change: **the last return hop backs up into START** (`return_backup_last`, coordinator; on for the robot in
+  experiment.launch.py). At C1 the robot turns to the START heading, then a Nav2 BackUp of the along-track
+  distance at 0.12 m/s; laser keeps the C1-ward view (the 90%+ view), no turn on the X. Unit test
+  `hardware_checks/test_backup_start.py` PASS (17 checks); other coordinator tests PASS.
+- First live try (session_20261121_001759_PILOT, round 1): trial clean, turn at C1 to the START heading clean
+  (-97 deg), alignment during the reverse 64-91% (the corridor view works). Nav2 BackUp (open loop, no
+  steering) veered: heading 2.4 -> 11.2 deg off, side -0.17 -> +0.24 m after 2.1 m, then "Collision Ahead"
+  (footprint projected into the keepout tape 0.57 m beside the line) -> aborted 3.4 m short of START.
+  Replaced by a reverse steered by the coordinator (`reverse_step`, 10 Hz, wanted heading atan(1.5 x side)
+  <= 15 deg, |w| <= 0.3, ramp 0.3 m/s^2, slows in the last 0.2 m; aborts at 0.25 m beside the line).
+  `test_backup_start.py` now simulates a base veering 0.08 rad/s: max 0.17 m off the line, ends 0.05 m off.
+  23 checks PASS; other coordinator tests PASS.
+
+### clean_trials.sh with the steered reverse into START (2026-11-21, 00:38-01:13): 4 clean in a row
+
+| round | return | guard | min align | at_start | reverse end (along / beside / heading) |
+|---|---|---|---|---|---|
+| 1 | HOME_REACHED | 0 | 41% | ok_90% | +0.02 m / +0.02 m / -0.3 deg |
+| 2 | HOME_REACHED | 0 | 37% | ok_92% | +0.03 / +0.01 / 0.0 |
+| 3 | HOME_REACHED | 0 | 48% | ok_92% | +0.03 / -0.02 / +2.5 |
+| 4 | HOME_REACHED | 0 | 41% | ok_95% | +0.02 / -0.00 / +0.7 |
+| 5 | ABORTED (C6 -> C5 hop) | 1 | 39% | not_home | - |
+
+- The steered reverse fixed the START end: the robot corrected 0.19 m -> 0 within 1 m and stayed within
+  0.05 m of the line; START checks 90-95% (were 62-84% driving forward). No operator resets needed.
+- Round 5: right after the 178 deg turn at GOAL, slam_toolbox's first update in 11 s moved map->odom by
+  21 deg (alignment 97% -> 48%, "through walls" 17 -> 134 readings); the gate held the C5 hop and the guard
+  cancelled at 42%. Same signature as the START-turn failure (21 deg, first update after a long turn), i.e.
+  the edge of the default coarse angle search (+-0.349 rad). Replays of the window again did not reproduce it.
+- Fix: strict profile sets `coarse_search_angle_offset` 0.105 rad (+-6 deg). Full replay of round 4: default
+  min 39 / p10 69 / median 85%, 4 jumps; narrow min 38 / p10 72 / median 86%, 3 jumps; same final pose on START.
+
+### Automatic pose recovery (2026-11-21, built during the 01:28 run; deployed after it)
+
+- Learning point from round 5: the robot was lost (43%, estimate 1.5 m / 20 deg off after the GOAL-turn jump),
+  but a search around the estimate (`relocalize_here.py --along 2.5 --across 1.5 --yaw 30`) found the true pose
+  at 90-91% twice in a row; after re-seeding, HOME drove back perfectly (156 s, reversed onto the X: +0.03 m,
+  +0.01 m, -0.5 deg; operator photo confirmed).
+- Built: guard sends PAUSE (not CANCEL) on alignment trips and only while the robot moves (wheel odometry);
+  coordinator `auto_relocalize`: held/paused with median alignment < 55% -> runs the search (robot still,
+  no hold timeout while it runs, 120 s cap), re-seeds only if >= 85%, >= 25 points better and unambiguous
+  (`--unique 8`: no pose > 0.4 m / 8 deg away within 8 points), then judges the new pose fresh. Max 2 per trial.
+- clean_trials.sh: columns guard (alignment trips) and reloc; verdict `recovered` for rounds that tripped or
+  re-localized but completed and got home (counts toward PASS).
+- Tests: test_auto_relocalize.py 15 checks PASS; all other coordinator tests PASS.
+
+### clean_trials.sh 5 AUTO: PASS (2026-11-21, 01:40-02:20, session_20261121_013446_PILOT)
+
+All fixes live: laser odometry, steered reverse into START, angle search +-6 deg, guard PAUSE-while-moving,
+automatic pose recovery. Run without prompts (`AUTO=1`).
+
+| round | return | guard | paused | held | reloc | min align | at_start | closest to tape (centre / edge) | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | HOME_REACHED | 0 | 0 | 0 | 0 | 35% | 93% | 0.38 / 0.10 m | clean |
+| 2 | HOME_REACHED | 0 | 0 | 0 | 0 | 38% | 91% | 0.40 / 0.12 m | clean |
+| 3 | HOME_REACHED | 0 | 0 | 0 | 0 | 39% | 96% | 0.62 / 0.34 m | clean |
+| 4 | HOME_REACHED | 0 | 0 | 0 | 0 | 38% | 95% | 0.46 / 0.18 m | clean |
+| 5 | HOME_REACHED | 0 | 0 | 0 | 0 | 40% | 95% | 0.63 / 0.35 m | clean |
+
+- First PASS of the 5-round check since the 8 Nov baseline. No recoveries were needed (recovery layer untested
+  live). START checks 91-96%. Rounds 1-2 came closest to the tape (edge 0.10-0.12 m, by the robot's own
+  estimate); the earlier rounds tonight were 0.49 m+ centre.

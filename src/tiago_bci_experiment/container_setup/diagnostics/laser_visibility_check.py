@@ -19,7 +19,7 @@ nothing there, which is exactly the condition that caused this project's
 worst failure: a world-file bug silently loaded an EMPTY Gazebo world,
 626 of 666 beams read `inf`, AMCL diverged to total loss, and every
 "reliability" conclusion drawn during that period had to be thrown out
-(see protocols/phase_test_protocols.md's 2026-09-15 CORRECTION).
+(see docs/protocols/phase_test_protocols.md's 2026-09-15 CORRECTION).
 
 That bug was caught by counting inf beams. This script makes that same
 count a deliberate pre-flight check instead of an accident.

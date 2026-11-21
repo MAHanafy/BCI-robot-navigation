@@ -11,9 +11,10 @@ mask**, a map layer that marks everything outside the corridor as forbidden.
 is driven by an unreliable decision source such as a BCI?
 
 **Target:** IEEE SoutheastCon 2027 (deadline 30 Dec 2026), a three-participant
-feasibility study. The paper draft is in [`docs/paper/`](docs/paper/).
+feasibility study. The paper is now edited on Overleaf; the copy in [`docs/paper/`](docs/paper/)
+is an older draft (references and literature reports there are still current).
 
-**Last updated:** 9 Nov 2026.
+**Last updated:** 20 Nov 2026.
 
 **MIRepNet simulations on `mourad-branch`:** see
 [README_MIRepNet.md](README_MIRepNet.md) for requirements, file-picker launchers,
@@ -50,17 +51,24 @@ next, riskier one.
 | G4 | Is the keepout mask loaded and aligned before anything moves? | 🟡 Mostly (one refusal test still to repeat) |
 | G5 | Does the virtual corridor keep the robot inside the tape? | ✅ **10/10 trials, 0 boundary crossings, closest approach 0.41 m** |
 | G6 | Does the full experiment work with a human pressing LEFT/RIGHT on a keyboard? | ✅ **3/3 trials** |
-| G7 | Does EEG output work as the decision input (offline / pilot)? | ▶️ **In progress**: pipeline built and tested on synthetic data, real headset next |
+| G7 | Does EEG output work as the decision input (offline / pilot)? | ▶️ **In progress**: decoder laptop → SSH tunnel → bridge → coordinator chain passes with the real MIRepNet decoder on synthetic EEG; live pilot with a headset next |
 | G8 | Can participants drive it with live EEG? | ⏳ Planned: 3 participants (IRB in place) |
+
+**Since G5/G6 (19–20 Nov pilots):** in a busy room, localization near START proved
+unreliable; on 19 Nov one pilot run touched the tape. Added since: a faster
+laser-alignment guard, a departure gate, slower turns in place, a stricter localizer,
+same-frame map refreshes and a re-localization step at START after each return.
+Agreed rule: **5 clean trials in a row** (`hardware_checks/clean_trials.sh 5`) on the
+day before any participant runs. Details: the 19–20 Nov entries in the test log.
 
 **Next milestones**
 
-1. Week of 9 Nov: first recording with the real OpenBCI headset (signal check, calibration, screen test).
-2. Week of 16 Nov: pilot on the robot with a team member.
-3. 30 Nov – 13 Dec: three participant sessions.
-4. By ~20 Dec: results, figures and paper submitted.
+1. Now: confirm the re-localization at START on the robot, then pass `clean_trials.sh 5`.
+2. Live pilot with a team member wearing the headset (calibration, screen test, 2–3 robot trials).
+3. Three participant sessions, once a day's 5-clean-trials check has passed.
+4. By ~20 Dec: results, figures and paper submitted (deadline 30 Dec).
 
-Full history of every test, failure and fix: [`src/protocols/phase_test_protocols.md`](src/protocols/phase_test_protocols.md).
+Full history of every test, failure and fix: [`docs/protocols/phase_test_protocols.md`](docs/protocols/phase_test_protocols.md).
 
 ---
 
@@ -105,23 +113,26 @@ START.
 
 ```text
 tiago_ws/                          ← this repository (a ROS 2 workspace)
-├── README.md                      ← you are here
+├── README.md                      ← you are here (project overview, status, how to run)
+├── docs/                          ← ★ ALL documentation (index: docs/README.md)
+│   ├── robot_runbook.md           ← running on the real robot, session script, defaults
+│   ├── hardware_session_checklist.md   ← roles, e-stop rules, before/between/after trials
+│   ├── eeg_bci_guide.md           ← EEG session steps, montage, decoder bridge
+│   ├── package_reference.md       ← keepout mechanics, coordinator state machine, setup
+│   ├── protocols/                 ← test log (phase_test_protocols.md) and how-to guides
+│   ├── supervisor_status_report/  ← status report for the supervisor
+│   └── paper/                     ← older LaTeX draft (live copy on Overleaf), references, figures
 ├── src/                           ← the ROS 2 package "tiago_bci_experiment"
 │   ├── tiago_bci_experiment/
-│   │   ├── bci/                   ← ★ EEG / motor-imagery BCI (mi_bci.py + README)
+│   │   ├── bci/                   ← EEG / motor-imagery BCI (mi_bci.py, eeg_ws_bridge.py)
 │   │   ├── experiment_coordinator.py   ← trial state machine, decision validation, CSV logging
 │   │   ├── bci_decision_publisher.py   ← keyboard decision terminal (and mock BCI)
 │   │   ├── generate_hardware_maze.py   ← builds the keepout mask + waypoints from tape points
 │   │   └── container_setup/hardware/   ← real-robot tools: bridge, session script, safety guard
 │   ├── launch/                    ← hardware_nav.launch.py, experiment.launch.py, ...
-│   ├── config/                    ← maps, keepout masks, waypoints, Nav2 overrides
-│   ├── protocols/                 ← test log and how-to guides
-│   └── README.md                  ← package-level details (keepout mechanics, state machine)
-├── hardware_checks/               ← robot test scripts and results (trial runner, plan check, ...)
-└── docs/
-    ├── paper/                     ← LaTeX paper draft (main.tex, refs.bib)
-    ├── supervisor_status_report/  ← status report for the supervisor
-    └── hardware_session_checklist.md   ← roles, e-stop rules, pre-session checks (draft)
+│   └── config/                    ← maps, keepout masks, waypoints, Nav2 overrides
+└── hardware_checks/               ← robot test scripts and results (trial runner, clean_trials.sh,
+                                      rehearsal.sh, unit tests, analysis/, figures/)
 ```
 
 Not in the repository (see [Data and privacy rules](#data-and-privacy-rules)):
@@ -138,7 +149,7 @@ truth for the montage, paradigm and classifier.** Its online decoder
 decisions over a websocket;
 [`bci/eeg_ws_bridge.py`](src/tiago_bci_experiment/bci/eeg_ws_bridge.py) turns
 them into `/bci_decision` messages during the coordinator's decision windows
-(see [`bci/README.md`](src/tiago_bci_experiment/bci/README.md)).
+(see [`docs/eeg_bci_guide.md`](docs/eeg_bci_guide.md)).
 
 The rest of this section describes
 [`mi_bci.py`](src/tiago_bci_experiment/bci/mi_bci.py), the earlier
@@ -261,26 +272,32 @@ charger unplugged, and the workstation joined to the robot's hotspot.
    ```bash
    ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
    ```
-   You want `READ: localized well`. If the robot is not parked on START, say
-   where it is: `SEED_POINT=GOAL ... experiment`. If unsure, run
-   `hardware_checks/where_am_i.py` in a lab shell first.
+   You want `READ: localized well`. Prefix `HW_MAZE_NAME=hardware_room_v2_MMDD` for a
+   refreshed map and `PARTICIPANT=S01` to tag the logs and recording. The robot must
+   sit exactly on the START X facing C1; if it's parked elsewhere, say where:
+   `SEED_POINT=GOAL ... experiment`. If unsure, run `hardware_checks/where_am_i.py`.
 2. **Open the decision terminal** in a lab shell
    (`container_setup/hardware/hardware_shell.sh`, green `TIAGO-LAB` prompt):
    ```bash
    ros2 run tiago_bci_experiment bci_decision_publisher --ros-args -p mode:=interactive
    ```
    Keys: `s` start · `l`/`r` decide · `c` cancel · `h` return home.
-3. **EEG instead of keyboard:** start eegthingy's online decoder, then in a
-   lab shell run `python3 eeg_ws_bridge.py --subject S01 --ws ws://<eegthingy host>:8765`
-   (keep the keyboard terminal open as the operator's backup).
+   After each return, re-localize at START (`relocalize_here.py --apply`; see
+   "Between trials" in the checklist).
+3. **EEG instead of keyboard:** start the decoder on the laptop (MIRepNet in
+   `eegthingy-new`), then from the laptop:
+   `ssh -t -R 8765:127.0.0.1:8765 LAB_USER@<lab machine> ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/run_bci_bridge.sh S01`.
+   Keep the keyboard terminal open: after 3 wrong decisions at one corner the
+   operator answers with `l`/`r`.
 4. **Stop everything** (about 40 s; nothing on the robot needs restoring):
    ```bash
    ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh stop
    ```
 
-Hardware defaults: map `hardware_room_v2`, scan-matching localization
-(slam_toolbox), speed cap 0.25 m/s and 0.6 rad/s. Full runbook:
-[`container_setup/hardware/README.md`](src/tiago_bci_experiment/container_setup/hardware/README.md).
+Hardware defaults: map `hardware_room_v2` (or a same-frame refresh), scan-matching
+localization (slam_toolbox, strict profile), speed cap 0.25 m/s, 0.6 rad/s while
+driving and 0.3 rad/s for turns in place, laser-alignment guard and departure gate on. Full runbook:
+[`docs/robot_runbook.md`](docs/robot_runbook.md).
 
 Every decision is logged to
 `install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_*.csv`
@@ -291,8 +308,8 @@ Every decision is logged to
 ## Simulation
 
 The same stack runs against Gazebo for development without the robot. See
-[`src/protocols/how_to_run_a_demo_session.md`](src/protocols/how_to_run_a_demo_session.md)
-and the first-time container setup in [`src/README.md`](src/README.md).
+[`docs/protocols/how_to_run_a_demo_session.md`](docs/protocols/how_to_run_a_demo_session.md)
+and the first-time container setup in [`docs/package_reference.md`](docs/package_reference.md).
 
 ---
 
@@ -342,12 +359,13 @@ first, since they control the real robot.
 
 | Document | What's in it |
 |---|---|
-| [`src/protocols/phase_test_protocols.md`](src/protocols/phase_test_protocols.md) | Every test, result and bug fix with dates |
+| [`docs/README.md`](docs/README.md) | **Index of every document** |
+| [`docs/protocols/phase_test_protocols.md`](docs/protocols/phase_test_protocols.md) | Every test, result and bug fix with dates |
 | [`docs/supervisor_status_report/TIAGo_Status_Report.md`](docs/supervisor_status_report/TIAGo_Status_Report.md) | Current status summary for the supervisor |
 | [`docs/hardware_session_checklist.md`](docs/hardware_session_checklist.md) | Roles, e-stop criteria, before/after session checks (draft) |
-| [`docs/paper/main.tex`](docs/paper/main.tex) | Paper draft (missing parts in blue); references verified in `refs_verification_report.md` |
-| [`src/tiago_bci_experiment/bci/README.md`](src/tiago_bci_experiment/bci/README.md) | EEG session steps and electrode montage |
-| [`src/tiago_bci_experiment/container_setup/hardware/README.md`](src/tiago_bci_experiment/container_setup/hardware/README.md) | Real-robot runbook and design |
+| [`docs/paper/main.tex`](docs/paper/main.tex) | Older paper draft; the live version is on Overleaf. References verified in `refs_verification_report.md` |
+| [`docs/eeg_bci_guide.md`](docs/eeg_bci_guide.md) | EEG session steps and electrode montage |
+| [`docs/robot_runbook.md`](docs/robot_runbook.md) | Real-robot runbook and design |
 
 ---
 
@@ -365,4 +383,6 @@ first, since they control the real robot.
 | **Localization** | The robot estimating where it is on the map from its laser |
 | **Coordinator** | Our node that runs a trial: opens decision windows, checks decisions, sends goals, logs |
 | **Gate (G0–G8)** | A go/no-go test from the original test plan |
+| **Alignment (score)** | Share of laser readings that land on a mapped wall, out of those that land on a wall or pass through one; readings stopped short by clutter are left out |
+| **Guard / departure gate** | The guard cancels a trial when alignment stays low while driving; the gate keeps the robot still until alignment is good before each leg |
 | **Waypoint / C1–C6** | Named positions: START, the six corners, GOAL, and each corner's dead end (`C1_WRONG`, …) |

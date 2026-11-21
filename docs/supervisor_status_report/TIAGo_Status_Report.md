@@ -1,24 +1,33 @@
 # TIAGo Virtual-Corridor Maze: Where the Project Stands
 
-**Project status report: the physical robot runs the full maze; the EEG bridge is next**
+**Project status report: the physical robot runs the full maze; localization near START in a busy room is being fixed before the EEG pilot**
 
 Can a Nav2 keepout mask (floor tape in the real room, with no physical walls) safely keep a keyboard- or BCI-driven TIAGo-128c inside a six-corner decision maze?
 
 | | |
 |---|---|
 | **Prepared by** | Hunter Grieser |
-| **As of** | 9 Nov 2026 (previous report: 25 Sep 2026, simulation only) |
+| **As of** | 20 Nov 2026 (9 Nov sections kept below; previous report: 25 Sep 2026, simulation only) |
 | **Stack** | ROS 2 Humble · Nav2 · PAL alum 25.01 |
+| **Note** | `index.html` in this folder is the 25 Sep (simulation-era) page; this Markdown file is the current report. |
 
 ---
 
-## Bottom line
+## Update, 20 Nov 2026
+
+1. **EEG decision chain built and tested without a headset.** Decoder laptop (MIRepNet, `eegthingy-new`) → SSH tunnel → websocket bridge → coordinator passes end to end on synthetic EEG. Retry limits added: after a wrong turn a fresh decision is required, and after 3 wrong decisions at one corner the operator answers by keyboard. Open question for Mourad: MIRepNet reports 100% confidence on random EEG, so its confidence can't be used as a gate yet.
+2. **Busy-room localization problem found in two evening pilots (19–20 Nov, no participants).** Near START the laser mostly sees a mesh net and desks that change from day to day. On 19 Nov a wrong 19° heading correction at START led to the **first tape contact**. Map refreshes alone didn't fix it.
+3. **Safety layers added and verified:** the laser-alignment guard now judges every scan and stops within ~2 s (replay of the crossing); a departure gate keeps the robot still until alignment is good; turns in place are slower (0.3 rad/s); HOME returns from the corner behind the robot.
+4. **Localizer made stricter** (small corrections only). Two full rounds on 20 Nov ran with no guard stop. Remaining issue: on the last return leg (5.5 m, driving toward the net) the estimate slides ~0.5 m *along* the corridor, so the robot stops short of the X; left/right stays accurate. A re-localization step at START (`relocalize_here.py`) found the true pose live (58% → 96% match).
+5. **Rule agreed:** 5 clean trials in a row (`clean_trials.sh 5`) on the day, before any participant. Not yet passed.
+
+## Bottom line (9 Nov)
 
 **The physical robot now runs the full six-corner maze through the experiment coordinator, held inside the taped corridor by the keepout mask alone.** It passed gate G5, ten supervised keepout trials (10 of 10 completed, every dead end used at least once, closest approach to the boundary 0.41 m, no e-stop). It also passed gate G6, keyboard trials with a human operator (3 of 3). Between trials it drives itself back to START.
 
 **Nothing on the robot was changed, not even temporarily.** All mapping, localization, navigation and the experiment itself run on the lab workstation. A single bridge process is the only thing on the robot's network, and the only thing it sends back is the velocity command.
 
-**Next:** the EEG classifier bridge (gate G7), with written e-stop criteria, before any participant session (G8, which needs IRB approval).
+**Next (as of 9 Nov):** the EEG classifier bridge (gate G7), with written e-stop criteria, before any participant session (G8). See the 20 Nov update above for where this stands now.
 
 ---
 
@@ -48,8 +57,8 @@ Details for every row are in `protocols/phase_test_protocols.md`.
 | **G4** | Static keepout check | ✅ Pass | 🟡 Mostly. Mask confirmed in both costmaps; Nav2's planner planned 26/26 legs (every forward, wrong-turn, correction and return leg) all ≥ 0.56 m from the boundary. The "goal placed inside the keepout is refused" test has not been repeated on hardware. |
 | **G5** | 10 supervised keepout trials, zero boundary entry | ✅ Pass | ✅ **Pass, 10/10** (8 Nov). |
 | **G6** | Keyboard coordinator trials | ✅ Pass | ✅ **Pass, 3/3** (9 Nov). Wrong-turn retry improved (see below). |
-| **G7** | EEG dry run | ✅ Mock BCI passes | ⬜ Next. The classifier bridge is not built yet. |
-| **G8** | Physical EEG trial | n/a | ⛔ Needs IRB approval plus G0–G7. |
+| **G7** | EEG dry run | ✅ Mock BCI passes | ▶️ In progress. Bridge built; laptop → tunnel → bridge → coordinator passes with the real MIRepNet on synthetic EEG (20 Nov). Live headset pilot next. |
+| **G8** | Physical EEG trial | n/a | ⏳ IRB in place; 3 participants after G7 and a day's 5-clean-trials check. |
 
 ---
 
@@ -102,21 +111,23 @@ Each fix was verified on the robot, not only in code.
 
 ---
 
-## Remaining steps, in order
+## Remaining steps, in order (20 Nov)
 
 | # | Step | Status | Details |
 |---|---|---|---|
-| 1 | EEG classifier bridge (G7) | ▶️ Next | Turn the classifier's LEFT/RIGHT + confidence into the coordinator's existing decision topic. First with recorded/simulated classifier output driving real trials, then live with a headset on the operator. |
-| 2 | Written e-stop and session checklist | ⬜ Draft ready | `docs/hardware_session_checklist.md`: roles, when to press the e-stop, abort criteria, pre-session checks. Needs supervisor review. |
-| 3 | Tuning | ⬜ Pending | 0.35 m/s top speed (about 30% shorter trials); stop on the tape instead of ~0.2 m short; replace the coordinator's old "relocalize from scratch" recovery with a plain stop on hardware; repeat the keepout-refusal part of G4. |
-| 4 | Analysis script over the trial CSVs | ⬜ Pending | Accuracy, decision latency, wrong turns per corner, clearance. The CSV schema already has every field. |
-| 5 | G8 physical EEG trials | ⛔ Blocked | IRB approval, then a short pilot. |
+| 1 | Re-localization at START after each return | ▶️ Now | Confirm on the robot, then make it automatic (with a short hop onto the X when it corrects). |
+| 2 | 5 clean trials in a row | ⬜ Next | `hardware_checks/clean_trials.sh 5`: completes, returns, no guard stop, no recovery, no drift seen. Required on each participant day. |
+| 3 | Live EEG pilot (G7) | ⬜ After 2 | A team member with the headset: calibration, screen test, 2–3 robot trials. |
+| 4 | Session checklist review | ⬜ Needs supervisor | `docs/hardware_session_checklist.md` (updated 20 Nov): roles, e-stop criteria, room rules, between-trials steps. |
+| 5 | G8 participant sessions | ⬜ After 3 | 3 participants. Analysis script ready (`hardware_checks/analysis/session_results.py`). |
+| 6 | Tuning left from 9 Nov | ⬜ Optional | 0.35 m/s top speed; repeat the keepout-refusal part of G4. |
 
 ---
 
 ## Open risks and known gaps
 
-- **Localization margin.** In the final setup the laser matches the map 77% of the time while moving (median), but the worst 10% of seconds drop to about 49%. The guard covers the failure case; if people stand near the corridor during sessions, re-check this.
+- **Localization near START (20 Nov).** The START end faces a mesh net with desks behind it that change daily. The strict localizer and the guard keep the robot safe there, but the estimate can slide along the corridor on the last return leg; the re-localization step corrects it at START. Everyone outside the rope must keep still while the robot moves.
+- **Decoder confidence.** MIRepNet's confidence was 100% on random EEG; until that's understood, the retry limits and the operator handover, not confidence, stop a stuck decoder.
 - **Every stop is ~0.2 m short and ~10° off the tape** (Nav2 goal tolerance). Harmless for navigation, but participants see the robot stop slightly before the mark.
 - **One AMCL position jump (0.6 m) was never root-caused.** No one was near the robot. AMCL is no longer used, and the jump hasn't recurred with the new localizer.
 - **Wi-Fi is in the control loop.** If the link stalls the base stops (fails safe), but a stalled trial has to be aborted. Restarting our connection too quickly after stopping floods the link; the session script waits 30 s.
@@ -128,12 +139,13 @@ Each fix was verified on the robot, not only in code.
 
 | What | Path |
 |---|---|
-| Test log (every result above) | `tiago_ws/src/protocols/phase_test_protocols.md` |
-| Hardware runbook and one-command session script | `tiago_bci_experiment/container_setup/hardware/README.md`, `hardware_session.sh` |
+| Test log (every result above) | `tiago_ws/docs/protocols/phase_test_protocols.md` |
+| Hardware runbook and one-command session script | `tiago_ws/docs/robot_runbook.md`, `hardware_session.sh` |
 | Session / e-stop checklist (draft) | `tiago_ws/docs/hardware_session_checklist.md` |
 | Coordinator | `tiago_bci_experiment/experiment_coordinator.py` |
 | Trial CSV logs | `install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_HW_*.csv` |
-| Recorded runs (bags) and check tools | `tiago_ws/hardware_checks/` |
+| Recorded runs (bags) and check tools | `tiago_ws/hardware_checks/` (incl. `clean_trials.sh`, `rehearsal.sh`) |
+| Re-localization at START | `tiago_bci_experiment/container_setup/hardware/relocalize_here.py` |
 | Previous (simulation) report | `docs/supervisor_status_report/TIAGo_Status_Report_2026-09-25.md` |
 
 ---

@@ -85,8 +85,16 @@ LATCHED_IN = QoSProfile(depth=100, reliability=ReliabilityPolicy.RELIABLE,
                         durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST)
 
 
+DROP_WHEEL_ODOM_TF = False   # --drop-wheel-odom-tf: laser_odom_node.py publishes odom->base_footprint
+
+
 def _drop(t):
-    return t.child_frame_id.lstrip('/') == 'odom' or t.header.frame_id.lstrip('/') == 'map'
+    if t.child_frame_id.lstrip('/') == 'odom' or t.header.frame_id.lstrip('/') == 'map':
+        return True
+    # 2026-11-20: the wheels slip on the lab mat; with laser odometry the robot's own
+    # (wheel) odom->base_footprint must not reach the lab TF tree as a second source.
+    return DROP_WHEEL_ODOM_TF and t.header.frame_id.lstrip('/') == 'odom' \
+        and t.child_frame_id.lstrip('/') == 'base_footprint'
 
 
 def _ns(t: Time):
@@ -158,7 +166,8 @@ class Bridge:
         if keep:
             self.n['tf'] += len(keep)
             self.pub_tf.publish(TFMessage(transforms=keep))
-            self._advance_clock(max((t.header.stamp for t in keep), key=_ns))
+        if msg.transforms:   # the lab clock follows all robot TF, relayed or not
+            self._advance_clock(max((t.header.stamp for t in msg.transforms), key=_ns))
 
     def _on_tf_static(self, msg):
         changed = False
@@ -206,7 +215,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--robot-domain', type=int, required=True)
     ap.add_argument('--lab-domain', type=int, required=True)
+    ap.add_argument('--drop-wheel-odom-tf', action='store_true',
+                    help="don't relay the robot's odom->base_footprint (laser odometry replaces it)")
     args, ros_args = ap.parse_known_args()
+    global DROP_WHEEL_ODOM_TF
+    DROP_WHEEL_ODOM_TF = args.drop_wheel_odom_tf
     if args.robot_domain == args.lab_domain:
         sys.exit('lab_bridge: robot and lab domains must differ')
 

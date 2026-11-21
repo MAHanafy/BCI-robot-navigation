@@ -68,6 +68,12 @@ def main():
     ap.add_argument('--fast-score', type=float, default=30.0, help='fast rule: every scan below this ...')
     ap.add_argument('--fast-window', type=float, default=2.0, help='... for this many seconds trips')
     ap.add_argument('--rate', type=float, default=5.0, help='scans scored per second (max)')
+    ap.add_argument('--stale', type=float, default=2.0,
+                    help='no laser scan for this many seconds: CANCEL while driving, warn otherwise')
+    ap.add_argument('--trip-cmd', default='PAUSE', choices=['PAUSE', 'CANCEL'],
+                    help='sent on an alignment trip: PAUSE (default since 2026-11-21: the coordinator stops the '
+                         'leg, re-finds the pose and carries on) or CANCEL (ends the trial)')
+    ap.add_argument('--odom-topic', default='/mobile_base_controller/odom')
     a = ap.parse_args()
 
     rclpy.init(args=['--ros-args', '-r', '/tf:=/lab/tf', '-r', '/tf_static:=/lab/tf_static',
@@ -83,13 +89,30 @@ def main():
         g['map'] = MapScorer.from_grid_msg(m)
 
     n.create_subscription(OccupancyGrid, '/lab/map', on_map, latched)
-    n.create_subscription(LaserScan, '/scan_raw', lambda s: g.__setitem__('scan', s), 10)
+    # 2026-11-20: after a Wi-Fi stall the robot's laser stream stopped for good while odometry
+    # recovered; with no scans this loop judged nothing, so a moving robot would not have been
+    # stopped. Track arrival time and treat a silent laser as a failure.
+    g['scan_t'] = time.time()
+    g['stale_warned'] = 0.0
+    n.create_subscription(LaserScan, '/scan_raw',
+                          lambda s: (g.__setitem__('scan', s), g.__setitem__('scan_t', time.time())), 10)
+    # Motion (2026-11-21): the guard's job is to stop a robot that MOVES on a bad pose. A robot held
+    # still by the coordinator's gate (round 5: held at C6, cancelled 3 s later) is already safe,
+    # and the coordinator re-finds the pose then.
+    from nav_msgs.msg import Odometry
+    g['moved_t'] = 0.0
+
+    def on_odom(m):
+        if abs(m.twist.twist.linear.x) > 0.03 or abs(m.twist.twist.angular.z) > 0.08:
+            g['moved_t'] = time.time()
+    n.create_subscription(Odometry, a.odom_topic, on_odom, 10)
+    g['still_warned'] = 0.0
     n.create_subscription(String, '/experiment/state', lambda m: g.__setitem__('state', m.data.split(':')[0]), 10)
     cmd = n.create_publisher(String, '/experiment/cmd', 10)
     # The coordinator reads this to refuse departures on poor localization.
     align_pub = n.create_publisher(Float32, '/lab/alignment', 10)
     log = n.get_logger()
-    log.info(f'guard up (per scan, <= {a.rate:.0f}/s): CANCEL while driving if >= {a.bad_share:.0%} of the last '
+    log.info(f'guard up (per scan, <= {a.rate:.0f}/s): {a.trip_cmd} while moving if >= {a.bad_share:.0%} of the last '
              f'{a.window:.0f} s are below {a.min_score:.0f}%, or all of the last {a.fast_window:.0f} s below '
              f'{a.fast_score:.0f}%; publishing /lab/alignment')
 
@@ -97,6 +120,23 @@ def main():
     sec = []
     while rclpy.ok():
         rclpy.spin_once(n, timeout_sec=0.02)
+        now = time.time()
+        quiet = now - g['scan_t']
+        if 'map' in g and quiet > a.stale:
+            if g['state'] in DRIVING and now >= g['quiet_until']:
+                # PAUSE, not CANCEL (2026-11-20): a Wi-Fi gap (4.2 s) is not a localization
+                # failure. The coordinator stops the leg and re-sends it through the departure
+                # gate once alignment is good again (or aborts after its hold time).
+                log.error(f'LOCALIZATION GUARD: no laser scan for {quiet:.1f} s in {g["state"]} -- sending PAUSE')
+                for _ in range(3):
+                    cmd.publish(String(data='PAUSE'))
+                    time.sleep(0.1)
+                g['hist'].clear()
+                g['quiet_until'] = now + 5.0
+            elif now - g['stale_warned'] >= 5.0:
+                log.warn(f'NO LASER: no scan for {quiet:.0f} s (state {g["state"]}); the robot must not drive')
+                g['stale_warned'] = now
+            continue
         if 'map' not in g or 'scan' not in g:
             continue
         s = g['scan']
@@ -146,10 +186,16 @@ def main():
             trip = f'{len(bad)}/{len(h)} scans below {a.min_score:.0f}% over {span:.1f} s'
         elif rec_span >= a.fast_window - 0.3 and recent and max(recent) < a.fast_score:
             trip = f'all {len(recent)} scans below {a.fast_score:.0f}% over {rec_span:.1f} s'
+        if trip and now - g['moved_t'] > 1.5:
+            if now - g['still_warned'] >= 5.0:
+                log.warn(f'LOCALIZATION GUARD: {trip} (latest {sc:.0f}%) in {g["state"]}, robot still -- no command '
+                         f'(the coordinator holds and re-finds the pose)')
+                g['still_warned'] = now
+            continue
         if trip and now >= g['quiet_until']:
-            log.error(f'LOCALIZATION GUARD: {trip} (latest {sc:.0f}%) in {g["state"]} -- sending CANCEL')
+            log.error(f'LOCALIZATION GUARD: {trip} (latest {sc:.0f}%) in {g["state"]} -- sending {a.trip_cmd}')
             for _ in range(3):
-                cmd.publish(String(data='CANCEL'))
+                cmd.publish(String(data=a.trip_cmd))
                 time.sleep(0.1)
             h.clear()
             g['quiet_until'] = now + 5.0

@@ -116,6 +116,16 @@ def _capped_params(src, max_speed, max_turn, start=None, amcl_profile='sim', spi
     if spin_speed:
         bs['max_rotational_vel'] = min(spin_speed, max_turn)
         bs['min_rotational_vel'] = min(0.2, 0.8 * bs['max_rotational_vel'])
+    # Gentle starts (2026-11-20): the default 2.5 m/s^2 / 3.2 rad/s^2 take the base
+    # from rest to full speed in 0.1-0.2 s. On the lab's soft floor mat the wheels
+    # then slip or the robot sticks (laser vs wheels: up to 60 deg / 0.4 m of
+    # odometry error in the first 2 s after a stop, 18 s stuck once), and facing
+    # open space the localizer can't absorb that and jumps. 0.3 m/s^2 reaches
+    # 0.25 m/s in ~0.8 s.
+    vs['max_accel'] = [0.3, 0.0, 0.8]
+    vs['max_decel'] = [-0.5, 0.0, -1.2]
+    fp.update({'acc_lim_x': 0.3, 'acc_lim_theta': 0.8, 'decel_lim_x': -0.5, 'decel_lim_theta': -1.2})
+    bs['rotational_acc_lim'] = 0.8
     if amcl_profile == 'pal_real':
         p['amcl']['ros__parameters'].update(PAL_REAL_AMCL)
     if start is not None:
@@ -233,16 +243,27 @@ def _launch_setup(context, *args, **kwargs):
         + f' AMCL profile={amcl_profile}, scan time offset {scan_offset * 1000:+.0f} ms'
         + (f" AMCL start=({start['x']:.2f}, {start['y']:.2f}, {start['yaw']:.2f} rad)" if start else '')))]
 
+    # Laser odometry (2026-11-20): the base slips on the lab mat, so on the real robot
+    # odom->base_footprint comes from scan matching (laser_odom_node.py) and the
+    # robot's wheel-odometry transform is not relayed. odom_source:=wheels reverts.
+    odom_source = LaunchConfiguration('odom_source').perform(context).strip().lower()
+    laser_odom = (odom_source == 'laser') and mode == 'nav' and not rehearsal
+    actions.append(LogInfo(msg=f'[hardware_nav] odometry source: {"laser (laser_odom_node.py)" if laser_odom else "wheels"}'))
     # 1. The bridge: the only process on the robot's network. System clock, not remapped.
     actions.append(ExecuteProcess(
         cmd=['python3', os.path.join(_HW, 'lab_bridge.py'),
-             '--robot-domain', str(robot_domain), '--lab-domain', str(lab_domain), '--ros-args',
+             '--robot-domain', str(robot_domain), '--lab-domain', str(lab_domain)]
+            + (['--drop-wheel-odom-tf'] if laser_odom else []) + ['--ros-args',
              '-p', f'ns:={ns}',
              '-p', f'max_linear:={max_speed + 0.05:.2f}',
              '-p', f'max_angular:={max_turn + 0.2:.2f}',
              '-p', f'scan_time_offset:={scan_offset}'],
         additional_env={'CYCLONEDDS_URI': bridge_cfg},
         name='lab_bridge', output='screen'))
+    if laser_odom:
+        actions.append(ExecuteProcess(
+            cmd=['python3', os.path.join(_HW, 'laser_odom_node.py')],
+            additional_env={'LAB_NS': ns}, name='laser_odom', output='screen'))
 
     # 2. Everything else: private clock, private namespace.
     # PushRosNamespace is REQUIRED: Humble's nav2_bringup launch files use
@@ -304,6 +325,27 @@ def _launch_setup(context, *args, **kwargs):
                        'max_laser_range': 10.0, 'minimum_travel_distance': 0.1,
                        'minimum_travel_heading': 0.1, 'map_update_interval': 5.0,
                        'scan_buffer_size': 10, 'transform_publish_period': 0.02})
+            # Strict localization (2026-11-20): near START the laser sees few mapped
+            # walls and the localizer made single large wrong corrections (+19 deg;
+            # 1-2.7 m), matching scans up to 8 m away. Strict: search only +-1 m,
+            # accept only strong matches, prefer the wheel odometry. 'default' reverts.
+            if LaunchConfiguration('localizer_profile').perform(context).strip().lower() != 'default':
+                lp.update({'loop_search_space_dimension': 2.0, 'loop_search_maximum_distance': 2.0,
+                           'loop_match_minimum_response_coarse': 0.5, 'loop_match_minimum_response_fine': 0.6,
+                           'correlation_search_space_dimension': 0.4,
+                           'distance_variance_penalty': 1.0, 'angle_variance_penalty': 2.0})
+                # Narrow angle search (2026-11-21): twice, right after a long turn in place
+                # (180 deg on START, 178 deg at GOAL), the first update moved the pose by 21 deg,
+                # the edge of the default +-0.349 rad search. Laser odometry keeps the heading
+                # within a few degrees, so +-6 deg cannot make that jump; a full-round replay was
+                # as good or better (p10 alignment 72% vs 69%, one fewer jump).
+                lp['coarse_search_angle_offset'] = 0.105
+                # Ignore returns closer than this for localization (2026-11-20): the maze
+                # boundary near START is a mesh net with desks behind it, which gives a
+                # laser random returns scan to scan. The guard keeps the full scan.
+                near = float(LaunchConfiguration('localizer_min_range').perform(context) or 0)
+                if near > 0:
+                    lp['min_laser_range'] = near
             if start:
                 lp['map_start_pose'] = [float(start['x']), float(start['y']), float(start['yaw'])]
             stack.append(Node(
@@ -345,6 +387,12 @@ def generate_launch_description():
         DeclareLaunchArgument('mode', default_value='nav',
                               description="'slam' to map with the joystick (no Nav2), 'nav' to localize + navigate"),
         DeclareLaunchArgument('map', default_value='', description='Map .yaml for mode:=nav'),
+        DeclareLaunchArgument('odom_source', default_value='laser',
+                              description="real robot: 'laser' (scan-matching odometry, default since 2026-11-20) or 'wheels'"),
+        DeclareLaunchArgument('localizer_min_range', default_value='1.2',
+                              description='strict profile: laser returns closer than this (m) are ignored by the localizer'),
+        DeclareLaunchArgument('localizer_profile', default_value='strict',
+                              description="localizer:=slam: 'strict' (small, odometry-consistent corrections only) or 'default'"),
         DeclareLaunchArgument('spin_speed', default_value='0.3',
                               description='Turn-in-place speed for spin behaviours, rad/s (0 = same as max_turn)'),
         DeclareLaunchArgument('continue_map', default_value='',

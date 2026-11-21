@@ -8,7 +8,7 @@
 # using world_name:=open_arena or any other custom is_public_sim world.
 #
 # Background / why these are needed: see the "Two environment fixes
-# required" note in protocols/phase_test_protocols.md under Phase 1,
+# required" note in docs/protocols/phase_test_protocols.md under Phase 1,
 # discovered and fixed 2026-09-01.
 #
 # Usage (inside the tiago-128-dev container):
@@ -91,7 +91,7 @@ echo "     notch on the inside of every 90-deg turn that a 0.275m-radius"
 echo "     robot can clip and get wedged in. Pillars re-baked into the map"
 echo "     via bake_pillars_into_map.py whenever this is regenerated. See"
 echo "     the Phase 8 large-maze navigation-timeout section in"
-echo "     protocols/phase_test_protocols.md for the full story. NOTE:"
+echo "     docs/protocols/phase_test_protocols.md for the full story. NOTE:"
 echo "     this world/map pair doesn't change when only the mask does --"
 echo "     if you only regenerate the mask (not the map/pillars), this"
 echo "     step's diff check won't notice; the mask itself is loaded"
@@ -146,7 +146,7 @@ echo "     six sequential corners with retry-on-wrong).)"
 # actually loaded -- every wall, every landmark pillar, all of it, for
 # every six-corner test run today. The laser read literal `inf` (no
 # return) on every forward-facing beam, confirming an empty physical
-# world the whole time. See protocols/phase_test_protocols.md's "Six-
+# world the whole time. See docs/protocols/phase_test_protocols.md's "Six-
 # Corner Maze" section for the full accounting of what this invalidates.
 SIX_CORNER_WORLD_TARGET="$PAL_SHARE/pal_gazebo_worlds/worlds/six_corner_maze_map.world"
 if [ -f "$SIX_CORNER_WORLD_TARGET" ] && diff -q "$SIX_CORNER_WORLD_TARGET" "$SCRIPT_DIR/gazebo_worlds/six_corner_maze.world" >/dev/null 2>&1; then
@@ -169,7 +169,7 @@ echo "     the mask) would be what's actually preventing an excursion."
 echo "     Used ONLY to test the coordinator's own multi-decision state"
 echo "     machine in a reliable environment, decoupling 'is the code"
 echo "     right' from 'is AMCL confused' -- see generate_wall_course_map.py"
-echo "     and protocols/phase_test_protocols.md for the full story. No"
+echo "     and docs/protocols/phase_test_protocols.md for the full story. No"
 echo "     keepout mask exists for this world; wall_course_sixcorner_"
 echo "     waypoints.yaml has no <corner>_WRONG entries either -- the real"
 echo "     walls form a single path with no room for a wrong-turn dead"
@@ -208,7 +208,7 @@ echo "     obstacle next to the robot. Patched all three to 0.18m. Real fix,"
 echo "     confirmed via direct laser_scan inspection -- but NOT sufficient on"
 echo "     its own to fully resolve the large_maze_map's localization"
 echo "     reliability; see Phase 8 / large maze notes in"
-echo "     protocols/phase_test_protocols.md for the full, still-open story.)"
+echo "     docs/protocols/phase_test_protocols.md for the full, still-open story.)"
 echo "    (AMCL shipped with recovery_alpha_fast/slow: 0.0, disabling its"
 echo "     built-in particle-injection recovery -- once localization began"
 echo "     drifting in a feature-sparse room there was no way back, causing"
@@ -218,7 +218,7 @@ echo "     filters: [\"keepout_filter\"] (nav2_costmap_2d::KeepoutFilter) to"
 echo "     both global_costmap and local_costmap -- public_navigation loads"
 echo "     this single file directly with no override mechanism, so this is"
 echo "     where the keepout filter has to attach -- see Phase 4/5/6 notes"
-echo "     in protocols/phase_test_protocols.md for the full story.)"
+echo "     in docs/protocols/phase_test_protocols.md for the full story.)"
 echo "    (Navigation-timeout investigation, 2026-09-02, large_maze_map:"
 echo "     general_goal_checker.xy_goal_tolerance and FollowPath's own"
 echo "     xy_goal_tolerance settled at 0.30/0.30 (kept equal -- a mismatch"
@@ -235,7 +235,7 @@ echo "     overwriting the live (correct) file with this (stale) one. If"
 echo "     you patch nav_public_sim.yaml by hand again, re-copy it here"
 echo "     IMMEDIATELY after confirming it works, before doing anything"
 echo "     else. See the Phase 8 large-maze navigation-timeout section in"
-echo "     protocols/phase_test_protocols.md for the full story.)"
+echo "     docs/protocols/phase_test_protocols.md for the full story.)"
 TARGET2="$PAL_SHARE/pmb2_2dnav/config/nav_public_sim.yaml"
 PATCHED2="$SCRIPT_DIR/patches/pmb2_2dnav_nav_public_sim.yaml"
 if [ ! -f "$TARGET2" ]; then

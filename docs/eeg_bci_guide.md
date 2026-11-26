@@ -73,6 +73,25 @@ markers, and an events CSV per run on the same clock as the trial CSV).
 
 ## Electrodes
 
+**For the experiment (eegthingy / MIRepNet decoder): 15 standard 10-20 positions**, from
+eegthingy's `config.py` (`EEG_CHANNELS_TARGETS`): Cz, Pz, C3, C4, T5, T6, Fz, F7, F8, F3, F4, T3, T4,
+P3, P4. eegthingy is the source of truth; check its `config.py` if it has changed.
+
+### Decoder start-up and calibration (eegthingy `classifier/run.py`, about 5 min)
+
+1. Device: `1` (USB, OpenBCI Cyton+Daisy); `2` is BrainFlow's synthetic board.
+2. Decoder: `3` (MIRepNet; uses `mirepnet_pipeline/weights/MIRepNet_finetuned.pth` if present).
+3. Training files: pick recordings from eegthingy's `data/` (`*_mi_raw.fif`, earlier subjects); it trains.
+4. Live calibration 1/2 (30 s): the participant imagines the movements, alternating left and right hand
+   (aligns the model to this person today).
+5. Live calibration 2/2 (30 s): the participant relaxes and imagines nothing (sets the neutral point).
+
+Then it streams its vote every 0.2 s on port 8765. The decoder has its own confidence floor (0.85,
+`CONF_FLOOR`) before the coordinator's 0.65 gate.
+
+### Older baseline montage (mi_bci.py only, not used for the experiment)
+
+
 | Board | N1 | N2 | N3 | N4 | N5 | N6 | N7 | N8 |
 |---|---|---|---|---|---|---|---|---|
 | Cyton | FC3 | FC1 | C5 | C3 | C1 | CP3 | CP1 | Cz |

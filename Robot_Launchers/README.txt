@@ -1,0 +1,16 @@
+TIAGo robot launchers (Windows decoder laptop)
+==============================================
+Double-click these. Each one connects to the lab machine over SSH; the robot itself is never changed.
+Full guide: docs\operator_quickstart.md
+
+Usual order on a robot day:
+  1. Drive_TIAGo_Keyboard.cmd  - drive the robot onto the X facing C1 (keys i , j l k; Ctrl+C to finish)
+  2. Remap_TIAGo.cmd           - only if furniture moved: map refresh, then save (robot starts and ends on the X)
+  3. Start_TIAGo_Robot.cmd     - robot session on the newest map + decoder, bridge and operator panes
+  4. Stop_TIAGo_Robot.cmd      - stop everything and print the results table
+
+Notes:
+  - After a restart of the lab machine, someone must log in at its own screen first.
+  - Never close the terminal window shown on the lab machine's screen: it ends the whole session.
+  - Mid-trial, press c (cancel) before h (home) in the operator pane.
+  - The decoder project is expected in Documents\GitHub\eegthingy-new (set EEG_DIR to change it).

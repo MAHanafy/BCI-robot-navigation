@@ -264,7 +264,7 @@ direction, confidence, whether it was sent, outcome).
 ## Running the robot experiment
 
 > Every command in order, from the decoder laptop: [`docs/operator_quickstart.md`](docs/operator_quickstart.md).
-> Fastest: double-click `Start_TIAGo_Robot.cmd` / `Stop_TIAGo_Robot.cmd` on the laptop.
+> Fastest: the laptop's `Robot_Launchers` folder (Drive, Remap, Start, Stop; see its `README.txt`).
 
 > Only in the lab, with two people present (one at the emergency stop), and
 > following [`docs/hardware_session_checklist.md`](docs/hardware_session_checklist.md).

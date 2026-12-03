@@ -3,7 +3,7 @@
 # easy_session.sh -- one-command robot session for the EEG experiment (2026-12-02).
 # Wraps hardware_session.sh / run_bci_bridge.sh so a session needs no typing beyond
 # the participant code. Run on the lab machine's HOST, at its screen or over SSH
-# (the laptop's Start_TIAGo_Robot.cmd / Stop_TIAGo_Robot.cmd call it).
+# (the laptop's Robot_Launchers\*.cmd files call it).
 #
 #   easy_session.sh start [CODE]   (re)start the robot session on the newest map, tagged CODE
 #                                  (default PILOT); robot must be on the X facing C1.
@@ -11,6 +11,10 @@
 #   easy_session.sh status         is a session running? participant, map, laser alignment
 #   easy_session.sh operator       operator keyboard terminal (s / l / r / c / h)
 #   easy_session.sh stop [CODE]    stop the bridge and everything of ours; results table for CODE
+#   easy_session.sh drive [slow]   keyboard driving (starts navigation only if no session is running);
+#                                  refused while a trial runs
+#   easy_session.sh remap          map refresh: start on the X, drive by keyboard, save as
+#                                  hardware_room_v2_MMDD (or _MMDD_2, ...), stop mapping
 #
 # MAP=hardware_room_v2_MMDD overrides the newest-map choice. The robot is never modified:
 # everything runs in the tiago-128-dev container on this machine.
@@ -34,6 +38,16 @@ newest_map() {
       && { echo "$n"; return 0; }
   done
   return 1
+}
+
+bridge_up() { running && docker exec $C pgrep -f '[l]ab_bridge.py' >/dev/null 2>&1; }
+
+# keyboard driving on /lab/cmd_vel (lab_bridge forwards it to the robot); $1 = speed, $2 = turn
+teleop() {
+  echo "Keys: i forward, , back, j / l turn on the spot, k stop. Keep this window focused;"
+  echo "the robot stops shortly after you let go. Ctrl+C when finished."
+  docker exec -it $C bash -c "source $CHW/bci_lab_env.sh || exit 1; \
+    exec ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/lab/cmd_vel -p speed:=$1 -p turn:=$2"
 }
 
 # launch line of the running experiment session ("" if none)
@@ -85,6 +99,52 @@ stop)
     cd "$W" && python3 hardware_checks/analysis/session_results.py --participant "$P"
   fi
   ;;
+drive)
+  if [[ "${2:-}" == slow ]]; then SP=0.15; TU=0.4; else SP=0.2; TU=0.6; fi
+  if ! bridge_up; then
+    MAPNAME="${MAP:-$(newest_map)}" || { echo "No complete map found"; exit 1; }
+    echo "No robot link yet: starting navigation only on $MAPNAME (about 2 minutes)."
+    echo "(A low localization score is expected if the robot is not on the X.)"
+    HW_MAZE_NAME="$MAPNAME" "$HW/hardware_session.sh" nav 2>&1 \
+      | grep --line-buffered -E '^===|ok:|STOPPED|Route|sudo ip route'
+    bridge_up || { echo "Robot link did not come up (see $W/hw_nav.log)."; exit 1; }
+  fi
+  if [[ -n "$(session_info)" ]]; then
+    st="$(docker exec $C bash -c "tail -1 $CW/hw_guard.log 2>/dev/null | grep -oE 'state [A-Z_]+' | cut -d' ' -f2")"
+    case "${st:-UNKNOWN}" in
+      IDLE|UNKNOWN|TRIAL_COMPLETE|TRIAL_FAILED|ABORTED) ;;
+      *) echo "A trial is running (state $st): cancel it first (c in the operator terminal)."; exit 1 ;;
+    esac
+  fi
+  teleop "$SP" "$TU"
+  ;;
+remap)
+  echo "=== Map refresh (about 15 minutes) ==="
+  echo "Room still (nobody moving), robot on the X facing C1. Anything that moves while mapping"
+  echo "is stored as a wall. This stops any running session first."
+  read -r -p "Press Enter to start, or q then Enter to quit: " a; [[ "$a" == q ]] && exit 0
+  while true; do
+    "$HW/refresh_map.sh" start || { echo "Mapping did not start."; exit 1; }
+    echo
+    echo "Drive slowly: every corridor both ways, stop ~3 s and turn slowly at START and at every"
+    echo "corner, finish around START and park ON THE X FACING C1. Then Ctrl+C."
+    teleop 0.15 0.4
+    echo
+    read -r -p "Save this map? y = save, r = redo (robot back on the X first), n = discard: " a
+    case "$a" in
+      y|Y) break ;;
+      r|R) read -r -p "Put the robot back on the X facing C1, then press Enter: " _ ; continue ;;
+      *) "$HW/hardware_session.sh" stop >/dev/null; echo "Discarded; mapping stopped. Nothing was saved."; exit 0 ;;
+    esac
+  done
+  NAME="hardware_room_v2_$(date +%m%d)"; i=2
+  while [[ -e "$W/src/config/maps/$NAME.yaml" ]]; do NAME="hardware_room_v2_$(date +%m%d)_$i"; i=$((i+1)); done
+  "$HW/refresh_map.sh" save "$NAME" || { echo "Save failed: mapping is still running, try again."; exit 1; }
+  echo "Stopping mapping (about 40 s)..."
+  "$HW/hardware_session.sh" stop >/dev/null
+  echo
+  echo "DONE: saved $NAME. The next Start_TIAGo_Robot uses it automatically (newest map)."
+  ;;
 *)
-  sed -n '3,16p' "$0"; exit 1 ;;
+  sed -n '3,22p' "$0"; exit 1 ;;
 esac

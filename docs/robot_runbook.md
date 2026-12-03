@@ -178,10 +178,11 @@ You want `RESULT: no FAIL items`. "Robot's own navigation is running" and
 **"the robot is being driven right now"** means something is commanding the
 base: find it before going on.
 
-One-command session (2 Dec): `container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]`
+One-command session (2 Dec): `container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]|drive [slow]|remap`
 starts `hardware_session.sh experiment` on the newest complete `hardware_room_v2*` map, refuses unless
 "localized well", opens the operator terminal directly, and on stop also ends the EEG bridge and prints the
-results. The laptop's `Start_TIAGo_Robot.cmd` / `Stop_TIAGo_Robot.cmd` (repo root) call it.
+results; `drive` opens keyboard driving (starting navigation if needed), `remap` runs a whole map refresh
+and saves it as `hardware_room_v2_MMDD`. The laptop's `Robot_Launchers\*.cmd` (Start, Stop, Drive, Remap) call it.
 **Don't close the container's terminal window on the lab machine's screen**: it is the container's main
 program, so closing it stops the container and the whole session (happened 2 Dec, 23:19).
 

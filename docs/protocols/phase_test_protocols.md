@@ -2882,3 +2882,17 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   confidences 50-62%, all abstaining.
 - Also: `run_bci_bridge.sh` and `easy_session.sh start` now stop any older `eeg_ws_bridge.py` first, so a
   bridge left behind by a closed laptop window can't send decisions alongside a new one.
+
+### Launcher folder, keyboard driving and map-refresh launchers (2026-12-02, ~23:55)
+
+- Second laptop run of `Start_TIAGo_Robot.cmd` with restart: "Stopped an older EEG bridge", localized well
+  (93%, 0.15 m / 0.4 deg), `session_20261202_235506_PILOT`, three panes; one bridge and one operator
+  terminal in the container afterwards.
+- Launchers moved to `Robot_Launchers/` (Start, Stop, new `Drive_TIAGo_Keyboard.cmd`, new `Remap_TIAGo.cmd`,
+  `README.txt`). New `easy_session.sh drive [slow]` (starts navigation only if no robot link; refuses while a
+  trial runs) and `easy_session.sh remap` (refresh_map start -> slow keyboard -> y save / r redo / n discard
+  -> save as `hardware_room_v2_MMDD`, `_2`... if taken -> stop mapping).
+- Tested here: `drive` opens teleop on the running session and Ctrl+C leaves no process; Ctrl+C inside
+  `docker exec -it` does not end the calling script (so remap reaches its save question); remap `q` exits
+  without touching the session; next save name today would be `hardware_room_v2_1202_2`. The full remap
+  run and the Drive/Remap `.cmd` files are untested on the laptop so far.

@@ -21,10 +21,17 @@ every command so each one can be copied as is.
 
 ---
 
-## Fast way: two double-clicks (since 2 Dec 2026)
+## Fast way: double-click launchers (since 2 Dec 2026)
 
-In the laptop's `tiago-bci-maze` folder (`Documents\GitHub\tiago-bci-maze`, pull first in GitHub Desktop):
+All in the laptop's `Documents\GitHub\tiago-bci-maze\Robot_Launchers` folder (pull first in GitHub Desktop;
+`README.txt` there lists them). Usual order:
 
+0. **`Drive_TIAGo_Keyboard.cmd`**: keyboard driving to put the robot on the X facing C1 (`i` `,` `j` `l` `k`,
+   Ctrl+C to finish). Starts the robot link (navigation only, ~2 min) if no session runs; refused while a
+   trial runs.
+0. **`Remap_TIAGo.cmd`** (only when furniture moved): robot on the X, room still. Starts mapping, opens slow
+   keyboard driving; after Ctrl+C asks **y** save / **r** redo (robot back on the X) / **n** discard. Saves as
+   `hardware_room_v2_MMDD` (`_2`, `_3` ... if taken) and stops mapping; the next Start uses it.
 1. **`Start_TIAGo_Robot.cmd`**: asks the participant code (default `PILOT`) and whether to restart the
    robot session (robot on the X facing C1). It starts the session on the **newest complete map**, shows the
    localization lines and **stops with `NOT READY`** if the robot isn't localized well. Then it opens one
@@ -37,11 +44,12 @@ In the laptop's `tiago-bci-maze` folder (`Documents\GitHub\tiago-bci-maze`, pull
    for the code.
 
 Same thing from any shell on the lab machine (or by SSH):
-`~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]`
+`~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]`,
+`... easy_session.sh drive [slow]`, `... easy_session.sh remap`
 (`MAP=hardware_room_v2_MMDD` overrides the newest-map choice).
 
-Not covered by the launchers (not every session): power-on (Part 1), driving to the X (Part 2), map refresh
-(Part 3), check rounds (Part 5). The parts below are the same steps by hand.
+The launcher window ends with "Press any key to continue": that only closes the launcher; the panes stay.
+Not covered by the launchers: power-on (Part 1) and check rounds (Part 5). The parts below are the same steps by hand.
 
 ---
 

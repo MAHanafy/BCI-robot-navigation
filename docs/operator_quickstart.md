@@ -40,8 +40,11 @@ All in the laptop's `Documents\GitHub\tiago-bci-maze\Robot_Launchers` folder (pu
    - **B Bridge**: SSH tunnel + EEG bridge for that code; retries until the decoder streams, so the order
      doesn't matter; wait for `connected to eegthingy`;
    - **C Operator**: the keyboard terminal, open directly (`s` / `l` / `r` / `c` / `h`).
-2. **`Stop_TIAGo_Robot.cmd`**: stops the bridge and everything of ours, then prints the results table
-   for the code.
+2. **`Stop_TIAGo_Robot.cmd`**: stops the bridge and everything of ours, prints the results table
+   for the code, and copies the results files (`results_<time>.csv` and `results_<time>_table.tex`,
+   the LaTeX table for the paper) into the laptop's `hardware_checks\analysis` folder. To share them,
+   commit and push them in GitHub Desktop. The data itself is saved as it happens; Stop only closes
+   the recording cleanly (Start does the same for the previous session).
 
 Same thing from any shell on the lab machine (or by SSH):
 `~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]`,
@@ -246,7 +249,10 @@ Proves laptop → lab machine → robot before anyone is capped. Device `2` igno
    ```powershell
    ssh -t LAB_USER@LAB_HOST "~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh stop"
    ```
-3. Results table for the paper:
+   (Or double-click `Stop_TIAGo_Robot.cmd`: steps 2 and 3 in one, and it copies the results files to
+   the laptop.)
+3. Results table for the paper (written to `hardware_checks/analysis/results_<time>.csv` and
+   `results_<time>_table.tex` on the lab machine):
    ```powershell
    ssh -t LAB_USER@LAB_HOST "cd ~/exchange/tiago_ws && python3 hardware_checks/analysis/session_results.py --participant PILOT"
    ```

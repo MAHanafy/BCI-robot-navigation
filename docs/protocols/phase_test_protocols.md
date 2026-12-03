@@ -2896,3 +2896,12 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   `docker exec -it` does not end the calling script (so remap reaches its save question); remap `q` exits
   without touching the session; next save name today would be `hardware_room_v2_1202_2`. The full remap
   run and the Drive/Remap `.cmd` files are untested on the laptop so far.
+
+### Results copied to the laptop by the Stop launcher (2026-12-03, ~00:15)
+
+- `Robot_Launchers/Stop_TIAGo_Robot.cmd` now copies `hardware_checks/analysis/results_*` (CSV + LaTeX table
+  from `session_results.py`) from the lab machine into the laptop repo's `hardware_checks\analysis` with `scp`,
+  so they can be committed and pushed from GitHub Desktop. First results run for PILOT (read-only, during the
+  running session): 26/35 trials done, 0 BCI decisions, 164 operator answers, 13 cancelled; "min clearance
+  0.00 m" to be checked in the analysis (21 Nov check rounds are mixed into PILOT).
+- Not tested from the laptop yet (no self-login key here for an `scp` test of the remote wildcard).

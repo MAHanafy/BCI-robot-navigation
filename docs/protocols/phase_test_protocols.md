@@ -2825,3 +2825,52 @@ automatic pose recovery. Run without prompts (`AUTO=1`).
 - First PASS of the 5-round check since the 8 Nov baseline. No recoveries were needed (recovery layer untested
   live). START checks 91-96%. Rounds 1-2 came closest to the tape (edge 0.10-0.12 m, by the robot's own
   estimate); the earlier rounds tonight were 0.49 m+ centre.
+
+### Map refresh + 1-round check (2026-12-02, map hardware_room_v2_1202): clean
+
+Desks and chairs had moved since 21 Nov. The user refreshed the map over SSH from the laptop
+(`refresh_map.sh start` on the X, one restart, keyboard drive, `refresh_map.sh save hardware_room_v2_1202`;
+slight movement outside the rope during mapping). The new map overlays the base frame (single walls, origin
+shift 0.1 m from extent only). `HW_MAZE_NAME=hardware_room_v2_1202 hardware_session.sh experiment`:
+"localized well", 87% with clutter left out, estimate 0.24 m / -7 deg from recorded START (robot visibly
+pointed slightly right, so the estimate matched).
+
+| round | return | guard | paused | held | reloc | min align | at_start | closest to tape (centre / edge) | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | HOME_REACHED | 0 | 0 | 0 | 0 | 45% | 90% | 0.52 / 0.24 m | clean |
+
+- `AUTO=1 clean_trials.sh 1`, session_20261202_212054_KEYBOARD_OPERATOR. Min alignment better than the
+  21 Nov PASS (35-40%). Guard at START afterwards 87-90%.
+- Container start after a reboot over SSH worked with the xhost line in the scripts (desktop session logged in).
+
+### EEG link test with fake EEG, then PILOT session (2026-12-02, ~21:30-21:58)
+
+Robot session `session_20261202_212054_KEYBOARD_OPERATOR`. Laptop: eegthingy-new `classifier/run.py`,
+mode 3 (headless), device 2 (Synthetic), decoder 5 (MIRepNet; the guide had said 3, fixed), with unlabeled
+calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_bci_bridge.sh TEST --max-wrong 3`.
+
+- Bridge: `connected to eegthingy at ws://127.0.0.1:8765`; `C1: window open, target RIGHT` (twice: after a
+  wrong turn) and `C2: window open`. No `attempt` lines.
+- Read-only peek at the tunnel from the lab machine: messages every 0.2 s, per-window MIRepNet confidence
+  0.52-0.72, all below `CONF_FLOOR` 0.85 -> 5/5 abstain, `smoothed.decision` 0. So the bridge correctly
+  sent nothing. MIRepNet no longer reports ~100% confidence on synthetic EEG (20 Nov issue), at least after
+  calibration.
+- Operator `l` at C1 (wrong) -> C1_WRONG and back-out; `r` -> C2: the `/bci_decision` path to the robot works.
+- `h` at C2 during WAITING_FOR_DECISION was ignored by design (HOME only from IDLE / TRIAL_COMPLETE /
+  TRIAL_FAILED / ABORTED); `c` then `h` returned and backed into START. Documented in the quickstart.
+- Not yet shown: a real decoder vote moving the robot (needs real EEG above the confidence floor).
+- Session restarted as `session_20261202_215732_PILOT` on `hardware_room_v2_1202`: localized well, 91%
+  clutter left out, 0.16 m / 0.4 deg from START. The restart also kills an open `bci_decision_publisher`.
+- New doc: `docs/operator_quickstart.md` (every command in order from the laptop, with troubleshooting).
+
+### One-command session launcher (2026-12-02, ~23:30)
+
+- New `container_setup/hardware/easy_session.sh` (start / status / operator / stop) and laptop
+  `Start_TIAGo_Robot.cmd` / `Stop_TIAGo_Robot.cmd` (repo root, CRLF via `.gitattributes`).
+- The PILOT session had died at 23:19: the container exited with code 0 (its terminator window on the lab
+  screen was closed) and came back empty at 23:21. Robot idle, no commands (no bridge).
+- Tested on the lab machine: `easy_session.sh start PILOT` picked `hardware_room_v2_1202`, localized well
+  (94% clutter left out, 0.14 m / 0.4 deg), Ready, exit 0 -> `session_20261202_233357_PILOT`; `status`
+  reports participant, map and alignment (93-96%); `operator` opens the decision terminal and `q` quits with
+  no process left; the results step runs. `stop` not run live (would end the session); the laptop `.cmd`
+  files are untested on Windows so far.

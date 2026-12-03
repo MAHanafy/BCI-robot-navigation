@@ -51,7 +51,7 @@ next, riskier one.
 | G4 | Is the keepout mask loaded and aligned before anything moves? | 🟡 Mostly (one refusal test still to repeat) |
 | G5 | Does the virtual corridor keep the robot inside the tape? | ✅ **10/10 trials, 0 boundary crossings, closest approach 0.41 m** |
 | G6 | Does the full experiment work with a human pressing LEFT/RIGHT on a keyboard? | ✅ **3/3 trials** |
-| G7 | Does EEG output work as the decision input (offline / pilot)? | ▶️ **In progress**: decoder laptop → SSH tunnel → bridge → coordinator chain passes with the real MIRepNet decoder on synthetic EEG; live pilot with a headset next |
+| G7 | Does EEG output work as the decision input (offline / pilot)? | ▶️ **In progress**: decoder laptop → SSH tunnel → bridge → robot link re-tested on the robot 2 Dec (fake EEG); live pilot with the cap next |
 | G8 | Can participants drive it with live EEG? | ⏳ Planned: 3 participants (IRB in place) |
 
 **Since G5/G6 (19–20 Nov pilots):** in a busy room, localization near START proved
@@ -61,9 +61,13 @@ same-frame map refreshes and a re-localization step at START after each return.
 Agreed rule: **5 clean trials in a row** (`hardware_checks/clean_trials.sh 5`) on the
 day before any participant runs. Details: the 19–20 Nov entries in the test log.
 
+**21 Nov:** `clean_trials.sh 5` **passed** (5/5 clean, START 91-96%) after the last return leg was changed
+to back up into START and the localizer's angle search was narrowed. **2 Dec:** map refreshed
+(`hardware_room_v2_1202`), 1-round check clean, EEG link tested on the robot with fake EEG.
+
 **Next milestones**
 
-1. Now: confirm the re-localization at START on the robot, then pass `clean_trials.sh 5`.
+1. Now: live pilot with the cap (`docs/operator_quickstart.md` Part 8).
 2. Live pilot with a team member wearing the headset (calibration, screen test, 2–3 robot trials).
 3. Three participant sessions, once a day's 5-clean-trials check has passed.
 4. By ~20 Dec: results, figures and paper submitted (deadline 30 Dec).
@@ -258,6 +262,9 @@ direction, confidence, whether it was sent, outcome).
 ---
 
 ## Running the robot experiment
+
+> Every command in order, from the decoder laptop: [`docs/operator_quickstart.md`](docs/operator_quickstart.md).
+> Fastest: double-click `Start_TIAGo_Robot.cmd` / `Stop_TIAGo_Robot.cmd` on the laptop.
 
 > Only in the lab, with two people present (one at the emergency stop), and
 > following [`docs/hardware_session_checklist.md`](docs/hardware_session_checklist.md).

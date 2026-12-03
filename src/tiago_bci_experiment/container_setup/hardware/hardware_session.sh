@@ -54,7 +54,7 @@ if [[ "$MODE" == stop ]]; then stop_all; echo "Stopped our session. The robot is
 [[ "$MODE" == nav || "$MODE" == experiment ]] || die "usage: $0 nav|experiment|stop"
 
 echo "=== 1. Network checks ==="
-[[ "$(docker inspect -f '{{.State.Running}}' $C 2>/dev/null)" == true ]] || { xhost +local:root >/dev/null 2>&1; docker start $C >/dev/null; sleep 3; }
+[[ "$(docker inspect -f '{{.State.Running}}' $C 2>/dev/null)" == true ]] || { DISPLAY=:0 XAUTHORITY="${XAUTHORITY:-$(ls /run/user/$(id -u)/.mutter-Xwaylandauth.* /run/user/$(id -u)/gdm/Xauthority 2>/dev/null | head -1)}" xhost +local:root >/dev/null 2>&1; docker start $C >/dev/null; sleep 3; }
 if [[ "$(ip route get 10.68.0.1 | grep -o 'dev [^ ]*' | cut -d' ' -f2)" != wlp130s0f0 ]]; then
   echo "  Route to the robot is missing. Run this, then re-run this script:"
   echo "    sudo ip route add 10.68.0.0/24 via 10.42.0.1 dev wlp130s0f0"

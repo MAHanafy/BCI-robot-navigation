@@ -2,6 +2,9 @@
 
 ## Quick start (after mapping is done)
 
+Step-by-step commands for a whole session from the decoder laptop (no prior knowledge needed):
+[`operator_quickstart.md`](operator_quickstart.md).
+
 Robot on, charger **unplugged**, robot parked **exactly on the START X, facing C1**, second
 person at the e-stop. Follow `docs/hardware_session_checklist.md` for anything with motion.
 On the HOST:
@@ -9,7 +12,7 @@ On the HOST:
 nmcli connection up tiago-128-Hotspot
 ```
 ```bash
-HW_MAZE_NAME=hardware_room_v2_1120 PARTICIPANT=PILOT ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
+HW_MAZE_NAME=hardware_room_v2_1202 PARTICIPANT=PILOT ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
 ```
 It checks the route to the robot, starts our localization + Nav2 on the chosen map,
 seeds the pose at START, prints the localization check (you want `READ: localized well`),
@@ -28,7 +31,7 @@ Environment variables (export or prefix):
 | `SEED_POINT` | `START` | where the robot is parked (`GOAL`, `C3`, ...); `SEED_YAW_DEG` if it faces another way |
 | `LOCALIZER` | `slam` | `amcl` = the old AMCL localizer |
 
-Hardware defaults (as of 20 Nov 2026):
+Current map: **`hardware_room_v2_1202`** (refreshed 2 Dec 2026). Hardware defaults (as of 21 Nov 2026):
 - **slam_toolbox scan matching on the map's pose graph, strict profile**: small corrections
   only, large jumps refused, angle search +-6 deg (was +-20; 21 deg jumps after long turns, 21 Nov),
   laser readings under 1.2 m ignored by the localizer
@@ -55,7 +58,7 @@ Hardware defaults (as of 20 Nov 2026):
   the corridor view and there is no 180 deg turn on the X (that turn, facing the net, let the
   localizer make a 0.26 m / 21 deg wrong correction). The reverse is **steered by the coordinator**
   (10 Hz on the map pose, back onto the START line; Nav2's blind BackUp veered 0.41 m in 2 m on the
-  mat). Stops and aborts if it gets 0.25 m beside the line, on the time limit, or with no pose for 3 s;
+  mat). Stops and aborts if it gets 0.35 m beside the line, on the time limit, or with no pose for 3 s;
   CANCEL/PAUSE stop it like any leg. Falls back to driving forward if the robot is more than 0.5 m
   beside the START line;
 - wrong-turn back-out and TF-based start pose on.
@@ -175,7 +178,19 @@ You want `RESULT: no FAIL items`. "Robot's own navigation is running" and
 **"the robot is being driven right now"** means something is commanding the
 base: find it before going on.
 
+One-command session (2 Dec): `container_setup/hardware/easy_session.sh start|status|operator|stop [CODE]`
+starts `hardware_session.sh experiment` on the newest complete `hardware_room_v2*` map, refuses unless
+"localized well", opens the operator terminal directly, and on stop also ends the EEG bridge and prints the
+results. The laptop's `Start_TIAGo_Robot.cmd` / `Stop_TIAGo_Robot.cmd` (repo root) call it.
+**Don't close the container's terminal window on the lab machine's screen**: it is the container's main
+program, so closing it stops the container and the whole session (happened 2 Dec, 23:19).
+
 ## Refreshing the map (first session of the day, or after the room changed)
+
+Works over SSH too (e.g. from the decoder laptop: `ssh LAB_USER@<lab machine>` for these commands,
+`ssh -t LAB_USER@<lab machine> .../hardware_shell.sh` for the keyboard). The container's main program is
+a GUI terminal, so after a reboot someone must be logged in at the lab machine's screen; the scripts then
+grant it the display themselves (25 Nov).
 
 Keeps the 8 Nov frame, so waypoints and tape positions stay valid. Room completely still,
 robot on the X facing C1:
@@ -188,6 +203,10 @@ a full slow turn at START and at each corner, and **end back on the X facing C1*
 ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/refresh_map.sh save hardware_room_v2_MMDD
 ```
 Don't keep a refresh made with people moving around (19 Nov: people ended up in the map).
+To start a refresh over, put the robot back on the X and run `refresh_map.sh start` again: it always
+continues from the base map, so the earlier attempt is discarded (nothing is kept until `save`).
+`HOME` (`h`) is accepted only when no trial runs: mid-trial press `c` first, then `h`.
+`hardware_session.sh` (start or stop) also closes an open operator terminal (`bci_decision_publisher`).
 
 ## Mapping the room from scratch (done 7-8 Nov; historical)
 

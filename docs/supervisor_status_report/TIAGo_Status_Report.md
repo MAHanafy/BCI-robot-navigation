@@ -1,17 +1,25 @@
 # TIAGo Virtual-Corridor Maze: Where the Project Stands
 
-**Project status report: the physical robot runs the full maze; localization near START in a busy room is being fixed before the EEG pilot**
+**Project status report: the physical robot passed 5 clean trials in a row; the EEG link works on the robot; live EEG pilot next**
 
 Can a Nav2 keepout mask (floor tape in the real room, with no physical walls) safely keep a keyboard- or BCI-driven TIAGo-128c inside a six-corner decision maze?
 
 | | |
 |---|---|
 | **Prepared by** | Hunter Grieser |
-| **As of** | 20 Nov 2026 (9 Nov sections kept below; previous report: 25 Sep 2026, simulation only) |
+| **As of** | 2 Dec 2026 (9 Nov sections kept below; previous report: 25 Sep 2026, simulation only) |
 | **Stack** | ROS 2 Humble · Nav2 · PAL alum 25.01 |
 | **Note** | `index.html` in this folder is the 25 Sep (simulation-era) page; this Markdown file is the current report. |
 
 ---
+
+## Update, 2 Dec 2026
+
+1. **5 clean trials in a row passed on 21 Nov** (all 5 clean, robot back on START with 91-96% laser match). Fixes: the last return leg now backs up into START (no 180° turn on the X, where the localizer had made 21° wrong corrections), the localizer's angle search was narrowed to ±6°, and an automatic pose-recovery step was added.
+2. **Map refreshed on 2 Dec** after desks and chairs moved (`hardware_room_v2_1202`, same map frame, so the corridor and waypoints are unchanged). One automatic check round was clean: closest approach to the tape 0.52 m (robot centre).
+3. **EEG link tested on the robot** with MIRepNet on synthetic EEG: laptop → SSH tunnel → bridge → robot works. MIRepNet's confidence on noise is now 0.5–0.7, below its 0.85 floor, so it correctly sends no decision (the 20 Nov 100%-confidence concern did not recur).
+4. **Next:** live pilot with the cap on a team member, then three participant sessions after a 5-clean-trials check on the day.
+5. A step-by-step operator guide now covers the whole session without outside help (`docs/operator_quickstart.md`).
 
 ## Update, 20 Nov 2026
 

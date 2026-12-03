@@ -41,7 +41,7 @@ On the **decoder laptop** (same network as the lab machine):
    ```
    The tunnel makes the laptop's decoder appear on the lab machine's port 8765; the bridge runs on
    the lab network (domain 77) and refuses to start if the robot link isn't ready.
-3. Start trials from the keyboard terminal (`s`), `h` to return home between trials.
+3. Start trials from the keyboard terminal (`s`), `h` to return home between trials (mid-trial: `c`, then `h`).
 
 After the session: `hardware_session.sh stop`, then
 `python3 hardware_checks/analysis/session_results.py --participant S01` for the results table.
@@ -79,8 +79,11 @@ P3, P4. eegthingy is the source of truth; check its `config.py` if it has change
 
 ### Decoder start-up and calibration (eegthingy `classifier/run.py`, about 5 min)
 
-1. Device: `1` (USB, OpenBCI Cyton+Daisy); `2` is BrainFlow's synthetic board.
-2. Decoder: `3` (MIRepNet; uses `mirepnet_pipeline/weights/MIRepNet_finetuned.pth` if present).
+0. Mode: `3` (Online, headless). Start it on the laptop with
+   `cd $HOME\Documents\GitHub\eegthingy-new; uv run python classifier/run.py`.
+1. Device: `1` (USB, OpenBCI Cyton+Daisy); `2` is BrainFlow's synthetic board (connection test without the cap).
+2. Decoder: the "Foundation: MIRepNet" line (`5` in the 20 Nov menu; check the number, the menu can change),
+   then `1` (with unlabeled calibration). Uses `mirepnet_pipeline/weights/MIRepNet_finetuned.pth` if present.
 3. Training files: pick recordings from eegthingy's `data/` (`*_mi_raw.fif`, earlier subjects); it trains.
 4. Live calibration 1/2 (30 s): the participant imagines the movements, alternating left and right hand
    (aligns the model to this person today).
@@ -132,6 +135,13 @@ cd /home/user/exchange/tiago_ws/src/tiago_bci_experiment/bci
    answers with `l`/`r`). Escape or Ctrl-C stops and saves.
 
 ## Testing without the headset
+
+- **Link test with the real decoder on fake EEG (2 Dec 2026):** decoder device `2` (Synthetic), bridge
+  subject `TEST`, then `s` in the operator terminal. After calibration MIRepNet's confidence on synthetic
+  EEG is 0.5-0.7, below `CONF_FLOOR` 0.85, so every reading abstains (`decision` 0) and the bridge sends
+  nothing: correct behaviour (the 20 Nov "100% confidence on noise" no longer shows). The link is proven by
+  `connected to eegthingy`, `C1: window open` in the bridge, and the robot acting on `l`/`r` sent on the same
+  `/bci_decision` topic. Steps: [`operator_quickstart.md`](operator_quickstart.md) Part 7.
 
 - `python3 mi_bci.py selftest`: synthetic mu-rhythm data. A lateralised signal must be learned, and
   pure noise must stay near chance with most decisions rejected by the gate.

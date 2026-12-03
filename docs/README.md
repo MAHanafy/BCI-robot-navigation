@@ -8,6 +8,7 @@ The project overview, current status and quick "how to run" are in the top-level
 
 | Document | Use it for |
 |---|---|
+| [`operator_quickstart.md`](operator_quickstart.md) | **Start here:** every command in order, from the laptop over SSH: power-on, drive to START, map refresh, check round, EEG link test, live EEG session, shutdown, troubleshooting |
 | [`hardware_session_checklist.md`](hardware_session_checklist.md) | **Every robot session:** roles, e-stop rules, room rules, before / between / after trials |
 | [`robot_runbook.md`](robot_runbook.md) | Running on the real robot: session script, settings, defaults, map refresh, all robot-side tools |
 | [`eeg_bci_guide.md`](eeg_bci_guide.md) | EEG sessions: headset, montage, calibration, decoder laptop and bridge, retry limits |

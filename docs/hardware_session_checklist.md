@@ -61,6 +61,8 @@ changes from day to day, and **people moving near the maze confuse it**.
 
 ## Decoder laptop (EEG sessions)
 
+Full command sequence: [`operator_quickstart.md`](operator_quickstart.md) Parts 7-8 (link test with fake EEG first).
+
 1. Laptop on the same network as the workstation; SSH key login works (`ssh -o BatchMode=yes LAB_USER@LAB_HOST echo ok`).
 2. Start the decoder (MIRepNet in `eegthingy-new`, `classifier/run.py` or BCI Studio) **with live calibration**.
 3. Connect: BCI Studio's TIAGo session (ROS setup = `container_setup/hardware/bci_lab_env.sh`, domain 77), or by hand:

@@ -49,6 +49,8 @@ start)
   echo "=== Robot session: participant $P, map $MAPNAME ==="
   echo "Robot must be on the X facing C1. Takes about 3 minutes; the robot does not move."
   LOG="$W/hw_easy_start.log"
+  # a bridge left over from an earlier session must not send into this one
+  running && docker exec $C bash -c "pkill -INT -f '[e]eg_ws_bridge.py'" 2>/dev/null && echo "Stopped an older EEG bridge."
   HW_MAZE_NAME="$MAPNAME" PARTICIPANT="$P" "$HW/hardware_session.sh" experiment 2>&1 | tee "$LOG" \
     | grep --line-buffered -E '^===|ok:|STOPPED|READ:|clutter left out|vs START|Route|sudo ip route'
   if grep -q 'READ: localized well' "$LOG" && grep -q '=== Ready ===' "$LOG"; then

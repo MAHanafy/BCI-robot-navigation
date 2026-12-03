@@ -33,6 +33,7 @@ import threading
 import time
 
 import websockets
+import websockets.exceptions
 
 from mi_bci import WAYPOINTS, Events, RobotTracker, stamp, subj_dir
 
@@ -147,8 +148,10 @@ async def stream(url, bridge):
                 bridge.windows = 0
                 async for msg in ws:
                     bridge.on_payload(json.loads(msg))
-        except (OSError, websockets.ConnectionClosed) as e:
-            print(f'eegthingy not reachable at {url} ({e}); retrying', flush=True)
+        # WebSocketException covers ConnectionClosed and the failed handshake seen when the
+        # SSH tunnel accepts the connection before the laptop's decoder listens (2026-12-02).
+        except (OSError, asyncio.TimeoutError, websockets.exceptions.WebSocketException) as e:
+            print(f'eegthingy not reachable at {url} ({type(e).__name__}: {e}); retrying', flush=True)
         await asyncio.sleep(CONFIG['reconnect_s'])
 
 

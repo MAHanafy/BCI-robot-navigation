@@ -2874,3 +2874,11 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   reports participant, map and alignment (93-96%); `operator` opens the decision terminal and `q` quits with
   no process left; the results step runs. `stop` not run live (would end the session); the laptop `.cmd`
   files are untested on Windows so far.
+- First laptop run of `Start_TIAGo_Robot.cmd` (23:44): three panes opened. The bridge pane started before
+  the decoder listened; the SSH tunnel accepted the connection with nothing behind it and the bridge died
+  with `websockets InvalidMessage: did not receive a valid HTTP response` (only OSError / ConnectionClosed
+  were retried). Fixed in `eeg_ws_bridge.py`: any websocket handshake error or timeout now retries; tested
+  against a port that accepts and closes (retries every second). Decoder after calibration on the real cap:
+  confidences 50-62%, all abstaining.
+- Also: `run_bci_bridge.sh` and `easy_session.sh start` now stop any older `eeg_ws_bridge.py` first, so a
+  bridge left behind by a closed laptop window can't send decisions alongside a new one.

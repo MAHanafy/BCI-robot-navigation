@@ -1,7 +1,7 @@
 TIAGo robot launchers (Windows decoder laptop)
 ==============================================
 Double-click these. Each one connects to the lab machine over SSH; the robot itself is never changed.
-Full guide: docs\operator_quickstart.md
+Full guide: docs\guide\README.md (start with getting-started.md and robot-session.md)
 
 Usual order on a robot day:
   1. Drive_TIAGo_Keyboard.cmd  - drive the robot onto the X facing C1 (keys i , j l k; Ctrl+C to finish)

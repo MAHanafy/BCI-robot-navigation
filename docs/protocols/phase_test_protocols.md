@@ -2946,3 +2946,15 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   calibrated; (3) 60 s imagery check with a recording; (4) only if it separates LEFT/RIGHT, run trials.
   If the signal is clean but decoding is still poor: record EXP4 training data for this wearer
   (`main.py` → 1, subject 30, runs 1-4), fine-tune MIRepNet on it (`main.py` → 4 → 4), then repeat (3).
+
+### Documentation reorganized; public repository (2026-12-15)
+
+- New layout modelled on a user-guide style: a shorter top-level `README.md` (what it does, guide table,
+  help, install, license, maintainers), a user guide in `docs/guide/` (getting started, robot session,
+  EEG session, driving and map refresh, keys, troubleshooting, data and files, glossary),
+  `docs/architecture.md` (components, two networks, decision path, state machine, safety layers),
+  `CHANGELOG.md`, and `docs/images/real_maze_keepout.png`.
+- `docs/operator_quickstart.md` is now a pointer page mapping its old parts to the guide pages; links in
+  the checklist, runbook, EEG guide and `Robot_Launchers/README.txt` point to the guide. The old README's
+  `mi_bci.py` developer details moved to the end of `docs/eeg_bci_guide.md`.
+- No change to any program, default or procedure.

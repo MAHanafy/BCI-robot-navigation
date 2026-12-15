@@ -61,7 +61,7 @@ changes from day to day, and **people moving near the maze confuse it**.
 
 ## Decoder laptop (EEG sessions)
 
-Full command sequence: [`operator_quickstart.md`](operator_quickstart.md) Parts 7-8 (link test with fake EEG first).
+Full command sequence: [EEG sessions](guide/eeg-session.md) in the user guide (link test with fake EEG first).
 
 1. Laptop on the same network as the workstation; SSH key login works (`ssh -o BatchMode=yes LAB_USER@LAB_HOST echo ok`).
 2. Signal check in the OpenBCI GUI (railed % near 0, blinks on Fz/F3/F4), close the GUI, then start the decoder

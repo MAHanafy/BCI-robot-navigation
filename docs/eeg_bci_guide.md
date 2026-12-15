@@ -146,7 +146,7 @@ cd /home/user/exchange/tiago_ws/src/tiago_bci_experiment/bci
   EEG is 0.5-0.7, below `CONF_FLOOR` 0.85, so every reading abstains (`decision` 0) and the bridge sends
   nothing: correct behaviour (the 20 Nov "100% confidence on noise" no longer shows). The link is proven by
   `connected to eegthingy`, `C1: window open` in the bridge, and the robot acting on `l`/`r` sent on the same
-  `/bci_decision` topic. Steps: [`operator_quickstart.md`](operator_quickstart.md) Part 7.
+  `/bci_decision` topic. Steps: [EEG sessions](guide/eeg-session.md#before-any-participant-link-test-with-fake-eeg) in the user guide.
 
 - `python3 mi_bci.py selftest`: synthetic mu-rhythm data. A lateralised signal must be learned, and
   pure noise must stay near chance with most decisions rejected by the gate.
@@ -160,3 +160,51 @@ cd /home/user/exchange/tiago_ws/src/tiago_bci_experiment/bci
 Plug the OpenBCI dongle in **before** starting the container. A privileged container doesn't pick up USB
 devices plugged in later: if `ls /dev/ttyUSB*` shows nothing in the container, the container needs a
 restart (stop our robot session first).
+
+## mi_bci.py: program modes, classifier and data format
+
+Moved here from the top-level README on 15 Dec 2026. Setup on any computer with Python 3.10+:
+`python3 -m pip install numpy scipy brainflow pyyaml`, then `python3 mi_bci.py selftest` (prints `PASS`;
+no headset needed).
+
+| Mode | What it does |
+|---|---|
+| `check` | 10 s recording; flags railed, flat or noisy channels |
+| `calibrate` | Shows the cues full screen and records EEG + markers |
+| `train` | Trains the classifier on all calibration runs; prints cross-validated accuracy |
+| `screen-test` | Online decisions with feedback, no robot. Gate for robot trials (>= 65 %) |
+| `robot` | Listens to the coordinator; in each decision window shows the cue, classifies, sends the decision |
+| `selftest` | Synthetic-data check of the whole pipeline |
+
+`--board synthetic` runs any streaming mode without a headset; `--headless` prints cues instead of
+opening a window.
+
+Classifier: band-pass 8-30 Hz (Butterworth, order 4, zero phase); epoch 0.5-3.5 s after cue onset
+(375 samples x 16 channels); CSP with 3 filter pairs → log-variance features; shrinkage LDA; Platt
+scaling fitted on cross-validated outputs, so the confidence is honest (without it, chance-level data
+passed the 0.65 gate 92 % of the time; with it, 5-8 %).
+
+To swap the classifier, replace the `CSPLDA` class with one that has:
+
+| Method | Input → output |
+|---|---|
+| `fit(X, y)` | `X`: trials x 16 channels x 375 samples (band-passed, µV); `y`: 0 = LEFT, 1 = RIGHT |
+| `p_right(X)` | same `X` shape → probability of RIGHT for each trial |
+| `save(path)` / `load(path)` | store and restore the trained model (one file per subject) |
+
+If the model needs other preprocessing, change `epoch_at()` / `BAND` / `WIN` with it, so training and
+online use stay identical. Keep Platt scaling (or your own calibration), and report cross-validated
+accuracy with `train` so results are comparable.
+
+Each run saves `bci_data/<subject>/<mode>_<YYYYmmdd_HHMMSS>.npz`:
+
+| Key | Meaning |
+|---|---|
+| `data` | BrainFlow array, rows = board channels, columns = samples |
+| `eeg_rows` | which rows are the 16 EEG channels (µV) |
+| `ts_row` | row with Unix timestamps (same clock as the trial CSV) |
+| `mk_row` | event markers: 3 fixation, 1 LEFT cue, 2 RIGHT cue, 9 imagery end, 11/12/13 robot-window cue (LEFT/RIGHT/free) |
+| `fs`, `labels`, `board_id` | sampling rate, channel names, BrainFlow board id |
+
+Plus `<mode>_<time>_events.csv`, one row per cue or decision (target, decoded direction, confidence,
+whether it was sent, outcome).

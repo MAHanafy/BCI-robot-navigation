@@ -10,7 +10,7 @@ validates): it forwards the 4-of-5 vote (`smoothed.decision`, not the dwell-gate
 decision per imagery episode.
 
 1. Start the robot side and the keyboard terminal as usual (operator backup).
-2. Start eegthingy's online decoder (`python classifier/run.py --headless`, or the SBC binary) and do its
+2. Start eegthingy's online decoder (`uv run python classifier/run.py --online-headless`, or the SBC binary) and do its
    calibration. Set eegthingy's `WS_HOST` to the address the bridge connects to, not `0.0.0.0`.
 3. In a lab shell (needs `python3 -m pip install websockets` in the container once):
    ```bash
@@ -32,7 +32,7 @@ session recording (`hardware_checks/bags/session_<time>_S01`). Keep the keyboard
 as the operator's backup (`hardware_session.sh` prints the command).
 
 On the **decoder laptop** (same network as the lab machine):
-1. Start the decoder (eegthingy `classifier/run.py --headless`, or BCI Studio / MIRepNet) so it
+1. Start the decoder (eegthingy `classifier/run.py --online-headless`, or BCI Studio / MIRepNet) so it
    streams on the laptop's port 8765.
 2. Either let **BCI Studio** connect (settings in `container_setup/hardware/bci_lab_env.sh`: container
    `tiago-128-dev`, workspace `/home/user/exchange/tiago_ws`, ROS setup = that file, domain 77), **or** by hand:
@@ -79,12 +79,17 @@ P3, P4. eegthingy is the source of truth; check its `config.py` if it has change
 
 ### Decoder start-up and calibration (eegthingy `classifier/run.py`, about 5 min)
 
-0. Mode: `3` (Online, headless). Start it on the laptop with
-   `cd $HOME\Documents\GitHub\eegthingy-new; uv run python classifier/run.py`.
+0. First check the signal in the OpenBCI GUI (railed % near 0 on every channel, blinks visible on
+   Fz/F3/F4), then **close the GUI**. 14 Dec: all 16 channels railed at 100 % and the decoder output froze
+   (see the test log). Start the decoder on the laptop with
+   `cd $HOME\Documents\GitHub\eegthingy-new; uv run python classifier/run.py --online-headless`
+   (skips the mode menu = Online, headless, and turns on the crash-safe recorder: raw EEG, decisions,
+   console and events go to `recordings\diagnostic-sessions\<time>_online_headless_interactive\`, git-ignored).
 1. Device: `1` (USB, OpenBCI Cyton+Daisy); `2` is BrainFlow's synthetic board (connection test without the cap).
 2. Decoder: the "Foundation: MIRepNet" line (`5` in the 20 Nov menu; check the number, the menu can change),
    then `1` (with unlabeled calibration). Uses `mirepnet_pipeline/weights/MIRepNet_finetuned.pth` if present.
-3. Training files: pick recordings from eegthingy's `data/` (`*_mi_raw.fif`, earlier subjects); it trains.
+3. Model: pick a saved model from the list (`1` = newest), or `t` to train from eegthingy's `data/`
+   (`*_mi_raw.fif`, earlier subjects).
 4. Live calibration 1/2 (30 s): the participant imagines the movements, alternating left and right hand
    (aligns the model to this person today).
 5. Live calibration 2/2 (30 s): the participant relaxes and imagines nothing (sets the neutral point).

@@ -64,10 +64,13 @@ day before any participant runs. Details: the 19–20 Nov entries in the test lo
 **21 Nov:** `clean_trials.sh 5` **passed** (5/5 clean, START 91-96%) after the last return leg was changed
 to back up into START and the localizer's angle search was narrowed. **2 Dec:** map refreshed
 (`hardware_room_v2_1202`), 1-round check clean, EEG link tested on the robot with fake EEG.
+**14 Dec:** map refreshed from the laptop (`hardware_room_v2_1214`); first trial driven by the EEG decoder,
+but the amplifier had all 16 channels railed, so the decoder output was frozen and the EEG data is invalid.
+The decoder now starts with `--online-headless` (raw EEG recorded as it streams).
 
 **Next milestones**
 
-1. Now: live pilot with the cap (`docs/operator_quickstart.md` Part 8).
+1. Now: fix the railed channels, pass the 60 s imagery check, then the live pilot with the cap (`docs/operator_quickstart.md` Part 8).
 2. Live pilot with a team member wearing the headset (calibration, screen test, 2–3 robot trials).
 3. Three participant sessions, once a day's 5-clean-trials check has passed.
 4. By ~20 Dec: results, figures and paper submitted (deadline 30 Dec).

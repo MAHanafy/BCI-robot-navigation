@@ -64,7 +64,9 @@ changes from day to day, and **people moving near the maze confuse it**.
 Full command sequence: [`operator_quickstart.md`](operator_quickstart.md) Parts 7-8 (link test with fake EEG first).
 
 1. Laptop on the same network as the workstation; SSH key login works (`ssh -o BatchMode=yes LAB_USER@LAB_HOST echo ok`).
-2. Start the decoder (MIRepNet in `eegthingy-new`, `classifier/run.py` or BCI Studio) **with live calibration**.
+2. Signal check in the OpenBCI GUI (railed % near 0, blinks on Fz/F3/F4), close the GUI, then start the decoder
+   (MIRepNet in `eegthingy-new`, `classifier/run.py --online-headless` or BCI Studio) **with live calibration**.
+   Do the 60 s imagery check (rest / RIGHT / LEFT, 20 s each) before the first trial; don't start if the output is stuck on one class.
 3. Connect: BCI Studio's TIAGo session (ROS setup = `container_setup/hardware/bci_lab_env.sh`, domain 77), or by hand:
    `ssh -t -R 8765:127.0.0.1:8765 LAB_USER@LAB_HOST ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/run_bci_bridge.sh S01`.
 4. Keep the keyboard decision terminal open: **after 3 wrong decisions at one corner the program

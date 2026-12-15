@@ -36,7 +36,11 @@ All in the laptop's `Documents\GitHub\tiago-bci-maze\Robot_Launchers` folder (pu
    robot session (robot on the X facing C1). It starts the session on the **newest complete map**, shows the
    localization lines and **stops with `NOT READY`** if the robot isn't localized well. Then it opens one
    Windows Terminal window with three panes (or three windows if Windows Terminal is missing):
-   - **A Decoder**: already in `eegthingy-new`; answer `3`, `1` (cap) or `2` (fake EEG), `5`, `1`, `1`;
+   - **A Decoder**: already in `eegthingy-new`, started with `--online-headless` (2026-12-14), so the
+     first menu is skipped; answer `1` (cap) or `2` (fake EEG), Enter (serial port), `5` (MIRepNet) or
+     `1` (EA + FB-CSP), `1`, `1`. Raw EEG, decisions and the console are saved as they happen in
+     `eegthingy-new\recordings\diagnostic-sessions\<time>_online_headless_interactive\` (survives
+     closing the window or a crash);
    - **B Bridge**: SSH tunnel + EEG bridge for that code; retries until the decoder streams, so the order
      doesn't matter; wait for `connected to eegthingy`;
    - **C Operator**: the keyboard terminal, open directly (`s` / `l` / `r` / `c` / `h`).
@@ -197,9 +201,10 @@ Proves laptop → lab machine → robot before anyone is capped. Device `2` igno
 
 1. **Window A, decoder:**
    ```powershell
-   cd $HOME\Documents\GitHub\eegthingy-new; uv run python classifier/run.py
+   cd $HOME\Documents\GitHub\eegthingy-new; uv run python classifier/run.py --online-headless
    ```
-   Answer: `3` (Online, headless) → `2` (Synthetic) → the **"Foundation: MIRepNet"** line (`5`; check the
+   `--online-headless` skips the first menu and turns on the crash-safe recorder (raw EEG, decisions,
+   console in `recordings\diagnostic-sessions\`; 2026-12-14). Answer: `2` (Synthetic) → the **"Foundation: MIRepNet"** line (`5`; check the
    number, the menu can change) → `1` (with calibration) → `1` (saved model). Let both 30 s calibration
    phases run.
 2. **Window B, tunnel + bridge** (subject `TEST` keeps this out of the participant data):
@@ -226,8 +231,15 @@ Proves laptop → lab machine → robot before anyone is capped. Device `2` igno
 
 1. **Cap (~15-20 min):** gel the 15 decoder electrodes **Cz, Pz, C3, C4, T5, T6, Fz, F7, F8, F3, F4, T3,
    T4, P3, P4** plus reference and ground (C3, Cz, C4 matter most). OpenBCI dongle in the laptop, board on.
+   **Signal check (~2 min):** open the OpenBCI GUI, start the board: railed % near 0 on every channel,
+   tens of µV, blinks visible on Fz/F3/F4. If all channels rail at 100 % (14 Dec), check reference and
+   ground first, then power-cycle board and dongle, gain x24 / Normal / Bias / SRB2, batteries, gel.
+   **Close the OpenBCI GUI** before window A (only one program can use the board).
 2. **Window A, decoder with the real board:** same command as Part 7, but device **`1` (USB)**:
-   `3` → `1` → MIRepNet (`5`) → `1` → `1`. A port/board error here means the cap isn't being read.
+   `1` → Enter (serial port) → MIRepNet (`5`) → `1` → `1`. A port/board error here means the cap isn't
+   being read. **Before the first trial, do the 60 s imagery check** (rest 20 s, RIGHT 20 s, LEFT 20 s):
+   window A must switch between `1` (LEFT) and `2` (RIGHT) with the imagery. If it stays on one class
+   (14 Dec: stuck on RIGHT at 100% for 4 min), don't start trials; recalibrate first.
    Calibration: 30 s imagining left and right hand movements, alternating; then 30 s relaxed.
 3. **Window B:** the Part 7 command with the participant code instead of `TEST`:
    ```powershell

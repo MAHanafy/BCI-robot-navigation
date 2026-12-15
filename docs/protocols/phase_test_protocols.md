@@ -2905,3 +2905,44 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   running session): 26/35 trials done, 0 BCI decisions, 164 operator answers, 13 cancelled; "min clearance
   0.00 m" to be checked in the analysis (21 Nov check rounds are mixed into PILOT).
 - Not tested from the laptop yet (no self-login key here for an `scp` test of the remote wildcard).
+
+### First EEG-driven trial; decoder recorder switched on (2026-12-14, ~22:00-23:05)
+
+- **Map refresh** from the laptop (`Remap_TIAGo.cmd`, first use from the laptop): saved
+  `hardware_room_v2_1214`; 7185 drive commands reached the robot; 95 % of the new wall cells lie within
+  0.10 m of the 2 Dec map (same frame). Start used it automatically.
+- **Session `hunter`, MIRepNet (`5`), cap on.** Trial 1: C1 RIGHT and C2 RIGHT correct by EEG, C3 RIGHT
+  wrong by EEG, C3 retry LEFT by keyboard, C4 cancelled; min clearance 0.57 m.
+- **Not valid EEG data.** A read-only websocket recording through the tunnel showed the decoder output
+  LEFT (~88 %) until 22:51:20, then RIGHT at a constant 100 % (p = 0.9999999988) for over 4 min,
+  starting 30 s before the trial. The two correct answers came from that frozen output (both corners
+  were RIGHT). The bridge did not answer C3-retry or C4 because the vote never broke to 0 (fresh-vote rule
+  worked as designed). Cause unknown (the wearer reports the cap was fine).
+- **Gap found:** menu mode `3` (headless) saved only decisions on Ctrl+C, no raw EEG, so the freeze
+  can't be analysed. The decoder already has a crash-safe recorder (`utils/session_audit.py`: raw EEG
+  float32 journal, decisions, console, events), active only when started with a command-line flag.
+- **Change:** `Start_TIAGo_Robot.cmd` starts the decoder with `classifier/run.py --online-headless`
+  (first menu skipped; the rest of the answers unchanged). Dry run on the lab machine: the folder
+  `recordings/diagnostic-sessions/<time>_online_headless_interactive/` is created before the device
+  menu (git-ignored). **Not yet run from the laptop.** Next: 60 s imagery check with the recorder on,
+  before any further trial.
+
+### Imagery checks and railed amplifier (2026-12-14, ~23:05-23:30)
+
+- **23:06, MIRepNet with calibration (recalibrated):** 60 s check (rest / RIGHT / LEFT, 20 s each).
+  Mean P(right) 0.49 / 0.43 / 0.49, no decisions in any block. Afterwards it drifted to ~0.62 with
+  111 RIGHT commits while idle.
+- **23:19, MIRepNet without calibration:** P(right) 1.00 constant in the LEFT block (only block caught;
+  the recorder was started late).
+- **Cause found by the wearer:** the OpenBCI GUI showed **all 16 channels railed at 100 %** (not seen
+  earlier in the day). All EEG output from 14 Dec (trial 1 and both checks) is invalid and is not used.
+- **Rule added:** before the decoder starts, open the OpenBCI GUI and check that the railed % is near 0
+  and blinks show on Fz/F3/F4; then close the GUI (only one program can hold the board). If every channel
+  rails at once, check reference (SRB) and ground (BIAS) first, then power-cycle board and dongle,
+  channel settings (gain x24, Normal, Bias on, SRB2 on), batteries, gel.
+- **State at the end of 14 Dec:** robot home and idle; map `hardware_room_v2_1214`; session `hunter` still
+  running on the lab machine (stop it with `easy_session.sh stop` or `Stop_TIAGo_Robot.cmd`). Next:
+  (1) fix the railing (reference/ground first); (2) start the decoder with `--online-headless`, MIRepNet
+  calibrated; (3) 60 s imagery check with a recording; (4) only if it separates LEFT/RIGHT, run trials.
+  If the signal is clean but decoding is still poor: record EXP4 training data for this wearer
+  (`main.py` → 1, subject 30, runs 1-4), fine-tune MIRepNet on it (`main.py` → 4 → 4), then repeat (3).

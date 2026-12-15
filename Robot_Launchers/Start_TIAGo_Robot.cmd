@@ -37,9 +37,11 @@ if errorlevel 1 (
 
 echo.
 echo Opening: decoder ^| tunnel + bridge ^| operator terminal
-echo Decoder answers: 3 (headless), 1 = cap or 2 = fake EEG, 5 (MIRepNet), 1 (calibration), 1 (saved model)
+echo Decoder answers: 1 = cap or 2 = fake EEG, Enter (port), 5 (MIRepNet) or 1 (EA + FB-CSP), 1 (calibration), 1 (saved model)
+echo Raw EEG, decisions and the decoder output are saved as they happen in eegthingy-new\recordings\diagnostic-sessions
 echo Operator keys: s start, l / r answer, c cancel, h home (mid-trial: c first, then h)
-set "DEC=uv run python classifier/run.py"
+rem --online-headless: skips the first menu and turns on the decoder's crash-safe recorder (2026-12-14)
+set "DEC=uv run python classifier/run.py --online-headless"
 set "BRIDGE=ssh -t -o ExitOnForwardFailure=yes -R 8765:127.0.0.1:8765 %LAB% %HW%/run_bci_bridge.sh %P% --max-wrong 3"
 set "OPER=ssh -t %LAB% %HW%/easy_session.sh operator"
 

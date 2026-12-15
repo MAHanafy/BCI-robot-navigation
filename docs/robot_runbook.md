@@ -12,7 +12,7 @@ On the HOST:
 nmcli connection up tiago-128-Hotspot
 ```
 ```bash
-HW_MAZE_NAME=hardware_room_v2_1202 PARTICIPANT=PILOT ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
+HW_MAZE_NAME=hardware_room_v2_1214 PARTICIPANT=PILOT ~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware/hardware_session.sh experiment
 ```
 It checks the route to the robot, starts our localization + Nav2 on the chosen map,
 seeds the pose at START, prints the localization check (you want `READ: localized well`),
@@ -31,7 +31,7 @@ Environment variables (export or prefix):
 | `SEED_POINT` | `START` | where the robot is parked (`GOAL`, `C3`, ...); `SEED_YAW_DEG` if it faces another way |
 | `LOCALIZER` | `slam` | `amcl` = the old AMCL localizer |
 
-Current map: **`hardware_room_v2_1202`** (refreshed 2 Dec 2026). Hardware defaults (as of 21 Nov 2026):
+Current map: **`hardware_room_v2_1214`** (refreshed 14 Dec 2026 from the laptop with `Remap_TIAGo.cmd`; 95 % of its wall cells within 0.10 m of `_1202`; `easy_session.sh start` picks the newest map automatically). Hardware defaults (as of 21 Nov 2026):
 - **slam_toolbox scan matching on the map's pose graph, strict profile**: small corrections
   only, large jumps refused, angle search +-6 deg (was +-20; 21 deg jumps after long turns, 21 Nov),
   laser readings under 1.2 m ignored by the localizer

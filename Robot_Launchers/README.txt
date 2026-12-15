@@ -15,3 +15,5 @@ Notes:
   - Never close the terminal window shown on the lab machine's screen: it ends the whole session.
   - Mid-trial, press c (cancel) before h (home) in the operator pane.
   - The decoder project is expected in Documents\GitHub\eegthingy-new (set EEG_DIR to change it).
+  - The decoder starts with --online-headless: raw EEG, decisions and its console output are saved as they
+    happen in eegthingy-new\recordings\diagnostic-sessions (that folder is not uploaded to GitHub).

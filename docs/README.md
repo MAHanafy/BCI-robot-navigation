@@ -37,20 +37,17 @@ is in [`guide/`](guide/README.md).
 | [`protocols/physical_tiago_transfer_guide.md`](protocols/physical_tiago_transfer_guide.md) | Superseded early plan for the real robot; kept for history |
 | [`operator_quickstart.md`](operator_quickstart.md) | Moved into the user guide (15 Dec 2026); the page maps old parts to new pages |
 
-## Reports and paper
+## Reports
 
 | Document | Use it for |
 |---|---|
 | [`supervisor_status_report/TIAGo_Status_Report.md`](supervisor_status_report/TIAGo_Status_Report.md) | Current status for the supervisor |
 | [`supervisor_status_report/TIAGo_Status_Report_2026-09-25.md`](supervisor_status_report/TIAGo_Status_Report_2026-09-25.md), `index.html` | 25 Sep report (simulation era), kept as a snapshot |
-| [`paper/`](paper/) | Older LaTeX draft (the live paper is on Overleaf); `refs_verification_report.md` and `lit_search_report.md` are still current |
 
-## Collaborators' documents (kept where they are)
+## Not in this repository
 
-| Document | Owner |
-|---|---|
-| [`../README_MIRepNet.md`](../README_MIRepNet.md) | Mourad: MIRepNet Gazebo simulations |
-| [`../tiago_integration/README.md`](../tiago_integration/README.md) | Mourad: MIRepNet ↔ TIAGo integration |
+The paper draft, the EEG decoder (`eegthingy-new`, with MIRepNet) and its Gazebo simulation integration
+are kept in separate, private repositories.
 
 ## Where to add things
 

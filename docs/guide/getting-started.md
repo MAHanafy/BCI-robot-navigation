@@ -33,13 +33,15 @@ back to START.
 
 ### The decoder laptop (Windows), once
 
-1. Install **GitHub Desktop** and clone `huntergrieser/tiago-bci-maze` and `MouradMgad/eegthingy-new`
-   into `Documents\GitHub\`. The launchers expect the decoder there; set the environment variable
+1. Install **GitHub Desktop** and clone `MAHanafy/BCI-robot-navigation` and the decoder repository
+   `eegthingy-new` (private; ask the maintainers for access) into `Documents\GitHub\`. The launchers expect the decoder there; set the environment variable
    `EEG_DIR` if it is elsewhere.
 2. Install **uv** (the decoder runs with `uv run`, which needs Python 3.12 and installs the
    decoder's packages on first use).
 3. Install the **OpenBCI GUI**, used for the signal check before every EEG session.
-4. Set up an **SSH key login** to the lab machine and test it in PowerShell. It must print `ok`
+4. Set up an **SSH key login** to the lab machine, and tell the launchers about it once:
+   `setx LAB_USER <user name>` and `setx LAB_HOST <address>`. The docs write this login as
+   `LAB_USER@LAB_HOST`; replace it with yours. Test it in PowerShell. It must print `ok`
    without asking for a password:
    ```powershell
    ssh -o BatchMode=yes LAB_USER@LAB_HOST echo ok
@@ -65,7 +67,7 @@ container's main program is a terminal window that needs a desktop session.
 
 ## The launchers
 
-In the laptop's `Documents\GitHub\tiago-bci-maze\Robot_Launchers` folder (pull in GitHub Desktop
+In the `Robot_Launchers` folder of the laptop's copy of this repository (pull in GitHub Desktop
 first). Each one connects to the lab machine over SSH.
 
 | Launcher | When | What it does |

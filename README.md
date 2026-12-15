@@ -61,15 +61,15 @@ The guide's own index is [docs/guide/README.md](docs/guide/README.md).
 
 Two computers take part: the **lab machine** (Ubuntu, runs PAL's `tiago-128-dev` Docker container and
 joins the robot's Wi-Fi hotspot) and the **decoder laptop** (Windows, runs the EEG decoder and the
-launchers). The laptop needs the `tiago-bci-maze` and `eegthingy-new` repositories, `uv`, and an
-SSH key login to the lab machine. Step by step: [Getting started](docs/guide/getting-started.md#install).
+launchers). The laptop needs this repository, the decoder repository `eegthingy-new` (private; ask the
+maintainers for access), `uv`, and an SSH key login to the lab machine. Commands in the docs write
+that login as `LAB_USER@LAB_HOST`: replace it with your lab machine's user name and address. Step by step: [Getting started](docs/guide/getting-started.md#install).
 
 ## License and citation
 
-No license has been chosen yet, and the repository stays private until the paper is accepted. Please
-don't redistribute the code or data. The paper (IEEE SoutheastCon 2027) is in preparation; a citation
-will be added here when it is published. The copy in [`docs/paper/`](docs/paper/) is an older draft;
-the live version is on Overleaf.
+No license has been chosen yet: the code is public to read, but all rights are reserved until a
+license is added. Please ask before reusing it. The paper (IEEE SoutheastCon 2027) is in preparation; a citation
+will be added here when it is published.
 
 ## For maintainers
 
@@ -88,17 +88,14 @@ tiago_ws/                          ROS 2 workspace (this repository)
 │   ├── eeg_bci_guide.md           decoder bridge, retry limits, electrode montage, mi_bci.py baseline
 │   ├── hardware_session_checklist.md   safety rules (draft for the supervisor)
 │   ├── protocols/                 test log and simulation guides
-│   ├── supervisor_status_report/  status report for the supervisor
-│   └── paper/                     older LaTeX draft, references, literature reports
+│   └── supervisor_status_report/  status report for the supervisor
 ├── src/                           ROS 2 package tiago_bci_experiment
 │   ├── tiago_bci_experiment/      coordinator, decision terminal, maze generators, bci/
 │   │   └── container_setup/hardware/   bridge, session scripts, guard, localization tools
 │   ├── launch/                    hardware_nav.launch.py, experiment.launch.py, ...
 │   └── config/                    maps, keepout masks, waypoints
-├── hardware_checks/               robot test scripts, clean_trials.sh, rehearsal.sh, unit tests,
-│                                  analysis/ (session_results.py), figures/
-├── tiago_integration/, tests/     Mourad's MIRepNet simulation integration and its tests
-└── Start_TIAGo_*.cmd              Mourad's MIRepNet simulation launchers (see README_MIRepNet.md)
+└── hardware_checks/               robot test scripts, clean_trials.sh, rehearsal.sh, unit tests,
+                                   analysis/ (session_results.py), figures/
 ```
 
 Not in the repository: `build/`, `install/`, `log/`, `bci_data/` (EEG), robot recordings
@@ -150,7 +147,6 @@ Everything the launchers do is available from a shell on the lab machine (or ove
 | BCI baseline self-test | `python3 src/tiago_bci_experiment/bci/mi_bci.py selftest` (prints `PASS`) | any Python 3.10+ |
 | Rehearsal with a simulated robot | `hardware_checks/rehearsal.sh up`, then `trial RIGHT,LEFT,...`, `home`, and always `down` | container, no robot |
 | 5 clean trials on the robot | `AUTO=1 hardware_checks/clean_trials.sh 5` (prints `PASS`) | robot, two people |
-| MIRepNet simulation integration | `python3 -m pytest tests/` | see README_MIRepNet.md |
 
 `clean_trials.sh 5` must pass on any day before a participant session.
 
@@ -178,7 +174,6 @@ The robot side reads one ROS topic, `/bci_decision` (`std_msgs/String`), carryin
 | [Package reference](docs/package_reference.md) | Keepout mechanics, coordinator state machine, directory layout |
 | [EEG guide](docs/eeg_bci_guide.md) | Bridge behaviour, retry limits, montage, `mi_bci.py` baseline |
 | [Status report](docs/supervisor_status_report/TIAGo_Status_Report.md) | Summary for the supervisor |
-| [README_MIRepNet.md](README_MIRepNet.md) | Mourad's MIRepNet Gazebo simulations |
 
 ### Working together on GitHub
 

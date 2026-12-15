@@ -4,8 +4,11 @@ rem 1) (re)starts the robot session on the lab machine (newest map, your partici
 rem 2) opens three panes: decoder, SSH tunnel + EEG bridge, operator keyboard terminal.
 rem Lab side: src/tiago_bci_experiment/container_setup/hardware/easy_session.sh. Stop with Stop_TIAGo_Robot.cmd.
 setlocal
-set "LAB=LAB_USER@LAB_HOST"
-set "HW=/home/LAB_USER/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware"
+rem Lab machine SSH login: set LAB_USER and LAB_HOST once (setx LAB_USER name, setx LAB_HOST address).
+if not defined LAB_USER set "LAB_USER=LAB_USER"
+if not defined LAB_HOST set "LAB_HOST=LAB_HOST"
+set "LAB=%LAB_USER%@%LAB_HOST%"
+set "HW=/home/%LAB_USER%/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardware"
 if not defined EEG_DIR set "EEG_DIR=%USERPROFILE%\Documents\GitHub\eegthingy-new"
 if not exist "%EEG_DIR%\classifier\run.py" (
   echo Cannot find the decoder project at %EEG_DIR%

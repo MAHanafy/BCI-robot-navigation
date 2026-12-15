@@ -12,7 +12,6 @@
 # (hardware_room) with AMCL starting at START, waits for it, runs the
 # read-only localization check, and (experiment) starts the coordinator
 # with the hardware maze. Logs: tiago_ws/hw_nav.log, tiago_ws/hw_experiment.log
-# (readable by Claude too).
 #
 # The robot itself is never modified; only lab_bridge talks to it.
 # Before running: robot powered, charger UNPLUGGED, robot parked on START.

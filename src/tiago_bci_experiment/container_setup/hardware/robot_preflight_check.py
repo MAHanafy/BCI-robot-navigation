@@ -44,7 +44,7 @@ USAGE (in a hardware shell -- see hardware_shell.sh)
 
 Exit code: 0 = no FAIL items, 1 = at least one FAIL.
 A copy of the report (text + JSON) is written to
-/home/user/exchange/tiago_ws/hardware_checks/ by default.
+/home/user/exchange/tiago_ws/hardware_checks/logs/ by default.
 """
 import argparse
 import json
@@ -275,7 +275,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--listen', type=float, default=6.0, help='seconds to sample topics (default 6)')
     ap.add_argument('--discovery', type=float, default=6.0, help='seconds to wait for discovery (default 6)')
-    ap.add_argument('--out-dir', default='/home/user/exchange/tiago_ws/hardware_checks')
+    ap.add_argument('--out-dir', default='/home/user/exchange/tiago_ws/hardware_checks/logs')
     ap.add_argument('--rehearsal', action='store_true',
                     help='checking a Gazebo stand-in on this machine: skip robot-connection checks')
     args = ap.parse_args()

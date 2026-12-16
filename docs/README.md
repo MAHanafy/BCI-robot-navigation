@@ -21,16 +21,16 @@ is in [`guide/`](guide/README.md).
 
 | Document | Use it for |
 |---|---|
-| [`hardware_session_checklist.md`](hardware_session_checklist.md) | **Every robot session:** roles, e-stop rules, room rules, before / between / after trials |
+| [`hardware_session_checklist.md`](reference/hardware_session_checklist.md) | **Every robot session:** roles, e-stop rules, room rules, before / between / after trials |
 
 ## Reference
 
 | Document | Use it for |
 |---|---|
 | [`architecture.md`](architecture.md) | Components, the two networks, decision path, state machine, safety layers |
-| [`robot_runbook.md`](robot_runbook.md) | Real-robot design, session script, settings and defaults, all robot-side tools |
-| [`package_reference.md`](package_reference.md) | Keepout mechanics, coordinator state machine, directory layout, first-time container setup |
-| [`eeg_bci_guide.md`](eeg_bci_guide.md) | EEG bridge behaviour, retry limits, montage, the `mi_bci.py` baseline, data format |
+| [`robot_runbook.md`](reference/robot_runbook.md) | Real-robot design, session script, settings and defaults, all robot-side tools |
+| [`package_reference.md`](reference/package_reference.md) | Keepout mechanics, coordinator state machine, directory layout, first-time container setup |
+| [`eeg_bci_guide.md`](reference/eeg_bci_guide.md) | EEG bridge behaviour, retry limits, montage, the `mi_bci.py` baseline, data format |
 | [`protocols/phase_test_protocols.md`](protocols/phase_test_protocols.md) | **Test log:** every test, result, failure and fix, with dates (newest at the bottom) |
 | [`protocols/how_to_run_a_demo_session.md`](protocols/how_to_run_a_demo_session.md) | Simulation (Gazebo) sessions, keyboard and automated |
 | [`protocols/live_observation_guide.md`](protocols/live_observation_guide.md) | Watching a run live (simulation) |
@@ -41,8 +41,8 @@ is in [`guide/`](guide/README.md).
 
 | Document | Use it for |
 |---|---|
-| [`supervisor_status_report/TIAGo_Status_Report.md`](supervisor_status_report/TIAGo_Status_Report.md) | Current status for the supervisor |
-| [`supervisor_status_report/TIAGo_Status_Report_2026-09-25.md`](supervisor_status_report/TIAGo_Status_Report_2026-09-25.md), `index.html` | 25 Sep report (simulation era), kept as a snapshot |
+| [`reports/TIAGo_Status_Report.md`](reports/TIAGo_Status_Report.md) | Current status for the supervisor |
+| [`reports/TIAGo_Status_Report_2026-09-25.md`](reports/TIAGo_Status_Report_2026-09-25.md), `index.html` | 25 Sep report (simulation era), kept as a snapshot |
 
 ## Not in this repository
 

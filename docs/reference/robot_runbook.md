@@ -3,10 +3,10 @@
 ## Quick start (after mapping is done)
 
 Step-by-step commands for a whole session from the decoder laptop (no prior knowledge needed):
-the [user guide](guide/README.md) ([Running a robot session](guide/robot-session.md)).
+the [user guide](../guide/README.md) ([Running a robot session](../guide/robot-session.md)).
 
 Robot on, charger **unplugged**, robot parked **exactly on the START X, facing C1**, second
-person at the e-stop. Follow `docs/hardware_session_checklist.md` for anything with motion.
+person at the e-stop. Follow `docs/reference/hardware_session_checklist.md` for anything with motion.
 On the HOST:
 ```bash
 nmcli connection up tiago-128-Hotspot

@@ -7,7 +7,7 @@
 > machine, and the robot's own nav/localization modules are only stopped at
 > runtime (`pal module stop`, never `disable`). The domain ID is detected
 > from the robot, not assumed. Follow
-> `docs/robot_runbook.md` instead. The
+> `docs/reference/robot_runbook.md` instead. The
 > failure-mode notes below are still worth reading as background.
 
 **Status: preparation guide, not a validated runbook.** Everything below is

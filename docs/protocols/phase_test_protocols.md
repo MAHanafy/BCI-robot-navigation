@@ -2958,3 +2958,24 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
   the checklist, runbook, EEG guide and `Robot_Launchers/README.txt` point to the guide. The old README's
   `mi_bci.py` developer details moved to the end of `docs/eeg_bci_guide.md`.
 - No change to any program, default or procedure.
+
+### Public repository tidy-up (2026-12-15, evening)
+
+- Audit of the public repository: no lab address, user names, university emails, paper draft or
+  simulation code in any commit; only `main`, no tags, pull requests or forks. GitHub's contributor
+  sidebar still showed a stale entry from before the co-author lines were removed; GitHub's API lists
+  only the three real authors.
+- Results tables are participant data in a public repository: `hardware_checks/analysis/results_*` is
+  now in `.gitignore`, the two tracked PILOT tables were removed from git (kept on disk), and the Stop
+  launcher, its README and the guide say to share results privately instead of committing them.
+- Placeholder maintainer email in `src/package.xml` and `src/setup.py` replaced with a GitHub noreply
+  address; the link to the private eegthingy repository replaced with plain text.
+- Layout: `docs/reference/` (runbook, package reference, EEG guide, safety checklist), `docs/reports/`
+  (status reports), `hardware_checks/{tests,tools,figures,logs}/` plus `hardware_checks/README.md`,
+  `src/config/rviz/navigation.rviz`. `robot_preflight_check.py` now writes to `hardware_checks/logs/`.
+  Older entries above keep the old paths.
+- Components diagram in `docs/architecture.md` changed to top-down (the left-to-right version was too
+  wide to read on GitHub).
+- Checks: all relative links and anchors resolve; the 7 coordinator unit tests pass from
+  `hardware_checks/tests/` (container, ROS domain 99); old maps kept because the code still uses
+  `hardware_room`, `hardware_room_v2` (default and refresh base) and `hardware_room_v2_1120` (replay).

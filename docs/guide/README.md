@@ -8,7 +8,7 @@ design behind them, see the reference documents listed in [docs/README.md](../RE
 
 - [Getting started](getting-started.md): how the system fits together, installing on the laptop and
   the lab machine, the four launchers, and a robot day at a glance.
-- [Safety rules](../hardware_session_checklist.md): roles, when to press the e-stop, room rules.
+- [Safety rules](../reference/hardware_session_checklist.md): roles, when to press the e-stop, room rules.
   Read this before anything moves.
 
 ## Your work

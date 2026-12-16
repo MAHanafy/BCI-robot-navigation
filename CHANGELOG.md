@@ -9,6 +9,13 @@ New documentation layout. A user guide in `docs/guide/` (getting started, robot 
 driving and map refresh, keys, troubleshooting, data and files, glossary), an architecture page, this
 change history, and a shorter README. The operator quick start was split into the guide pages.
 
+Public repository tidy-up. Results tables (`hardware_checks/analysis/results_*`) are now git-ignored
+because the repository is public; the Stop launcher still copies them to the laptop but no longer says
+to commit them. Reference documents moved to `docs/reference/`, status reports to `docs/reports/`.
+`hardware_checks/` split into `tests/`, `tools/`, `figures/` and `logs/` (new preflight reports go to
+`logs/`), with its own README. `navigation.rviz` moved to `src/config/rviz/`. The components diagram
+in the architecture page now reads top to bottom.
+
 ## 14 December 2026
 
 First EEG-driven trial. Map refreshed from the laptop (`hardware_room_v2_1214`). The first trial with

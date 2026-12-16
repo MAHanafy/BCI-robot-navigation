@@ -11,7 +11,7 @@ Paths starting with `tiago_ws/` are on the lab machine (`~/exchange/tiago_ws`, s
 | Session recording (laser, poses, commands) | `tiago_ws/hardware_checks/bags/session_<time>_<code>/` | no |
 | EEG bridge decisions | `tiago_ws/bci_data/<code>/eegthingy_<time>_events.csv` | no |
 | Decoder raw EEG, decisions, console | laptop: `eegthingy-new\recordings\diagnostic-sessions\<time>_online_headless_interactive\` | no |
-| Results table for the paper | `tiago_ws/hardware_checks/analysis/results_<time>.csv` and `_table.tex`; copied to the laptop by the Stop launcher | yes, when you commit them |
+| Results table for the paper | `tiago_ws/hardware_checks/analysis/results_<time>.csv` and `_table.tex`; copied to the laptop by the Stop launcher | no (git-ignored; share privately) |
 | Session logs | `tiago_ws/hw_nav.log`, `hw_experiment.log`, `hw_guard.log`, `hw_bag.log` | no |
 | Maps, waypoints, keepout masks | `tiago_ws/src/config/maps/`, `waypoints/`, `keepout_masks/` | yes |
 
@@ -47,11 +47,13 @@ Each map name (for example `hardware_room_v2_1214`) has a matching set:
 
 ## What never goes to GitHub
 
-1. EEG recordings, trial CSVs, and anything that identifies a participant. `.gitignore` blocks
-   `bci_data/`, `*.npz`, `*.edf`, `*.bdf`, `*.xdf`, `trial_log_*.csv` and the decoder's recordings
+1. EEG recordings, trial CSVs, results tables, and anything that identifies a participant. `.gitignore` blocks
+   `bci_data/`, `*.npz`, `*.edf`, `*.bdf`, `*.xdf`, `trial_log_*.csv`, `hardware_checks/analysis/results_*` and the decoder's recordings
    folder, but check `git status` before every commit.
 2. Robot recordings (`hardware_checks/bags/`, hundreds of MB). They stay on the lab machine.
-3. Participant names. Use codes (`S01`, `S02`, ...) in file and folder names.
+3. Results tables (`hardware_checks/analysis/results_*`). They list participant codes and scores, and
+   this repository is public, so `.gitignore` blocks them. Share them privately.
+4. Participant names. Use codes (`S01`, `S02`, ...) in file and folder names.
 
 ## Reporting a problem
 

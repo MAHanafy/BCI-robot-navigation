@@ -4,7 +4,7 @@
   <name>tiago_bci_experiment</name>
   <version>1.0.0</version>
   <description>TIAGo Nav2 Virtual-Corridor Keepout and BCI Experiment Coordinator for Simulation and Physical Testing</description>
-  <maintainer email="user@louisville.edu">University of Louisville Robotics</maintainer>
+  <maintainer email="144626464+huntergrieser@users.noreply.github.com">University of Louisville Robotics</maintainer>
   <license>Apache-2.0</license>
 
   <depend>rclpy</depend>

@@ -22,7 +22,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='University of Louisville Robotics',
-    maintainer_email='user@louisville.edu',
+    maintainer_email='144626464+huntergrieser@users.noreply.github.com',
     description='TIAGo Nav2 Virtual-Corridor Keepout and BCI Experiment Coordinator for Simulation and Physical Testing',
     license='Apache-2.0',
     tests_require=['pytest'],

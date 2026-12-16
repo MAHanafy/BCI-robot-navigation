@@ -5,7 +5,7 @@ keyboard- or BCI-driven TIAGo-128c inside a taped floor maze with no physical
 walls. It contains the experiment coordinator, the decision-input tools, the
 maze generators and the simulation/hardware tooling.
 
-**Status:** see the top-level [`README.md`](../README.md) (kept current). In
+**Status:** see the top-level [`README.md`](../../README.md) (kept current). In
 short: the real robot has passed the corridor and keyboard trials (G5, G6), and
 the motor-imagery EEG stage (G7/G8) is in progress.
 
@@ -18,7 +18,7 @@ the motor-imagery EEG stage (G7/G8) is in progress.
 | Run a trial myself with the keyboard (sim) | `protocols/how_to_run_a_demo_session.md` → "Keyboard session" |
 | Run automated trials or a reliability sweep (sim) | `protocols/how_to_run_a_demo_session.md` → "Automated session" |
 | Watch what the robot is doing live | `protocols/live_observation_guide.md` |
-| Use the real robot | `docs/robot_runbook.md` |
+| Use the real robot | `docs/reference/robot_runbook.md` |
 | See every test result and bug fix, with dates | `protocols/phase_test_protocols.md` |
 | See the original plan and gates G0–G8 | `../../Tiago Reference Material/TIAGo_Nav2_BCI_Keepout_Test_Plan.md` |
 

@@ -2,7 +2,7 @@
 
 ## eegthingy decoder (used for the experiment)
 
-[eegthingy](https://github.com/Saykhun/eegthingy) is the source of truth for the montage, calibration
+eegthingy (Saykhun's decoder; private repository, ask the maintainers for access) is the source of truth for the montage, calibration
 and classifier. Its online decoder broadcasts the smoother state over a websocket every 0.2 s.
 `eeg_ws_bridge.py` acts the way eegthingy's own robot controller does (the system its ablation study
 validates): it forwards the 4-of-5 vote (`smoothed.decision`, not the dwell-gated `final`) to
@@ -146,7 +146,7 @@ cd /home/user/exchange/tiago_ws/src/tiago_bci_experiment/bci
   EEG is 0.5-0.7, below `CONF_FLOOR` 0.85, so every reading abstains (`decision` 0) and the bridge sends
   nothing: correct behaviour (the 20 Nov "100% confidence on noise" no longer shows). The link is proven by
   `connected to eegthingy`, `C1: window open` in the bridge, and the robot acting on `l`/`r` sent on the same
-  `/bci_decision` topic. Steps: [EEG sessions](guide/eeg-session.md#before-any-participant-link-test-with-fake-eeg) in the user guide.
+  `/bci_decision` topic. Steps: [EEG sessions](../guide/eeg-session.md#before-any-participant-link-test-with-fake-eeg) in the user guide.
 
 - `python3 mi_bci.py selftest`: synthetic mu-rhythm data. A lateralised signal must be learned, and
   pure noise must stay near chance with most decisions rejected by the gate.

@@ -13,12 +13,12 @@ import types
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'src'))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'src'))
 from action_msgs.msg import GoalStatus  # noqa: E402
 from builtin_interfaces.msg import Time as TimeMsg  # noqa: E402
 from tiago_bci_experiment.experiment_coordinator import ExperimentCoordinator, ExperimentState  # noqa: E402
 
-WP = yaml.safe_load(open(os.path.join(HERE, '..', 'src', 'config', 'waypoints',
+WP = yaml.safe_load(open(os.path.join(HERE, '..', '..', 'src', 'config', 'waypoints',
                                       'hardware_room_v2_waypoints.yaml')))
 
 

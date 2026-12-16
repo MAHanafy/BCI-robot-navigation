@@ -5,7 +5,7 @@ keyboard or mock-BCI input, multi-hop HOME between trials.
 
 Assumes the container `tiago-128-dev` exists and the workspace is built (see
 `../README.md` → "First-time setup"). For the **real robot**, use
-`docs/robot_runbook.md` instead.
+`docs/reference/robot_runbook.md` instead.
 
 All scripts run **on the host** from:
 `~/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/`

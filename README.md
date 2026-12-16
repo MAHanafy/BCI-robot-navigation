@@ -39,7 +39,7 @@ stubs are the dead ends a wrong decision drives into.
 | [Running a robot session](docs/guide/robot-session.md) | Power-on, START, the check round, keyboard trials, between trials, shutting down |
 | [EEG sessions](docs/guide/eeg-session.md) | Cap and signal check, the decoder, the 60 s imagery check, the fake-EEG link test, live trials |
 | [Driving and map refresh](docs/guide/driving-and-maps.md) | Putting the robot on the X, refreshing the map when the room changed |
-| [Safety rules](docs/hardware_session_checklist.md) | Roles, when to press the e-stop, room rules, before / between / after trials |
+| [Safety rules](docs/reference/hardware_session_checklist.md) | Roles, when to press the e-stop, room rules, before / between / after trials |
 | [Keys and menu answers](docs/guide/keys.md) | Operator terminal, keyboard driving, remap and decoder menus |
 | [Troubleshooting and questions](docs/guide/troubleshooting.md) | What each message means and what to do |
 | [Data and file locations](docs/guide/data-and-files.md) | Where logs, recordings, results and maps are kept; what never goes to GitHub |
@@ -76,30 +76,27 @@ will be added here when it is published.
 ### Repository layout
 
 ```text
-tiago_ws/                          ROS 2 workspace (this repository)
+BCI-robot-navigation/              this repository (on the lab machine: ~/exchange/tiago_ws)
 ├── README.md, CHANGELOG.md
 ├── Robot_Launchers/               Windows launchers: Start, Stop, Drive, Remap (+ README.txt)
 ├── docs/
-│   ├── guide/                     user guide
-│   ├── images/                    pictures used by the docs
+│   ├── guide/                     user guide (start here)
 │   ├── architecture.md            components, networks, decision path, safety layers
-│   ├── robot_runbook.md           real-robot design, defaults, every robot-side tool
-│   ├── package_reference.md       keepout mechanics, coordinator state machine, first-time setup
-│   ├── eeg_bci_guide.md           decoder bridge, retry limits, electrode montage, mi_bci.py baseline
-│   ├── hardware_session_checklist.md   safety rules (draft for the supervisor)
+│   ├── reference/                 robot runbook, package reference, EEG guide, safety checklist
 │   ├── protocols/                 test log and simulation guides
-│   └── supervisor_status_report/  status report for the supervisor
+│   ├── reports/                   status reports for the supervisor
+│   └── images/                    pictures used by the docs
 ├── src/                           ROS 2 package tiago_bci_experiment
 │   ├── tiago_bci_experiment/      coordinator, decision terminal, maze generators, bci/
 │   │   └── container_setup/hardware/   bridge, session scripts, guard, localization tools
 │   ├── launch/                    hardware_nav.launch.py, experiment.launch.py, ...
-│   └── config/                    maps, keepout masks, waypoints
-└── hardware_checks/               robot test scripts, clean_trials.sh, rehearsal.sh, unit tests,
-                                   analysis/ (session_results.py), figures/
+│   └── config/                    maps, keepout masks, waypoints, rviz
+└── hardware_checks/               robot test scripts (clean_trials.sh, rehearsal.sh, g5_trial.py),
+                                   tests/, tools/, analysis/, figures/, logs/; see its README
 ```
 
 Not in the repository: `build/`, `install/`, `log/`, `bci_data/` (EEG), robot recordings
-(`hardware_checks/bags/`), trial CSVs and run logs. See
+(`hardware_checks/bags/`), trial CSVs, results tables and run logs. See
 [Data and file locations](docs/guide/data-and-files.md).
 
 ### Run from source
@@ -116,7 +113,7 @@ cd /home/user/exchange/tiago_ws && colcon build --symlink-install --packages-sel
 
 Python nodes and launch files are symlinked, so edits take effect without rebuilding. New files in
 `config/` or `launch/` need the build again. Details:
-[package_reference.md](docs/package_reference.md#first-time-setup-fresh-container-only).
+[package_reference.md](docs/reference/package_reference.md#first-time-setup-fresh-container-only).
 
 ### Command line
 
@@ -137,13 +134,13 @@ Everything the launchers do is available from a shell on the lab machine (or ove
 `MAP=hardware_room_v2_MMDD` before `start` overrides the newest-map choice. The lower-level
 `hardware_session.sh nav|experiment|stop`, its environment variables (`HW_MAZE_NAME`, `PARTICIPANT`,
 `SEED_POINT`, `RECORD`, `LOCALIZER`) and every robot-side tool are described in the
-[robot runbook](docs/robot_runbook.md).
+[robot runbook](docs/reference/robot_runbook.md).
 
 ### Automated checks
 
 | Check | Command | Needs |
 |---|---|---|
-| Coordinator unit tests | `python3 hardware_checks/test_decision_callback.py`, `test_backup_start.py`, `test_auto_relocalize.py` | container |
+| Coordinator unit tests | `python3 hardware_checks/tests/test_decision_callback.py`, `test_backup_start.py`, `test_auto_relocalize.py` | container |
 | BCI baseline self-test | `python3 src/tiago_bci_experiment/bci/mi_bci.py selftest` (prints `PASS`) | any Python 3.10+ |
 | Rehearsal with a simulated robot | `hardware_checks/rehearsal.sh up`, then `trial RIGHT,LEFT,...`, `home`, and always `down` | container, no robot |
 | 5 clean trials on the robot | `AUTO=1 hardware_checks/clean_trials.sh 5` (prints `PASS`) | robot, two people |
@@ -161,7 +158,7 @@ The robot side reads one ROS topic, `/bci_decision` (`std_msgs/String`), carryin
 `confidence` must be a calibrated probability (the coordinator ignores anything below 0.65), and
 `timestamp` must be Unix time after the decision window opened. The websocket bridge
 (`bci/eeg_ws_bridge.py`) already does this for eegthingy-style decoders; see the
-[EEG guide](docs/eeg_bci_guide.md).
+[EEG guide](docs/reference/eeg_bci_guide.md).
 
 ### Reference documents
 
@@ -170,14 +167,14 @@ The robot side reads one ROS topic, `/bci_decision` (`std_msgs/String`), carryin
 | [docs/README.md](docs/README.md) | Index of every document |
 | [Architecture](docs/architecture.md) | Components, the two networks, decision path, state machine, safety layers |
 | [Test log](docs/protocols/phase_test_protocols.md) | Every test, result and fix, with dates |
-| [Robot runbook](docs/robot_runbook.md) | Isolated two-network design, defaults, map refresh, robot-side files |
-| [Package reference](docs/package_reference.md) | Keepout mechanics, coordinator state machine, directory layout |
-| [EEG guide](docs/eeg_bci_guide.md) | Bridge behaviour, retry limits, montage, `mi_bci.py` baseline |
-| [Status report](docs/supervisor_status_report/TIAGo_Status_Report.md) | Summary for the supervisor |
+| [Robot runbook](docs/reference/robot_runbook.md) | Isolated two-network design, defaults, map refresh, robot-side files |
+| [Package reference](docs/reference/package_reference.md) | Keepout mechanics, coordinator state machine, directory layout |
+| [EEG guide](docs/reference/eeg_bci_guide.md) | Bridge behaviour, retry limits, montage, `mi_bci.py` baseline |
+| [Status report](docs/reports/TIAGo_Status_Report.md) | Summary for the supervisor |
 
 ### Working together on GitHub
 
 Work on a branch, never on `main`; open a pull request and let the other person merge it. Don't change
 files under `container_setup/hardware/` or the coordinator without talking to Hunter first: they
-control the real robot. Before a commit, check `git status` for EEG files or trial CSVs; `.gitignore`
-blocks the usual ones, but not every name.
+control the real robot. This repository is public. Before a commit, check `git status` for EEG
+files, trial CSVs or results tables; `.gitignore` blocks the usual ones, but not every name.

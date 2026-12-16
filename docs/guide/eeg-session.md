@@ -100,4 +100,4 @@ Between trials, follow [Between trials](robot-session.md#between-trials). Each d
 [End of session](robot-session.md#end-of-session).
 
 How the bridge chooses which vote to send, the retry limits, and the older `mi_bci.py` baseline are
-described in the [EEG guide](../eeg_bci_guide.md).
+described in the [EEG guide](../reference/eeg_bci_guide.md).

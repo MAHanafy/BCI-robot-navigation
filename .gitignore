@@ -20,8 +20,9 @@ hardware_checks/bags/
 *.db3
 *.mcap
 
-# --- Trial CSVs from experiment sessions (contain participant IDs) ---
+# --- Trial CSVs and results tables (contain participant codes; this repository is public) ---
 trial_log_*.csv
+hardware_checks/analysis/results_*
 
 # --- Backups, Python and editor clutter ---
 *.bak*
@@ -30,12 +31,3 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
-
-# --- LaTeX build files (keep main.tex, refs*.bib, figures; main.pdf is rebuilt) ---
-docs/paper/*.aux
-docs/paper/*.bbl
-docs/paper/*.blg
-docs/paper/*.fdb_latexmk
-docs/paper/*.fls
-docs/paper/*.out
-docs/paper/*.synctex.gz

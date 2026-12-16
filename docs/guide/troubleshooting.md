@@ -60,7 +60,7 @@ re-seed.
 
 **The robot heads for the tape**
 Press the e-stop or stop it physically, then `c` in the operator terminal. See the
-[safety rules](../hardware_session_checklist.md).
+[safety rules](../reference/hardware_session_checklist.md).
 
 ## EEG
 

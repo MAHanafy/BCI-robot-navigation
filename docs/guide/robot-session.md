@@ -1,7 +1,7 @@
 # Running a robot session
 
 Everything here runs from the Windows decoder laptop, in PowerShell or with the launchers. Only in the
-lab, with two people present and the [safety rules](../hardware_session_checklist.md) followed.
+lab, with two people present and the [safety rules](../reference/hardware_session_checklist.md) followed.
 
 | Name used below | What it is |
 |---|---|
@@ -132,7 +132,8 @@ All keys: [Keys and menu answers](keys.md).
 1. `Ctrl+C` in the panes (or windows) you opened.
 2. Double-click **`Stop_TIAGo_Robot.cmd`**. It stops the bridge and everything of ours, prints the
    results table for the code, and copies `results_<time>.csv` and `results_<time>_table.tex` into the
-   laptop's `hardware_checks\analysis` folder. Commit and push them in GitHub Desktop to share them.
+   laptop's `hardware_checks\analysis` folder. They are git-ignored because the repository is public:
+   share them privately, never commit them.
 
    By hand, the same thing:
    ```powershell

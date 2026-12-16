@@ -1,7 +1,7 @@
 # System architecture
 
 How the parts of the TIAGo BCI maze fit together, and why. For running sessions, see the
-[user guide](guide/README.md); for every robot-side file and default, the [robot runbook](robot_runbook.md).
+[user guide](guide/README.md); for every robot-side file and default, the [robot runbook](reference/robot_runbook.md).
 
 ## Design principles
 
@@ -17,7 +17,7 @@ How the parts of the TIAGo BCI maze fit together, and why. For running sessions,
 ## Components
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Laptop["Decoder laptop (Windows)"]
     EEG["OpenBCI Cyton+Daisy<br/>16 ch, 125 Hz"] --> DEC["MIRepNet decoder<br/>eegthingy-new"]
     L["Robot_Launchers<br/>Start / Stop / Drive / Remap"]
@@ -105,7 +105,7 @@ stateDiagram-v2
 ```
 
 The full state machine, with timeouts and recovery states, is in the
-[package reference](package_reference.md#coordinator-state-machine-six-corner-mode).
+[package reference](reference/package_reference.md#coordinator-state-machine-six-corner-mode).
 
 ## Safety layers
 
@@ -118,4 +118,4 @@ The full state machine, with timeouts and recovery states, is in the
 | Guard | Pauses a moving robot when alignment drops or scans stop |
 | Auto-relocalize | Recovers a lost pose only on a clear match |
 | Robot base | Stops by itself if commands stop for 0.5 s; joystick always overrides |
-| People | Safety observer with the e-stop; [safety rules](hardware_session_checklist.md) |
+| People | Safety observer with the e-stop; [safety rules](reference/hardware_session_checklist.md) |

@@ -93,7 +93,7 @@ Details: [Running a robot session](robot-session.md), [Driving and map refresh](
 | Stop and copy the results | 1 min | [Running a robot session](robot-session.md#end-of-session) |
 
 Two people at least: the **safety observer** beside the maze with the e-stop, and the **operator**
-at the laptop. See the [safety rules](../hardware_session_checklist.md).
+at the laptop. See the [safety rules](../reference/hardware_session_checklist.md).
 
 ## Getting help
 
@@ -105,6 +105,6 @@ at the laptop. See the [safety rules](../hardware_session_checklist.md).
 ## Next steps
 
 - **Operator:** [Running a robot session](robot-session.md), then [EEG sessions](eeg-session.md).
-- **Safety observer:** [Safety rules](../hardware_session_checklist.md).
+- **Safety observer:** [Safety rules](../reference/hardware_session_checklist.md).
 - **Working on the decoder or the robot code:** [For maintainers](../../README.md#for-maintainers) in
   the README.

@@ -3,6 +3,7 @@ rem Stop_TIAGo_Robot.cmd -- end the robot session from the decoder laptop (2026-
 rem stops the EEG bridge and everything of ours on the lab machine (the robot needs nothing restored),
 rem prints the results table for the participant code, then copies the results files
 rem (results_*.csv and results_*_table.tex) into this laptop's hardware_checks\analysis folder (2026-12-03).
+rem The results files are git-ignored: this repository is public, so share them privately (2026-12-15).
 setlocal
 rem Lab machine SSH login: set LAB_USER and LAB_HOST once (setx LAB_USER name, setx LAB_HOST address).
 if not defined LAB_USER set "LAB_USER=LAB_USER"
@@ -23,7 +24,7 @@ if errorlevel 1 (
   echo Copy FAILED. The results are still on the lab machine in %RES%
 ) else (
   echo Copied to %DEST%
-  echo To share them: GitHub Desktop, commit the new results_ files, then Push origin.
+  echo They are kept out of GitHub (the repository is public). Share them privately, never commit them.
 )
 echo.
 echo Session stopped. Close the decoder, bridge and operator panes (Ctrl+C).

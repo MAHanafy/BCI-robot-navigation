@@ -11,10 +11,10 @@ import types
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'src'))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'src'))
 from tiago_bci_experiment.experiment_coordinator import ExperimentCoordinator  # noqa: E402
 
-WP = yaml.safe_load(open(os.path.join(HERE, '..', 'src', 'config', 'waypoints', 'hardware_room_v2_waypoints.yaml')))
+WP = yaml.safe_load(open(os.path.join(HERE, '..', '..', 'src', 'config', 'waypoints', 'hardware_room_v2_waypoints.yaml')))
 W = WP['waypoints']
 
 

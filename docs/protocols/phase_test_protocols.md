@@ -2979,3 +2979,12 @@ calibration, saved model `mirepnet__2subjects_4runs_7f21694e.pt`. Tunnel + `run_
 - Checks: all relative links and anchors resolve; the 7 coordinator unit tests pass from
   `hardware_checks/tests/` (container, ROS domain 99); old maps kept because the code still uses
   `hardware_room`, `hardware_room_v2` (default and refresh base) and `hardware_room_v2_1120` (replay).
+
+### Keyboard launcher failed: container would not start after a desktop re-login (2026-12-18, ~16:35)
+
+- Symptom: `Drive_TIAGo_Keyboard.cmd` did nothing useful; the `tiago-128-dev` container started and exited
+  within 0.5 s ("Authorization required ... You need to run terminator in an X environment").
+- Cause: the lab machine's desktop login was restarted at 15:48, leaving two `.mutter-Xwaylandauth.*` files
+  in `/run/user/1000`. `hardware_session.sh`, `hardware_shell.sh` and `refresh_map.sh` took the first one
+  alphabetically (the stale 14 Dec key, "Invalid MIT-MAGIC-COOKIE-1"), so `xhost +local:root` failed.
+- Fix: the three scripts now take the newest file (`ls -t`). Verified: `xhost` accepted, container stays up.

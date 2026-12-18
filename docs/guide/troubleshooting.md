@@ -8,6 +8,12 @@ Each entry starts with what you see. Messages are quoted as the programs print t
 The lab machine was restarted and nobody has logged in at its screen. Log in there once, then run the
 command again.
 
+**The container exits right after it starts (log: "Authorization required ... You need to run terminator in an X
+environment"), although someone is logged in at the lab machine**
+The desktop login was restarted, so an old display key file is still lying around. Since 18 Dec the scripts
+pick the newest one by themselves. If it still happens, log out and back in at the lab machine's screen, then
+run the launcher again.
+
 **"Route to the robot is missing"**
 The route resets on reboot or Wi-Fi reconnect. At the lab machine:
 `sudo ip route add 10.68.0.0/24 via 10.42.0.1 dev wlp130s0f0` (needs the sudo password; "File exists"

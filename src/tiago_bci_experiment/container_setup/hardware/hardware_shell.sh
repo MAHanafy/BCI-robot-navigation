@@ -20,7 +20,7 @@ RC="/home/user/exchange/tiago_ws/src/tiago_bci_experiment/container_setup/hardwa
 if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
   echo "Starting ${CONTAINER}..."
   # its main program is a GUI terminal: allow it on the desktop display, also over SSH (2026-11-25)
-  DISPLAY=:0 XAUTHORITY="${XAUTHORITY:-$(ls /run/user/$(id -u)/.mutter-Xwaylandauth.* /run/user/$(id -u)/gdm/Xauthority 2>/dev/null | head -1)}" xhost +local:root >/dev/null 2>&1
+  DISPLAY=:0 XAUTHORITY="${XAUTHORITY:-$(ls -t /run/user/$(id -u)/.mutter-Xwaylandauth.* /run/user/$(id -u)/gdm/Xauthority 2>/dev/null | head -1)}" xhost +local:root >/dev/null 2>&1
   docker start "$CONTAINER" >/dev/null
   sleep 3
   [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" == true ]] || {

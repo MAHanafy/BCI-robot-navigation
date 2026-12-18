@@ -24,7 +24,7 @@ dx() { docker exec "$C" bash -lc "$1"; }
 if [[ "$CMD" == start ]]; then
   BASE="${2:-hardware_room_v2}"
   # start the container if this machine was restarted (2026-11-25)
-  [[ "$(docker inspect -f '{{.State.Running}}' $C 2>/dev/null)" == true ]] || { DISPLAY=:0 XAUTHORITY="${XAUTHORITY:-$(ls /run/user/$(id -u)/.mutter-Xwaylandauth.* /run/user/$(id -u)/gdm/Xauthority 2>/dev/null | head -1)}" xhost +local:root >/dev/null 2>&1; docker start $C >/dev/null; sleep 3; }
+  [[ "$(docker inspect -f '{{.State.Running}}' $C 2>/dev/null)" == true ]] || { DISPLAY=:0 XAUTHORITY="${XAUTHORITY:-$(ls -t /run/user/$(id -u)/.mutter-Xwaylandauth.* /run/user/$(id -u)/gdm/Xauthority 2>/dev/null | head -1)}" xhost +local:root >/dev/null 2>&1; docker start $C >/dev/null; sleep 3; }
   "$(dirname "$(readlink -f "$0")")/hardware_session.sh" stop
   docker exec -d "$C" bash -lc "$LAB && export DISPLAY=:0 && ros2 launch $W/src/launch/hardware_nav.launch.py mode:=slam \
     continue_map:=$M/$BASE waypoints_file:=$W/src/config/waypoints/${BASE}_waypoints.yaml > $W/hw_refresh.log 2>&1"

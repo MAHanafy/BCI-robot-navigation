@@ -1,0 +1,26 @@
+name: EEG self-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install the decoder's dependencies
+        run: python -m pip install numpy scipy
+      - name: Decoder learns a real signal and rejects noise
+        # The self-test exits with 0 even when it prints FAIL, so look for PASS.
+        run: |
+          python src/tiago_bci_experiment/bci/mi_bci.py selftest | tee selftest.log
+          grep -qx "selftest PASS" selftest.log

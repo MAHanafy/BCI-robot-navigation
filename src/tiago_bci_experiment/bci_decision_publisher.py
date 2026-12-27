@@ -14,7 +14,14 @@ import time
 import json
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from std_msgs.msg import String
+from rcl_interfaces.msg import SetParametersResult
+
+try:
+    from tiago_bci_experiment.noisy_keyboard import NoisyKeyboard, to_prob
+except ImportError:  # run as a plain script from this folder
+    from noisy_keyboard import NoisyKeyboard, to_prob
 
 
 class BciDecisionPublisher(Node):
@@ -25,11 +32,24 @@ class BciDecisionPublisher(Node):
         self.declare_parameter('mode', 'interactive')  # 'interactive' or 'automated'
         self.declare_parameter('auto_sequence', 'LEFT,RIGHT,LEFT,LOW_CONF,TIMEOUT,RIGHT')
         self.declare_parameter('default_confidence', 0.88)
+        # Noisy keyboard (simulated BCI errors). flip_prob can be changed while
+        # running: type 'p 20' in the terminal, or
+        #   ros2 param set /bci_decision_publisher flip_prob 0.2
+        self.declare_parameter('flip_prob', 0.0)        # 0.0-1.0
+        self.declare_parameter('min_interval_s', 3.0)   # one L/R per 3 s, as in the paper
+        self.declare_parameter('noise_seed', -1)        # -1 = random; >=0 repeatable
 
         self.decision_topic = self.get_parameter('decision_topic').get_parameter_value().string_value
         self.mode = self.get_parameter('mode').get_parameter_value().string_value
         self.auto_sequence_str = self.get_parameter('auto_sequence').get_parameter_value().string_value
         self.default_confidence = self.get_parameter('default_confidence').get_parameter_value().double_value
+
+        seed = self.get_parameter('noise_seed').value
+        self.noisy = NoisyKeyboard(
+            flip_prob=self.get_parameter('flip_prob').value,
+            min_interval_s=self.get_parameter('min_interval_s').value,
+            seed=None if seed < 0 else seed)
+        self.add_on_set_parameters_callback(self.on_params)
 
         self.pub_decision = self.create_publisher(String, self.decision_topic, 10)
         self.pub_control = self.create_publisher(String, '/experiment/cmd', 10)
@@ -48,7 +68,8 @@ class BciDecisionPublisher(Node):
             f"=== BCI Decision Publisher Initialized ===\n"
             f"  Topic: {self.decision_topic}\n"
             f"  Mode: {self.mode}\n"
-            f"  Default Confidence: {self.default_confidence}"
+            f"  Default Confidence: {self.default_confidence}\n"
+            f"  Flip rate: {self.noisy.flip_prob:.0%} | min interval: {self.noisy.min_interval_s}s"
         )
 
         if self.mode == 'automated':
@@ -81,12 +102,42 @@ class BciDecisionPublisher(Node):
 
         self.coordinator_state = new_state
 
-    def publish_decision(self, decision: str, confidence: float):
+    def on_params(self, params):
+        for prm in params:
+            if prm.name == 'flip_prob':
+                if not 0.0 <= float(prm.value) <= 1.0:
+                    return SetParametersResult(successful=False,
+                                               reason='flip_prob is 0.0-1.0 (e.g. 0.2 for 20%)')
+                self.noisy.set_flip_prob(prm.value)
+                self.get_logger().info(f"Flip rate set to {self.noisy.flip_prob:.0%}")
+            elif prm.name == 'min_interval_s':
+                self.noisy.min_interval_s = float(prm.value)
+        return SetParametersResult(successful=True)
+
+    def publish_keyboard_turn(self, pressed: str):
+        """An operator LEFT/RIGHT press, passed through the noisy keyboard.
+        Outside a decision window the coordinator ignores it anyway, so it is
+        sent unchanged and uses neither a random draw nor the 3 s timer."""
+        if self.coordinator_state != "WAITING_FOR_DECISION":
+            self.publish_decision(pressed, confidence=self.default_confidence)
+            return
+        out = self.noisy.apply(pressed)
+        if out is None:
+            print(f"  (ignored: wait {self.noisy.wait_left():.1f}s more -- one command per "
+                  f"{self.noisy.min_interval_s:g}s)")
+            return
+        sent, flipped = out
+        if flipped:
+            print(f"  [noisy keyboard] pressed {pressed} -> sent {sent} (FLIPPED)")
+        source = self.noisy.source_tag(flipped) if self.noisy.flip_prob > 0 else None
+        self.publish_decision(sent, confidence=self.default_confidence, source=source)
+
+    def publish_decision(self, decision: str, confidence: float, source: str = None):
         payload = {
             "decision": decision,
             "confidence": confidence,
             "timestamp": time.time(),
-            "source": "KEYBOARD" if self.mode == 'interactive' else "MOCK_BCI"
+            "source": source or ("KEYBOARD" if self.mode == 'interactive' else "MOCK_BCI")
         }
         msg = String()
         msg.data = json.dumps(payload)
@@ -173,6 +224,7 @@ def main(args=None):
         print("   'l' or 'left'    -> Send LEFT decision (conf=0.88)")
         print("   'r' or 'right'   -> Send RIGHT decision (conf=0.88)")
         print("   'low'            -> Send low confidence LEFT (conf=0.40)")
+        print("   'p 20'           -> Set flip rate to 20% ('p' alone shows it; 'p 0' = off)")
         print("   'c' or 'cancel'  -> Send CANCEL (abort current trial)")
         print("   'h' or 'home'    -> Send HOME (multi-hop return to START, settling")
         print("                       between each corner; ~4 min for the full maze)")
@@ -183,16 +235,26 @@ def main(args=None):
         def cli_loop():
             while rclpy.ok():
                 try:
-                    user_in = input("BCI Decision [S/L/R/LOW/C/H/q]: ").strip().lower()
+                    user_in = input(f"BCI Decision [S/L/R/LOW/P/C/H/q] (flip {node.noisy.flip_prob:.0%}): ").strip().lower()
                     if user_in in ['l', 'r', 'left', 'right', 'low'] and node.coordinator_state != "WAITING_FOR_DECISION":
                         print(f"  (warning: coordinator is in {node.coordinator_state}, not WAITING_FOR_DECISION -- "
                               f"this will be silently ignored. Wait for the 'Decision window OPEN' message.)")
                     if user_in in ['s', 'start']:
                         node.publish_control("START")
                     elif user_in in ['l', 'left']:
-                        node.publish_decision("LEFT", confidence=node.default_confidence)
+                        node.publish_keyboard_turn("LEFT")
                     elif user_in in ['r', 'right']:
-                        node.publish_decision("RIGHT", confidence=node.default_confidence)
+                        node.publish_keyboard_turn("RIGHT")
+                    elif user_in == 'p' or user_in.startswith('p '):
+                        arg = user_in[1:].strip().rstrip('%')
+                        if arg:
+                            try:
+                                # through the ROS parameter, so 'ros2 param get' agrees
+                                node.set_parameters([Parameter('flip_prob', value=to_prob(float(arg) / 100.0))])
+                            except ValueError:
+                                print("  Use e.g. 'p 20' (percent, 0-100).")
+                                continue
+                        print(f"  Flip rate is {node.noisy.flip_prob:.0%}")
                     elif user_in == 'low':
                         node.publish_decision("LEFT", confidence=0.40)
                     elif user_in in ['c', 'cancel']:
@@ -206,7 +268,7 @@ def main(args=None):
                         rclpy.shutdown()
                         break
                     else:
-                        print("Unknown input. Use 's', 'l', 'r', 'low', 'c', 'h', or 'q'.")
+                        print("Unknown input. Use 's', 'l', 'r', 'low', 'p 20', 'c', 'h', or 'q'.")
                 except (EOFError, KeyboardInterrupt):
                     break
 

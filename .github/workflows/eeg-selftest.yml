@@ -24,3 +24,6 @@ jobs:
         run: |
           python src/tiago_bci_experiment/bci/mi_bci.py selftest | tee selftest.log
           grep -qx "selftest PASS" selftest.log
+      - name: Robot shell scripts have no syntax errors
+        run: |
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n

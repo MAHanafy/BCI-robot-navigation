@@ -38,6 +38,10 @@ class BciDecisionPublisher(Node):
         self.declare_parameter('flip_prob', 0.0)        # 0.0-1.0
         self.declare_parameter('min_interval_s', 3.0)   # one L/R per 3 s, as in the paper
         self.declare_parameter('noise_seed', -1)        # -1 = random; >=0 repeatable
+        # Simulated-BCI session: L/R presses are tagged NOISY_KB_P<rate> (also at 0 %), so
+        # session_results.py counts them as decisions, not operator takeovers. Turned on by
+        # this parameter, by flip_prob > 0, or by any 'p' command in the terminal.
+        self.declare_parameter('simulated_bci', False)
 
         self.decision_topic = self.get_parameter('decision_topic').get_parameter_value().string_value
         self.mode = self.get_parameter('mode').get_parameter_value().string_value
@@ -49,6 +53,7 @@ class BciDecisionPublisher(Node):
             flip_prob=self.get_parameter('flip_prob').value,
             min_interval_s=self.get_parameter('min_interval_s').value,
             seed=None if seed < 0 else seed)
+        self.simulated_bci = bool(self.get_parameter('simulated_bci').value) or self.noisy.flip_prob > 0
         self.add_on_set_parameters_callback(self.on_params)
 
         self.pub_decision = self.create_publisher(String, self.decision_topic, 10)
@@ -109,7 +114,10 @@ class BciDecisionPublisher(Node):
                     return SetParametersResult(successful=False,
                                                reason='flip_prob is 0.0-1.0 (e.g. 0.2 for 20%)')
                 self.noisy.set_flip_prob(prm.value)
+                self.simulated_bci = True
                 self.get_logger().info(f"Flip rate set to {self.noisy.flip_prob:.0%}")
+            elif prm.name == 'simulated_bci':
+                self.simulated_bci = bool(prm.value)
             elif prm.name == 'min_interval_s':
                 self.noisy.min_interval_s = float(prm.value)
         return SetParametersResult(successful=True)
@@ -129,7 +137,7 @@ class BciDecisionPublisher(Node):
         sent, flipped = out
         if flipped:
             print(f"  [noisy keyboard] pressed {pressed} -> sent {sent} (FLIPPED)")
-        source = self.noisy.source_tag(flipped) if self.noisy.flip_prob > 0 else None
+        source = self.noisy.source_tag(flipped) if self.simulated_bci else None
         self.publish_decision(sent, confidence=self.default_confidence, source=source)
 
     def publish_decision(self, decision: str, confidence: float, source: str = None):
@@ -254,7 +262,9 @@ def main(args=None):
                             except ValueError:
                                 print("  Use e.g. 'p 20' (percent, 0-100).")
                                 continue
-                        print(f"  Flip rate is {node.noisy.flip_prob:.0%}")
+                        node.simulated_bci = True
+                        print(f"  Flip rate is {node.noisy.flip_prob:.0%} (simulated-BCI session: presses are logged "
+                              f"as decisions)")
                     elif user_in == 'low':
                         node.publish_decision("LEFT", confidence=0.40)
                     elif user_in in ['c', 'cancel']:

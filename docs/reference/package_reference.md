@@ -106,7 +106,7 @@ Safety:    a single nav goal running > 300 s is aborted (nav_goal_timeout_sec)
 
 Every decision writes a CSV row (timing, latency, confidence, minimum boundary
 clearance, localization and obstacle flags) to
-`install/tiago_bci_experiment/share/tiago_bci_experiment/logs/`.
+`trial_logs/` at the workspace root (set by `experiment.launch.py`, override with `TIAGO_TRIAL_LOGS`; before 31 Dec 2026 it was `install/tiago_bci_experiment/share/tiago_bci_experiment/logs/`).
 
 ---
 

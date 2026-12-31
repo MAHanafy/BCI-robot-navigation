@@ -31,3 +31,6 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
+
+# --- Trial logs folder (outside install/, so a clean rebuild cannot delete it) ---
+trial_logs/

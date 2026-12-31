@@ -7,7 +7,7 @@ Paths starting with `tiago_ws/` are on the lab machine (`~/exchange/tiago_ws`, s
 
 | What | Where | In git? |
 |---|---|---|
-| Trial log, one row per decision | `tiago_ws/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_HW_*.csv` | no |
+| Trial log, one row per decision | `tiago_ws/trial_logs/trial_log_HW_*.csv` (before 31 Dec 2026: `tiago_ws/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/`) | no |
 | Session recording (laser, poses, commands) | `tiago_ws/hardware_checks/bags/session_<time>_<code>/` | no |
 | EEG bridge decisions | `tiago_ws/bci_data/<code>/eegthingy_<time>_events.csv` | no |
 | Decoder raw EEG, decisions, console | laptop: `eegthingy-new\recordings\diagnostic-sessions\<time>_online_headless_interactive\` | no |

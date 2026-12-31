@@ -97,7 +97,7 @@ wait_for "trial to finish (coordinator back to IDLE)" 180 \
   "grep -qE 'TRIAL_COMPLETE|ABORTED' ${LOG_DIR}/experiment_demo.log"
 
 echo "=== 7. Result ==="
-LATEST_CSV=$(dexec "ls -t ${WS_HOST}/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_${SESSION_ID}_*.csv 2>/dev/null | head -1")
+LATEST_CSV=$(dexec "ls -t ${WS_HOST}/trial_logs/trial_log_${SESSION_ID}_*.csv ${WS_HOST}/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_${SESSION_ID}_*.csv 2>/dev/null | head -1")
 if [[ -z "$LATEST_CSV" ]]; then
   fail "no trial CSV found for session ${SESSION_ID}"
 fi

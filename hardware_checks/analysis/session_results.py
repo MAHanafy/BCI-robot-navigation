@@ -27,7 +27,20 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
-LOGS = os.path.join(REPO, 'install', 'tiago_bci_experiment', 'share', 'tiago_bci_experiment', 'logs', 'trial_log_HW_*.csv')
+# Trial logs moved out of install/ (2026-12-31, code review D-1); the old folder is still
+# read so sessions recorded before the move keep showing up.
+LOG_DIRS = [os.environ.get('TIAGO_TRIAL_LOGS') or os.path.join(REPO, 'trial_logs'),
+            os.path.join(REPO, 'install', 'tiago_bci_experiment', 'share', 'tiago_bci_experiment', 'logs')]
+LOGS = [os.path.join(d, 'trial_log_HW_*.csv') for d in LOG_DIRS]
+
+
+def default_logs():
+    """All robot trial logs; a file present in both folders (copied over) counts once."""
+    found = {}
+    for g in LOGS:
+        for p in glob.glob(g):
+            found.setdefault(os.path.basename(p), p)
+    return sorted(found.values())
 EVENTS = os.path.join(REPO, 'bci_data', '*', '*_events.csv')
 OPERATOR = ('KEYBOARD', 'KEYBOARD_OPERATOR')
 
@@ -111,7 +124,7 @@ def main():
     ap.add_argument('--participant', nargs='*', default=None, help='participant codes to include (default: all)')
     a = ap.parse_args()
 
-    rows = load_rows(a.logs if a.logs else sorted(glob.glob(LOGS)))
+    rows = load_rows(a.logs if a.logs else default_logs())
     ev_paths = a.events if a.events is not None else sorted(glob.glob(EVENTS))
     events = defaultdict(list)
     for p in ev_paths:

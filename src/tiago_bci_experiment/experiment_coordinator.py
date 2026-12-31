@@ -338,6 +338,7 @@ class ExperimentCoordinator(Node):
         self.robot_start_pose_str = "N/A"
         self.target_direction = "N/A"
         self.cancel_event = "NONE"
+        self._trial_active = False   # True from START until the trial's result row is written
         self.branch_goal_sent_time = 0.0
         self.branch_goal_result_time = 0.0
         self.trial_min_clearance_m = float('inf')
@@ -647,6 +648,8 @@ class ExperimentCoordinator(Node):
         """State transition handler with logging."""
         prev = self.state
         self.state = new_state
+        if new_state in (ExperimentState.TRIAL_COMPLETE, ExperimentState.TRIAL_FAILED):
+            self._trial_active = False
         msg = f"Transition: {prev.value} -> {new_state.value}"
         if reason:
             msg += f" (Reason: {reason})"
@@ -857,6 +860,7 @@ class ExperimentCoordinator(Node):
         self.trial_relocalize_count = 0
         self.trial_count += 1
         self.current_trial_id = self.trial_count
+        self._trial_active = True
         self.trial_start_time = time.time()
         self.p1_reach_time = 0.0
         self.decision_window_start_time = 0.0
@@ -1775,11 +1779,20 @@ class ExperimentCoordinator(Node):
                 self._align.clear()
 
     def abort_current_trial(self, reason: str = ""):
-        """Cancels goals, stops base, logs failure, and sets ABORTED state."""
+        """Cancels goals, stops base, sets ABORTED state, and logs the trial as
+        ABORTED -- only if a trial is running. CANCEL while idle or after a trial
+        has finished, and a failed or cancelled return to START, used to add an
+        ABORTED row under the finished trial's id, which session_results.py then
+        counted as a cancellation (code review C-1)."""
         self._held_goal = None
-        self.get_logger().warn(f"Aborting trial {self.current_trial_id}: {reason}")
         self.cancel_active_nav_goal()
+        if not getattr(self, '_trial_active', True):
+            self.get_logger().warn(f"Stopped (no trial running, nothing written to the trial log): {reason}")
+            self.set_state(ExperimentState.ABORTED, reason=reason)
+            return
+        self.get_logger().warn(f"Aborting trial {self.current_trial_id}: {reason}")
         self.set_state(ExperimentState.ABORTED, reason=reason)
+        self._trial_active = False
         self.log_trial_result(nav_result="ABORTED", notes=reason)
 
     def update_state_machine(self):

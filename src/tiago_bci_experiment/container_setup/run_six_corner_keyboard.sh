@@ -27,7 +27,7 @@
 # trial completes (or aborts), the coordinator returns to IDLE and 's'
 # starts a fresh one. Each trial's row(s) land in the same CSV
 # (session_id below), under tiago_ws/install/tiago_bci_experiment/share/
-# tiago_bci_experiment/logs/.
+# tiago_bci_experiment/logs/ (before 2026-12-31; now tiago_ws/trial_logs/).
 #
 set -uo pipefail
 
@@ -116,4 +116,4 @@ echo "You can watch the robot's progress live in a second terminal with:"
 echo "  docker exec ${CONTAINER} tail -f ${WS_HOST}/six_corner_experiment.log | grep --line-buffered -E 'Transition:|Processing decision|TRIAL_COMPLETE|ABORTED'"
 echo ""
 echo "When you're done, find your CSV(s) with:"
-echo "  docker exec ${CONTAINER} ls -t ${WS_HOST}/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_${SESSION_ID}_*.csv"
+echo "  docker exec ${CONTAINER} ls -t ${WS_HOST}/trial_logs/trial_log_${SESSION_ID}_*.csv"

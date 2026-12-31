@@ -1,5 +1,16 @@
 import os
 from ament_index_python.packages import get_package_share_directory
+
+
+def trial_log_dir(pkg_dir):
+    """Trial CSVs go to <workspace>/trial_logs, outside install/, so a clean rebuild
+    (deleting install/) can't delete recorded trials (code review D-1). Override with
+    the TIAGO_TRIAL_LOGS environment variable. pkg_dir is
+    <workspace>/install/tiago_bci_experiment/share/tiago_bci_experiment."""
+    if os.environ.get('TIAGO_TRIAL_LOGS'):
+        return os.environ['TIAGO_TRIAL_LOGS']
+    workspace = os.path.abspath(os.path.join(pkg_dir, '..', '..', '..', '..'))
+    return os.path.join(workspace, 'trial_logs')
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -79,7 +90,7 @@ def _stack(context, *args, **kwargs):
             'waypoints_file': lc('waypoints_file'),
             'participant_id': lc('participant_id'),
             'session_id': lc('session_id'),
-            'log_dir': os.path.join(pkg_dir, 'logs'),
+            'log_dir': trial_log_dir(pkg_dir),
             'decision_timeout_sec': lc('decision_timeout_sec'),
             'settling_time_sec': 1.0,
             'settling_vel_threshold': 0.03,
@@ -158,7 +169,6 @@ def generate_launch_description():
     default_waypoints_file = os.path.join(src_config, 'waypoints', 'six_corner_waypoints.yaml')
     default_mask_file = os.path.join(src_config, 'keepout_masks', 'six_corner_keepout_mask.yaml')
     default_filter_info_file = os.path.join(src_config, 'keepout_masks', 'keepout_filter_info.yaml')
-    default_log_dir = os.path.join(pkg_dir, 'logs')
 
     use_sim_time = LaunchConfiguration('use_sim_time')
     waypoints_file = LaunchConfiguration('waypoints_file')

@@ -188,7 +188,7 @@ for (( trial_num=1; trial_num<=TRIALS; trial_num++ )); do
 done
 
 echo "=== 8. Result (all ${TRIALS} trial(s), one CSV) ==="
-LATEST_CSV=$(dexec "ls -t ${WS_HOST}/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_${SESSION_ID}_*.csv 2>/dev/null | head -1")
+LATEST_CSV=$(dexec "ls -t ${WS_HOST}/trial_logs/trial_log_${SESSION_ID}_*.csv ${WS_HOST}/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_${SESSION_ID}_*.csv 2>/dev/null | head -1")
 if [[ -z "$LATEST_CSV" ]]; then
   fail "no trial CSV found for session ${SESSION_ID}"
 fi

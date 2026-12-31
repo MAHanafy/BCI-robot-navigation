@@ -6,7 +6,7 @@
 # coordinator CSV, or bad localization at START. Run on the HOST.
 W=/home/user/exchange/tiago_ws; H=$HOME/exchange/tiago_ws
 LAB="source /opt/pal/alum/setup.bash && source $W/install/setup.bash && source $W/src/tiago_bci_experiment/container_setup/hardware/lab_env.sh >/dev/null"
-CSV=$(ls -t $H/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_HW_*_G5*.csv | head -1)
+CSV=$(ls -t $H/trial_logs/trial_log_HW_*_G5*.csv $H/install/tiago_bci_experiment/share/tiago_bci_experiment/logs/trial_log_HW_*_G5*.csv 2>/dev/null | head -1)
 recov() { grep -cE "clear entirely|lab.behavior_server\]: (Running|Attempting)|Timed out while waiting" $H/hw_nav.log; }
 # correct: C1 R, C2 R, C3 L, C4 L, C5 R, C6 R ; listed = corners answered wrong first
 PLANS=("none" "C2" "C4" "C5" "C6" "C1 C6" "none" "C2 C5" "C3 C4")

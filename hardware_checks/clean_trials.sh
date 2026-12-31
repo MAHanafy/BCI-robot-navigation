@@ -25,9 +25,9 @@ C=tiago-128-dev
 W=/home/user/exchange/tiago_ws
 H=$HOME/exchange/tiago_ws
 AUTO="${AUTO:-0}"; AUTO_MIN_CLEAR="${AUTO_MIN_CLEAR:-0.35}"
-TLOGS=$H/install/tiago_bci_experiment/share/tiago_bci_experiment/logs
+TLOGS="$H/trial_logs $H/install/tiago_bci_experiment/share/tiago_bci_experiment/logs"   # new folder first; the old one still holds logs from before 2026-12-31
 # minimum logged boundary clearance (m) of the latest trial in the newest trial log
-min_clear() { python3 - "$(ls -t $TLOGS/trial_log_HW_*.csv 2>/dev/null | head -1)" <<'PY'
+min_clear() { python3 - "$(for d in $TLOGS; do ls $d/trial_log_HW_*.csv 2>/dev/null; done | xargs -r ls -t 2>/dev/null | head -1)" <<'PY'
 import csv, sys
 try:
     rows = list(csv.DictReader(open(sys.argv[1])))
